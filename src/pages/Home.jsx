@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getSongsByCategory, getSongImage } from '../services/saavnApi';
+import { getSongsByCategory, getPersonalizedSuggestions, getSongImage } from '../services/saavnApi';
 import SongCard from '../components/SongCard';
 import { usePlayer } from '../context/PlayerContext';
 import './Home.css';
@@ -21,8 +21,10 @@ const LANGUAGES = [
 export default function Home() {
     const [rows, setRows] = useState({});
     const [selectedLang, setSelectedLang] = useState('all');
+    const [suggestions, setSuggestions] = useState([]);
+    const [suggestionReason, setSuggestionReason] = useState('');
     const [loading, setLoading] = useState(true);
-    const { playSong } = usePlayer();
+    const { playSong, recentlyPlayed, listeningProfile } = usePlayer();
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -44,6 +46,20 @@ export default function Home() {
         }
         load();
     }, []);
+
+    // Refresh personalized suggestions whenever listening history / taste profile updates
+    useEffect(() => {
+        let cancelled = false;
+        getPersonalizedSuggestions({ recentlyPlayed, profile: listeningProfile, limit: 14 })
+            .then(({ songs, reason }) => {
+                if (!cancelled) {
+                    setSuggestions(songs || []);
+                    setSuggestionReason(reason || '');
+                }
+            })
+            .catch(console.error);
+        return () => { cancelled = true; };
+    }, [recentlyPlayed, listeningProfile]);
 
     const activeLangs = selectedLang === 'all'
         ? LANGUAGES
@@ -100,7 +116,38 @@ export default function Home() {
                     ))}
                 </div>
 
-                {/* Language - Latest Song Rows */}
+                {/* Recently Played Section */}
+                {recentlyPlayed.length > 0 && (
+                    <section className="music-section">
+                        <div className="section-header">
+                            <h2 className="section-title">🕒 Recently Played</h2>
+                        </div>
+                        <div className="songs-scroll">
+                            {recentlyPlayed.map((s, i) => (
+                                <SongCard key={`recent-${s.id}-${i}`} song={s} queue={recentlyPlayed} index={i} />
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {/* Suggestions For You Section */}
+                {suggestions.length > 0 && (
+                    <section className="music-section">
+                        <div className="section-header">
+                            <div>
+                                <h2 className="section-title">✨ Suggestions For You</h2>
+                                {suggestionReason && <p className="section-subtitle">{suggestionReason}</p>}
+                            </div>
+                        </div>
+                        <div className="songs-scroll">
+                            {suggestions.map((s, i) => (
+                                <SongCard key={`suggest-${s.id}-${i}`} song={s} queue={suggestions} index={i} />
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {/* Language - Latest Song Rows (Date-wise newest first) */}
                 {activeLangs.map(lang => {
                     const songs = rows[lang.id] || [];
                     if (songs.length === 0) return null;

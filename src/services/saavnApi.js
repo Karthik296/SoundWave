@@ -93,6 +93,29 @@ function parseArtists(rawNames, rawIds, fallbackName) {
 
 // ─── Normalisers ─────────────────────────────────────────────────────────────
 
+function extractSortDate(s) {
+    const rawYear = parseInt(s.year, 10) || 0;
+    const relDate = s.release_date || s.releaseDate || '';
+    if (/^\d{4}-\d{2}-\d{2}/.test(relDate)) {
+        const digits = relDate.slice(0, 10).replace(/-/g, '');
+        return Number(`${digits}000000`);
+    }
+
+    const imgUrl = typeof s.image === 'string'
+        ? s.image
+        : (s.image?.[0]?.url || s.image?.[0]?.link || '');
+    const match = imgUrl.match(/-(19\d{2}|20\d{2})(\d{4})(\d{6})?-(?:50x50|150x150|500x500)\./);
+    if (match) {
+        const imgYear = parseInt(match[1], 10);
+        // Only trust image upload timestamp when it matches the song's release year
+        if (!rawYear || Math.abs(imgYear - rawYear) <= 1 && imgYear === rawYear) {
+            return Number(`${match[1]}${match[2]}${match[3] || '000000'}`);
+        }
+    }
+
+    return rawYear ? rawYear * 10000000000 : 0;
+}
+
 function normaliseSong(s) {
     if (!s) return s;
     const has320 = s['320kbps'] === true || s['320kbps'] === 'true';
@@ -112,6 +135,9 @@ function normaliseSong(s) {
             name: albumName,
         },
         year: s.year || s.release_date || s.releaseDate || '',
+        language: (s.language || '').toLowerCase(),
+        music: decodeHtml(s.music || ''),
+        sortDate: extractSortDate(s),
         duration: Number(s.duration) || 0,
         artists: s.artists?.primary
             ? s.artists
@@ -246,7 +272,7 @@ const LANG_QUERIES = {
 // Category keywords appended to language name for targeted search
 const currentYear = new Date().getFullYear();
 export const CATEGORIES = [
-    { id: 'latest', label: 'Latest', icon: '🆕', keyword: `latest ${currentYear}` },
+    { id: 'latest', label: 'Latest', icon: '🆕', keyword: `${currentYear}` },
     { id: 'love', label: 'Love', icon: '❤️', keyword: 'love' },
     { id: 'mass', label: 'Mass', icon: '🔥', keyword: 'mass' },
     { id: 'party', label: 'Party', icon: '🎉', keyword: 'party' },
@@ -263,26 +289,113 @@ export async function getSongsByLanguage(lang, page = 0, limit = 30) {
     return searchSongs(`${base} top songs ${currentYear - 1} ${currentYear}`, page, limit);
 }
 
+function dedupeSongs(list) {
+    const seen = new Set();
+    return list.filter(s => {
+        if (!s?.id || seen.has(s.id)) return false;
+        seen.add(s.id);
+        return true;
+    });
+}
+
 export async function getSongsByCategory(lang, categoryId, page = 0, limit = 30) {
     const base = LANG_QUERIES[lang] || lang;
     const cat = CATEGORIES.find(c => c.id === categoryId);
     const keyword = cat ? cat.keyword : categoryId;
 
-    // Explicitly ask for large result set to sort if it's the latest category
-    const actualLimit = categoryId === 'latest' ? Math.max(limit, 50) : limit;
+    if (categoryId === 'latest') {
+        const fetchLimit = Math.max(limit, 40);
+        const raw = await searchSongs(`${base} ${currentYear}`.trim(), page, fetchLimit);
+        const deduped = dedupeSongs(raw);
 
-    const results = await searchSongs(`${base} ${keyword}`, page, actualLimit);
+        // Strictly keep recent releases (>= currentYear - 1) when available so old tracks don't pollute Latest
+        const minRecentYear = currentYear - 1;
+        const recentOnly = deduped.filter(s => (parseInt(s.year, 10) || 0) >= minRecentYear);
+        let pool = recentOnly.length >= Math.min(4, limit) ? recentOnly : deduped;
 
-    // Perform custom sorting to ensure newest songs rise to the top for the "Latest" category
-    if (categoryId === 'latest' && results.length > 0) {
-        results.sort((a, b) => {
-            const yearA = parseInt(a.year) || 0;
-            const yearB = parseInt(b.year) || 0;
-            return yearB - yearA; // descending order: newest first
+        // If a specific language was requested, prefer tracks tagged with that language
+        if (lang && LANG_QUERIES[lang]) {
+            const langMatches = pool.filter(s => s.language === lang.toLowerCase());
+            if (langMatches.length >= Math.min(4, limit)) {
+                pool = langMatches;
+            }
+        }
+
+        // Date-wise descending sort (newest release timestamp first)
+        pool.sort((a, b) => (b.sortDate || 0) - (a.sortDate || 0));
+        return pool.slice(0, limit);
+    }
+
+    const results = await searchSongs(`${base} ${keyword}`.trim(), page, limit);
+    return dedupeSongs(results).slice(0, limit);
+}
+
+export async function getPersonalizedSuggestions({ recentlyPlayed = [], profile = {}, limit = 14 } = {}) {
+    const topEntry = (map = {}) =>
+        Object.entries(map).sort((a, b) => b[1] - a[1]);
+
+    const langEntries = topEntry(profile.languages);
+    const artistEntries = topEntry(profile.artists);
+    const moodEntries = topEntry(profile.moods);
+
+    const topLang = langEntries[0]?.[0] || recentlyPlayed[0]?.language || '';
+    const secondLang = langEntries[1]?.[0] || '';
+    const topArtist = artistEntries[0]?.[0] || recentlyPlayed[0]?.artists?.primary?.[0]?.name || '';
+    const topMood = moodEntries[0]?.[0] || '';
+
+    const playedIds = new Set(recentlyPlayed.map(s => s.id));
+
+    if (!topLang && !topArtist) {
+        const starter = await Promise.all([
+            searchSongs(`telugu ${currentYear}`, 0, 8),
+            searchSongs(`hindi ${currentYear}`, 0, 8),
+        ]);
+        const merged = dedupeSongs([...starter[0], ...starter[1]])
+            .sort((a, b) => (b.sortDate || 0) - (a.sortDate || 0));
+        return {
+            songs: merged.slice(0, limit),
+            reason: 'Trending picks across languages — play songs to personalize',
+        };
+    }
+
+    const queries = [];
+    if (topArtist) {
+        queries.push(searchSongs(`${topArtist} ${topLang}`.trim(), 0, 14));
+    }
+    if (topLang) {
+        const moodQ = topMood ? `${topLang} ${topMood} songs` : `${topLang} hit songs ${currentYear}`;
+        queries.push(searchSongs(moodQ, 0, 14));
+    }
+    if (secondLang && secondLang !== topLang) {
+        queries.push(searchSongs(`${secondLang} hit songs ${currentYear}`, 0, 10));
+    }
+
+    const batches = await Promise.all(queries);
+    const allCandidates = dedupeSongs(batches.flat());
+
+    // Exclude songs the user just played so suggestions feel fresh (fallback if too few)
+    const fresh = allCandidates.filter(s => !playedIds.has(s.id));
+    let finalPool = fresh.length >= Math.min(6, limit) ? fresh : allCandidates;
+
+    // Prioritize top language first while keeping variety
+    if (topLang) {
+        finalPool.sort((a, b) => {
+            const aMatch = a.language === topLang ? 1 : 0;
+            const bMatch = b.language === topLang ? 1 : 0;
+            if (aMatch !== bMatch) return bMatch - aMatch;
+            return (b.sortDate || 0) - (a.sortDate || 0);
         });
     }
 
-    return results.slice(0, limit); // Cap it back to requested length if we over-fetched
+    const reasonParts = [];
+    if (topLang) reasonParts.push(topLang.charAt(0).toUpperCase() + topLang.slice(1));
+    if (topMood) reasonParts.push(topMood.charAt(0).toUpperCase() + topMood.slice(1));
+    if (topArtist) reasonParts.push(topArtist);
+
+    return {
+        songs: finalPool.slice(0, limit),
+        reason: reasonParts.length ? `Based on your ${reasonParts.join(' • ')} listening` : 'Picked for your taste',
+    };
 }
 
 export async function getNewReleases() {

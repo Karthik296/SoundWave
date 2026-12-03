@@ -5,6 +5,37 @@ import { useMediaSession } from '../hooks/useMediaSession';
 
 const PlayerContext = createContext(null);
 
+const RECENT_KEY = 'soundwave_recently_played';
+const PROFILE_KEY = 'soundwave_listening_profile';
+
+function readStorageJson(key, fallback) {
+    try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+    } catch {
+        return fallback;
+    }
+}
+
+function writeStorageJson(key, value) {
+    try {
+        localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+        // ignore storage quota errors
+    }
+}
+
+function detectSongMood(song) {
+    const text = `${song?.name || ''} ${song?.album?.name || ''}`.toLowerCase();
+    if (/love|prema|ishq|pyaar|heart|romance|kadhal|dil/.test(text)) return 'love';
+    if (/party|dance|dj|club|remix|peppy|beat/.test(text)) return 'party';
+    if (/sad|breakup|alone|cry|pain|miss|biraha/.test(text)) return 'sad';
+    if (/devotional|bhakti|mantra|stotra|shiva|rama|krishna|sai|hanuman|aarti/.test(text)) return 'devotional';
+    if (/mass|item|folk|jathara|dappu|kuthu/.test(text)) return 'mass';
+    if (/melody|acoustic|unplugged|lofi|chill|soothing/.test(text)) return 'melody';
+    return '';
+}
+
 function detectIos() {
     if (typeof navigator === 'undefined') return false;
     const ua = navigator.userAgent || '';
@@ -37,6 +68,51 @@ export function PlayerProvider({ children }) {
     // On iOS Safari, native HTML5 <audio> plays reliably in background & lockscreen;
     // Web Audio createMediaElementSource can be suspended by iOS when leaving Safari.
     const [dolbyEnabled, setDolbyEnabled] = useState(() => !detectIos());
+    const [recentlyPlayed, setRecentlyPlayed] = useState(() => readStorageJson(RECENT_KEY, []));
+    const [listeningProfile, setListeningProfile] = useState(() =>
+        readStorageJson(PROFILE_KEY, { languages: {}, artists: {}, moods: {} })
+    );
+
+    const recordSongPlay = useCallback((song) => {
+        if (!song?.id) return;
+
+        setRecentlyPlayed(prev => {
+            const entry = {
+                id: song.id,
+                name: song.name,
+                album: song.album,
+                year: song.year,
+                language: song.language || '',
+                music: song.music || '',
+                artists: song.artists,
+                image: song.image,
+                downloadUrl: song.downloadUrl,
+                playedAt: Date.now(),
+            };
+            const next = [entry, ...prev.filter(s => s.id !== song.id)].slice(0, 20);
+            writeStorageJson(RECENT_KEY, next);
+            return next;
+        });
+
+        setListeningProfile(prev => {
+            const languages = { ...(prev.languages || {}) };
+            const artists = { ...(prev.artists || {}) };
+            const moods = { ...(prev.moods || {}) };
+
+            const lang = (song.language || '').toLowerCase().trim();
+            if (lang) languages[lang] = (languages[lang] || 0) + 1;
+
+            const artist = song.artists?.primary?.[0]?.name?.trim();
+            if (artist) artists[artist] = (artists[artist] || 0) + 1;
+
+            const mood = detectSongMood(song);
+            if (mood) moods[mood] = (moods[mood] || 0) + 1;
+
+            const next = { languages, artists, moods };
+            writeStorageJson(PROFILE_KEY, next);
+            return next;
+        });
+    }, []);
 
     const engineInitRef = useRef(false);
     const isPlayingRef = useRef(false);
@@ -113,8 +189,9 @@ export function PlayerProvider({ children }) {
         audio.src = url;
         audio.play().catch(console.error);
         setCurrentSong(song);
+        recordSongPlay(song);
         if (songQueue.length) { setQueue(songQueue); setQueueIndex(index); }
-    }, [initEngine, currentSong, isPlaying, dolbyEnabled, volume]);
+    }, [initEngine, currentSong, isPlaying, dolbyEnabled, volume, recordSongPlay]);
 
     const handleMediaPlay = useCallback(() => {
         const audio = audioRef.current;
@@ -281,7 +358,7 @@ export function PlayerProvider({ children }) {
             playSong, togglePlayPause, playNext, playPrev, seek, changeVolume,
             addToQueue, playNextQueue,
             currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby,
-            isIos,
+            isIos, recentlyPlayed, listeningProfile,
         }}>
             {/* Mounted DOM audio element with CORS enabled up-front so Web Audio EQ never taints mid-song */}
             <audio ref={audioRef} crossOrigin="anonymous" playsInline preload="auto" style={{ display: 'none' }} />

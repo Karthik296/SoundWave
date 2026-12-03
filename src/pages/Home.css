@@ -152,6 +152,13 @@
     margin: 0;
 }
 
+.section-subtitle {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #1db954;
+    font-weight: 500;
+}
+
 .section-more-btn {
     background: transparent;
     border: none;
