@@ -1,17 +1,31 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { APP_VERSION } from './PWAUpdatePrompt';
 import './Navbar.css';
 
 export default function Navbar() {
     const navigate = useNavigate();
     const { user, logout } = useAuth();
     const [showDropdown, setShowDropdown] = useState(false);
+    const [hasUnreadUpdate, setHasUnreadUpdate] = useState(() => {
+        try {
+            return localStorage.getItem('soundwave_seen_version') !== APP_VERSION;
+        } catch {
+            return false;
+        }
+    });
     const [isStandalone, setIsStandalone] = useState(() => (
         window.matchMedia('(display-mode: standalone)').matches ||
         window.navigator.standalone === true
     ));
     const dropdownRef = useRef(null);
+
+    useEffect(() => {
+        const onSeen = () => setHasUnreadUpdate(false);
+        window.addEventListener('soundwave-whatsnew-seen', onSeen);
+        return () => window.removeEventListener('soundwave-whatsnew-seen', onSeen);
+    }, []);
 
     useEffect(() => {
         const mq = window.matchMedia('(display-mode: standalone)');
@@ -52,6 +66,15 @@ export default function Navbar() {
                 <button className="nav-arrow" onClick={() => navigate(1)}>▶</button>
             </div>
             <div className="navbar-right">
+                <button
+                    className="whatsnew-nav-btn"
+                    onClick={() => window.dispatchEvent(new Event('soundwave-open-whatsnew'))}
+                    title="What's New in SoundWave"
+                    aria-label="What's New"
+                >
+                    <span>🔔</span>
+                    {hasUnreadUpdate && <span className="whatsnew-dot" />}
+                </button>
                 {!isStandalone && (
                     <button
                         className="install-nav-btn"
