@@ -47,7 +47,7 @@ export default function Search() {
                     <input
                         className="search-input"
                         type="text"
-                        placeholder="Search songs, heroes, heroines, music directors..."
+                        placeholder="Search songs, genres (melody, mass, love), heroes..."
                         value={query}
                         autoFocus
                         onChange={e => setQuery(e.target.value)}
@@ -58,6 +58,15 @@ export default function Search() {
 
             {!query && !hasResults && (
                 <div className="search-browse">
+                    <h2>🎶 Popular Genres & Moods</h2>
+                    <div className="star-chips-row">
+                        {['Telugu Mass Songs', 'Telugu Melody', 'Love Songs', 'Melody', 'Mass', 'Party', 'Sad', 'Devotional', 'Folk', 'Lo-Fi', '90s Retro'].map(genre => (
+                            <button key={genre} className="star-chip" onClick={() => setQuery(genre)}>
+                                {genre}
+                            </button>
+                        ))}
+                    </div>
+
                     <h2>🕺 Popular Heroes</h2>
                     <div className="star-chips-row">
                         {['Prabhas', 'Mahesh Babu', 'Allu Arjun', 'Jr. NTR', 'Ram Charan', 'Nani', 'Vijay', 'Shah Rukh Khan', 'Ranbir Kapoor', 'Yash', 'Dulquer Salmaan', 'Diljit Dosanjh'].map(name => (

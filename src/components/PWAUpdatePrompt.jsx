@@ -2,10 +2,15 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.1.0';
+export const APP_VERSION = '2.2.0';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.2.0': [
+        { icon: '🎶', title: 'Genre & Mood Search', desc: 'Search "melody", "mass", "telugu mass songs", "telugu melody", or "love songs" to get curated playlists.' },
+        { icon: '🏷️', title: 'Quick Genre Chips', desc: 'Tap instant genre & mood chips right inside the Search screen.' },
+        { icon: '🕺', title: 'Heroes, Heroines & Directors', desc: 'Browse and search separate star collections across all 10 languages.' },
+    ],
     '2.1.0': [
         { icon: '🕺', title: 'Heroes & Heroines Songs', desc: 'Separate Hero and Heroine song collections added for all 10 languages.' },
         { icon: '🎼', title: 'Music Directors Section', desc: 'Browse songs by top Music Directors (DSP, Thaman, Anirudh, AR Rahman, Pritam & more).' },

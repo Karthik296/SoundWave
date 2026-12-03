@@ -183,10 +183,207 @@ function normaliseArtist(ar) {
 
 // ─── API calls ────────────────────────────────────────────────────────────────
 
+const GENRE_LANGUAGE_SET = new Set([
+    'telugu', 'hindi', 'tamil', 'kannada', 'malayalam',
+    'punjabi', 'english', 'bengali', 'marathi', 'bhojpuri',
+]);
+
+const GENRE_FILLER_WORDS = new Set([
+    'song', 'songs', 'hits', 'hit', 'music', 'track', 'tracks',
+    'playlist', 'playlists', 'best', 'top', 'all', 'new', 'old',
+    'super', 'superhit', 'special', 'collection', 'jukebox', 'gaane', 'patalu',
+]);
+
+const GENRE_KEYWORDS = {
+    melody: {
+        aliases: ['melody', 'melodies', 'melodious', 'soothing', 'soft', 'pleasant'],
+        queries: (lang) => lang
+            ? [`${lang} romantic`, `${lang} melodies`, `${lang} love`, `${lang} hits`]
+            : ['melody hits', 'romantic hits', 'telugu romantic', 'hindi romantic'],
+        songFallback: (lang) => lang ? `${lang} melody hits` : 'melody hits',
+    },
+    mass: {
+        aliases: ['mass', 'mas', 'item', 'dappu', 'beat', 'beats', 'high', 'energetic'],
+        queries: (lang) => lang
+            ? [`${lang} mass`, `${lang} party`, `${lang} dance`, `${lang} peppy`]
+            : ['mass hits', 'mass beats', 'party hits', 'dance hits'],
+        songFallback: (lang) => lang ? `${lang} mass beats` : 'mass beats',
+    },
+    love: {
+        aliases: ['love', 'romantic', 'romance', 'prema', 'pyaar', 'ishq', 'kadhal', 'couple', 'valentine'],
+        queries: (lang) => lang
+            ? [`${lang} romantic`, `${lang} love songs`, `${lang} love`]
+            : ['romantic hits', 'love songs', 'telugu romantic', 'most streamed love songs'],
+        songFallback: (lang) => lang ? `${lang} romantic hits` : 'romantic love songs',
+    },
+    party: {
+        aliases: ['party', 'dance', 'club', 'dj', 'edm', 'remix', 'mashup', 'peppy'],
+        queries: (lang) => lang
+            ? [`${lang} party`, `${lang} dance`, `${lang} dj`]
+            : ['party hits', 'dance hits', 'bollywood party'],
+        songFallback: (lang) => lang ? `${lang} party hits` : 'party hits',
+    },
+    sad: {
+        aliases: ['sad', 'breakup', 'heartbreak', 'emotional', 'pain', 'alone', 'cry'],
+        queries: (lang) => lang
+            ? [`${lang} sad`, `${lang} heartbreak`, `${lang} breakup`]
+            : ['sad songs', 'breakup songs', 'telugu sad', 'hindi sad'],
+        songFallback: (lang) => lang ? `${lang} sad songs` : 'sad hits',
+    },
+    devotional: {
+        aliases: ['devotional', 'bhakti', 'bhajan', 'god', 'temple', 'stotra', 'mantra', 'suprabhatam'],
+        queries: (lang) => lang
+            ? [`${lang} devotional`, `${lang} bhakti`]
+            : ['devotional songs', 'telugu devotional', 'hindi bhakti'],
+        songFallback: (lang) => lang ? `${lang} devotional songs` : 'devotional bhakti',
+    },
+    folk: {
+        aliases: ['folk', 'janapadam', 'village', 'classical', 'carnatic'],
+        queries: (lang) => lang
+            ? [`${lang} folk`, `${lang} janapadam`]
+            : ['folk hits', 'telugu folk', 'punjabi folk'],
+        songFallback: (lang) => lang ? `${lang} folk songs` : 'folk songs',
+    },
+    chill: {
+        aliases: ['chill', 'lofi', 'lo-fi', 'relax', 'sleep', 'night', 'unplugged', 'acoustic', 'drive'],
+        queries: (lang) => lang
+            ? [`${lang} lofi`, `${lang} unplugged`, `${lang} chill`, `${lang} romantic`]
+            : ['lofi hits', 'chill hits', 'unplugged songs'],
+        songFallback: (lang) => lang ? `${lang} unplugged` : 'lofi chill',
+    },
+    workout: {
+        aliases: ['workout', 'gym', 'fitness', 'running', 'motivation'],
+        queries: (lang) => lang
+            ? [`${lang} workout`, `${lang} gym`, `${lang} party`]
+            : ['workout hits', 'gym motivation', 'bollywood workout'],
+        songFallback: (lang) => lang ? `${lang} gym hits` : 'workout hits',
+    },
+    retro: {
+        aliases: ['retro', '90s', '80s', '70s', 'evergreen', 'classic', 'classics', 'golden'],
+        queries: (lang) => lang
+            ? [`${lang} 90s`, `${lang} 80s`, `${lang} retro`, `${lang} evergreen`]
+            : ['90s hits', 'retro hits', 'evergreen classics'],
+        songFallback: (lang) => lang ? `${lang} 90s hits` : '90s evergreen hits',
+    },
+};
+
+function detectGenreQuery(rawQuery) {
+    const tokens = rawQuery
+        .toLowerCase()
+        .replace(/[^a-z0-9-\s]/g, ' ')
+        .split(/\s+/)
+        .filter(Boolean);
+    if (!tokens.length) return null;
+
+    let lang = null;
+    let genreKey = null;
+
+    for (const tok of tokens) {
+        if (!lang && GENRE_LANGUAGE_SET.has(tok)) {
+            lang = tok;
+            continue;
+        }
+        let matchedGenre = null;
+        for (const [key, def] of Object.entries(GENRE_KEYWORDS)) {
+            if (def.aliases.includes(tok)) {
+                matchedGenre = key;
+                break;
+            }
+        }
+        if (matchedGenre) {
+            if (!genreKey) genreKey = matchedGenre;
+            continue;
+        }
+        if (GENRE_FILLER_WORDS.has(tok)) continue;
+        // Any non-language, non-genre, non-filler word means this is a specific song/artist query
+        return null;
+    }
+
+    if (!genreKey) return null;
+    return { lang, genreKey };
+}
+
+async function searchGenreSongs({ lang, genreKey }, page = 0, limit = 20) {
+    const def = GENRE_KEYWORDS[genreKey];
+    if (!def) return [];
+
+    const plQueries = def.queries(lang);
+    const playlistGroups = await Promise.all(
+        plQueries.slice(0, 3).map(q =>
+            callSaavn({ __call: 'search.getPlaylistResults', q, p: 1, n: 6 }).catch(() => null)
+        )
+    );
+
+    const allPlaylists = [];
+    const seenPl = new Set();
+    for (const grp of playlistGroups) {
+        for (const pl of grp?.results || []) {
+            if (!pl?.listid || seenPl.has(pl.listid)) continue;
+            seenPl.add(pl.listid);
+            allPlaylists.push(pl);
+        }
+    }
+
+    // Prioritize playlists matching the requested language when specified
+    const orderedPlaylists = lang
+        ? [
+            ...allPlaylists.filter(p => (p.language || '').toLowerCase() === lang),
+            ...allPlaylists.filter(p => (p.language || '').toLowerCase() !== lang),
+        ]
+        : allPlaylists;
+
+    const startIdx = page * 2;
+    const chosenPlaylists = orderedPlaylists.slice(startIdx, startIdx + 3);
+
+    const detailsList = await Promise.all(
+        chosenPlaylists.map(pl =>
+            callSaavn({ __call: 'playlist.getDetails', listid: pl.listid }).catch(() => null)
+        )
+    );
+
+    let songs = [];
+    for (const d of detailsList) {
+        if (Array.isArray(d?.songs)) {
+            songs.push(...d.songs.map(normaliseSong));
+        }
+    }
+
+    if (lang) {
+        const langFiltered = songs.filter(s => (s.language || '').toLowerCase() === lang);
+        if (langFiltered.length >= 6) {
+            songs = langFiltered;
+        }
+    }
+
+    // Supplement with curated fallback track search if playlist results are sparse
+    if (songs.length < limit) {
+        const fallbackData = await callSaavn({
+            __call: 'search.getResults',
+            q: def.songFallback(lang),
+            p: page + 1,
+            n: limit,
+        }).catch(() => null);
+        const fallbackSongs = (fallbackData?.results || fallbackData?.songs?.results || []).map(normaliseSong);
+        const filteredFallback = lang
+            ? fallbackSongs.filter(s => (s.language || '').toLowerCase() === lang)
+            : fallbackSongs;
+        songs = [...songs, ...(filteredFallback.length ? filteredFallback : fallbackSongs)];
+    }
+
+    return dedupeSongs(songs).slice(0, limit);
+}
+
 export async function searchSongs(query, page = 0, limit = 20) {
     try {
         const cleanQ = (query || '').trim();
         if (!cleanQ) return [];
+
+        const genreIntent = detectGenreQuery(cleanQ);
+        if (genreIntent) {
+            const genreResults = await searchGenreSongs(genreIntent, page, limit);
+            if (genreResults.length > 0) return genreResults;
+        }
+
         const data = await callSaavn({
             __call: 'search.getResults',
             q: cleanQ,
