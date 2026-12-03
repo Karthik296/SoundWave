@@ -5,19 +5,25 @@ import { useMediaSession } from '../hooks/useMediaSession';
 
 const PlayerContext = createContext(null);
 
-export function PlayerProvider({ children }) {
-    const audioRef = useRef(null);
-    const getAudio = useCallback(() => {
-        if (!audioRef.current) {
-            const el = new Audio();
-            el.crossOrigin = 'anonymous';
-            el.volume = 0.8;
-            el.setAttribute('playsinline', '');
-            el.controls = true;
-            audioRef.current = el;
+function detectIos() {
+    if (typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent || '';
+    return /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function setPlaybackAudioSession() {
+    if (typeof navigator !== 'undefined' && 'audioSession' in navigator) {
+        try {
+            navigator.audioSession.type = 'playback';
+        } catch {
+            // ignore on browsers where audioSession is read-only
         }
-        return audioRef.current;
-    }, []);
+    }
+}
+
+export function PlayerProvider({ children }) {
+    const [isIos] = useState(() => detectIos());
+    const audioRef = useRef(null);
 
     const [currentSong, setCurrentSong] = useState(null);
     const [queue, setQueue] = useState([]);
@@ -28,7 +34,9 @@ export function PlayerProvider({ children }) {
     const [volume, setVolume] = useState(0.8);
     const [currentPreset, setCurrentPreset] = useState('dolby');
     const [eqBands, setEqBands] = useState([...PRESETS.dolby.bands]);
-    const [dolbyEnabled, setDolbyEnabled] = useState(true);
+    // On iOS Safari, native HTML5 <audio> plays reliably in background & lockscreen;
+    // Web Audio createMediaElementSource can be suspended by iOS when leaving Safari.
+    const [dolbyEnabled, setDolbyEnabled] = useState(() => !detectIos());
 
     const engineInitRef = useRef(false);
     const isPlayingRef = useRef(false);
@@ -38,31 +46,33 @@ export function PlayerProvider({ children }) {
         isPlayingRef.current = isPlaying;
     }, [isPlaying]);
 
-    // Init Dolby engine on first user interaction, syncing active preset/EQ/toggle
+    // Init Dolby/Spatial engine only when enabled (preserves native iOS background playback when OFF)
     const initEngine = useCallback(() => {
-        if (engineInitRef.current) return;
-        const audio = getAudio();
+        const audio = audioRef.current;
+        if (!audio || engineInitRef.current) return;
+        audio.crossOrigin = 'anonymous';
         dolbyEngine.init(audio, {
-            enabled: dolbyEnabled,
+            enabled: true,
             presetKey: currentPreset,
             bands: eqBands,
             volume,
         });
-        audio.volume = 1; // Master volume handled by dolbyEngine gainNode to prevent double attenuation
+        audio.volume = 1; // Master volume handled by dolbyEngine gainNode
         engineInitRef.current = true;
-    }, [getAudio, dolbyEnabled, currentPreset, eqBands, volume]);
+    }, [currentPreset, eqBands, volume]);
 
     const playSong = useCallback((song, songQueue = [], index = 0) => {
-        if (!song) return;
-        const audio = getAudio();
+        const audio = audioRef.current;
+        if (!song || !audio) return;
+
+        setPlaybackAudioSession();
 
         if (currentSong?.id === song.id) {
-            dolbyEngine.resume();
+            if (engineInitRef.current) dolbyEngine.resume();
             if (isPlaying) {
                 audio.pause();
-                setIsPlaying(false);
             } else {
-                audio.play().then(() => setIsPlaying(true)).catch(console.error);
+                audio.play().catch(console.error);
             }
             return;
         }
@@ -70,26 +80,43 @@ export function PlayerProvider({ children }) {
         const url = getSongStreamUrl(song);
         if (!url) { console.warn('No stream URL for:', song.name); return; }
 
-        // Init engine & call play() synchronously inside tap gesture for iOS Safari
-        initEngine();
-        dolbyEngine.resume();
+        if (dolbyEnabled) {
+            initEngine();
+            dolbyEngine.resume();
+        } else {
+            audio.volume = volume;
+        }
 
+        // Set src and call play() synchronously inside user tap gesture for iOS Safari
         audio.src = url;
-        audio.play().then(() => setIsPlaying(true)).catch(console.error);
+        audio.play().catch(console.error);
         setCurrentSong(song);
         if (songQueue.length) { setQueue(songQueue); setQueueIndex(index); }
-    }, [getAudio, initEngine, currentSong, isPlaying]);
+    }, [initEngine, currentSong, isPlaying, dolbyEnabled, volume]);
+
+    const handleMediaPlay = useCallback(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        setPlaybackAudioSession();
+        if (engineInitRef.current) dolbyEngine.resume();
+        audio.play().catch(console.error);
+    }, []);
+
+    const handleMediaPause = useCallback(() => {
+        const audio = audioRef.current;
+        if (!audio) return;
+        audio.pause();
+    }, []);
 
     const togglePlayPause = useCallback(() => {
-        const audio = getAudio();
-        dolbyEngine.resume();
+        const audio = audioRef.current;
+        if (!audio) return;
         if (isPlaying) {
-            audio.pause();
-            setIsPlaying(false);
+            handleMediaPause();
         } else {
-            audio.play().then(() => setIsPlaying(true)).catch(console.error);
+            handleMediaPlay();
         }
-    }, [getAudio, isPlaying]);
+    }, [isPlaying, handleMediaPause, handleMediaPlay]);
 
     const playNext = useCallback(() => {
         const next = queueIndex + 1;
@@ -101,34 +128,44 @@ export function PlayerProvider({ children }) {
     }, [playNext]);
 
     const playPrev = useCallback(() => {
-        const audio = getAudio();
+        const audio = audioRef.current;
+        if (!audio) return;
         if (audio.currentTime > 3) { audio.currentTime = 0; return; }
         const prev = queueIndex - 1;
         if (prev >= 0) { setQueueIndex(prev); playSong(queue[prev], queue, prev); }
-    }, [getAudio, queue, queueIndex, playSong]);
+    }, [queue, queueIndex, playSong]);
 
-    const seek = useCallback((time) => { getAudio().currentTime = time; }, [getAudio]);
+    const seek = useCallback((time) => {
+        const audio = audioRef.current;
+        if (audio) audio.currentTime = time;
+    }, []);
 
     const changeVolume = useCallback((v) => {
         setVolume(v);
         if (engineInitRef.current) {
             dolbyEngine.setVolume(v);
-        } else {
-            getAudio().volume = v;
+        } else if (audioRef.current) {
+            audioRef.current.volume = v;
         }
-    }, [getAudio]);
+    }, []);
 
     const applyPreset = useCallback((presetKey) => {
         if (!PRESETS[presetKey]) return;
         setDolbyEnabled(true);
+        if (!engineInitRef.current && audioRef.current?.src) {
+            initEngine();
+        }
         dolbyEngine.setEnabled(true);
         dolbyEngine.applyPreset(presetKey);
         setCurrentPreset(presetKey);
         setEqBands([...PRESETS[presetKey].bands]);
-    }, []);
+    }, [initEngine]);
 
     const setEqBand = useCallback((index, gain) => {
         setDolbyEnabled(true);
+        if (!engineInitRef.current && audioRef.current?.src) {
+            initEngine();
+        }
         dolbyEngine.setEnabled(true);
         dolbyEngine.setBand(index, gain);
         setEqBands(prev => {
@@ -137,13 +174,16 @@ export function PlayerProvider({ children }) {
             return next;
         });
         setCurrentPreset('custom');
-    }, []);
+    }, [initEngine]);
 
     const toggleDolby = useCallback(() => {
         const next = !dolbyEnabled;
         setDolbyEnabled(next);
+        if (next && !engineInitRef.current && audioRef.current?.src) {
+            initEngine();
+        }
         dolbyEngine.setEnabled(next);
-    }, [dolbyEnabled]);
+    }, [dolbyEnabled, initEngine]);
 
     const addToQueue = useCallback((song) => {
         if (!song) return;
@@ -159,9 +199,16 @@ export function PlayerProvider({ children }) {
         });
     }, [queueIndex]);
 
-    // Audio element event listeners & background playback support
+    // Sync React state with native <audio> events (so lockscreen / Control Center stay in sync)
     useEffect(() => {
-        const audio = getAudio();
+        const audio = audioRef.current;
+        if (!audio) return;
+
+        audio.volume = volume;
+        setPlaybackAudioSession();
+
+        const onPlay = () => setIsPlaying(true);
+        const onPause = () => setIsPlaying(false);
         const onTimeUpdate = () => setProgress(audio.currentTime);
         const onDurationChange = () => setDuration(audio.duration);
         const onEnded = () => {
@@ -170,32 +217,41 @@ export function PlayerProvider({ children }) {
         };
 
         const handleVisibilityChange = () => {
-            if (document.visibilityState === 'visible' && isPlayingRef.current) {
+            if (document.visibilityState === 'visible' && isPlayingRef.current && engineInitRef.current) {
                 dolbyEngine.resume();
             }
         };
 
-        const handleBeforeUnload = () => {
-            audio.pause();
-        };
-
+        audio.addEventListener('play', onPlay);
+        audio.addEventListener('pause', onPause);
         audio.addEventListener('timeupdate', onTimeUpdate);
         audio.addEventListener('durationchange', onDurationChange);
         audio.addEventListener('ended', onEnded);
         document.addEventListener('visibilitychange', handleVisibilityChange);
-        window.addEventListener('beforeunload', handleBeforeUnload);
 
         return () => {
+            audio.removeEventListener('play', onPlay);
+            audio.removeEventListener('pause', onPause);
             audio.removeEventListener('timeupdate', onTimeUpdate);
             audio.removeEventListener('durationchange', onDurationChange);
             audio.removeEventListener('ended', onEnded);
             document.removeEventListener('visibilitychange', handleVisibilityChange);
-            window.removeEventListener('beforeunload', handleBeforeUnload);
         };
-    }, [getAudio]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
-    // MediaSession integration
-    useMediaSession({ currentSong, isPlaying, togglePlayPause, playNext, playPrev });
+    // MediaSession integration for iOS Lock Screen & Android Notification controls
+    useMediaSession({
+        currentSong,
+        isPlaying,
+        duration,
+        progress,
+        onPlay: handleMediaPlay,
+        onPause: handleMediaPause,
+        playNext,
+        playPrev,
+        onSeek: seek,
+    });
 
     return (
         <PlayerContext.Provider value={{
@@ -203,7 +259,10 @@ export function PlayerProvider({ children }) {
             playSong, togglePlayPause, playNext, playPrev, seek, changeVolume,
             addToQueue, playNextQueue,
             currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby,
+            isIos,
         }}>
+            {/* Mounted DOM audio element ensures reliable background & lockscreen playback on iOS & Android */}
+            <audio ref={audioRef} playsInline preload="auto" style={{ display: 'none' }} />
             {children}
         </PlayerContext.Provider>
     );

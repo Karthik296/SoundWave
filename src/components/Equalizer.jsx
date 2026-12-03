@@ -4,7 +4,7 @@ import { PRESETS, EQ_BANDS, dolbyEngine } from '../services/audioEngine';
 import './Equalizer.css';
 
 export default function Equalizer({ onClose }) {
-    const { currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby } = usePlayer();
+    const { currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby, isIos } = usePlayer();
     const canvasRef = useRef(null);
     const animRef = useRef(null);
 
@@ -106,6 +106,11 @@ export default function Equalizer({ onClose }) {
                     <div className="info-chip">🏛️ Studio-Filtered HRTF Reverb</div>
                     <div className="info-chip">🛡 True Stereo Bypass when OFF</div>
                 </div>
+                {isIos && dolbyEnabled && (
+                    <p style={{ marginTop: 10, fontSize: 12, color: '#f59e0b', textAlign: 'center' }}>
+                        iPhone note: iOS Safari may pause Web Audio EQ when switching apps or locking screen. Keep OFF for uninterrupted background playback.
+                    </p>
+                )}
             </div>
         </div>
     );

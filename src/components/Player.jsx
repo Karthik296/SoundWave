@@ -9,8 +9,6 @@ import Equalizer from './Equalizer';
 import SpatialAudioController from './SpatialAudioController';
 import './Player.css';
 
-import { useMediaSession } from '../hooks/useMediaSession';
-
 function formatTime(s) {
     if (!s || isNaN(s)) return '0:00';
     const m = Math.floor(s / 60);
@@ -19,12 +17,10 @@ function formatTime(s) {
 }
 
 export default function Player() {
-    useMediaSession();
-
     const {
         currentSong, isPlaying, progress, duration, volume, queue, queueIndex,
         togglePlayPause, playNext, playPrev, seek, changeVolume, playSong,
-        dolbyEnabled, currentPreset,
+        dolbyEnabled,
     } = usePlayer();
     const { user } = useAuth();
     const [liked, setLiked] = useState(false);

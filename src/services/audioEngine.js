@@ -232,7 +232,15 @@ class DolbyAudioEngine {
         } = options;
 
         this.enabled = enabled;
+        if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch { /* ignore */ }
+        }
         this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        this.ctx.onstatechange = () => {
+            if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') && this.enabled) {
+                this.ctx.resume().catch(() => {});
+            }
+        };
         this.source = this.ctx.createMediaElementSource(audioElement);
 
         // ── 1. 10-band parametric EQ ─────────────────────────────────────────
@@ -461,8 +469,11 @@ class DolbyAudioEngine {
     }
 
     async resume() {
-        if (this.ctx && this.ctx.state === 'suspended') {
-            await this.ctx.resume();
+        if ('audioSession' in navigator) {
+            try { navigator.audioSession.type = 'playback'; } catch { /* ignore */ }
+        }
+        if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
+            try { await this.ctx.resume(); } catch { /* ignore */ }
         }
     }
 

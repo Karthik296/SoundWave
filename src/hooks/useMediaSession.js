@@ -1,54 +1,85 @@
-import { useEffect, useCallback } from 'react';
+import { useEffect } from 'react';
 import { getSongImage } from '../services/saavnApi';
 
 export function useMediaSession({
   currentSong,
   isPlaying,
-  togglePlayPause,
+  duration = 0,
+  progress = 0,
+  onPlay,
+  onPause,
   playNext,
-  playPrev
+  playPrev,
+  onSeek,
 } = {}) {
-  const updateMediaSessionMetadata = useCallback(() => {
-    if ('mediaSession' in navigator && currentSong) {
+  // Update metadata & action handlers whenever song changes
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !currentSong) return;
+
+    const artwork = [
+      { src: getSongImage(currentSong, 'small'), sizes: '50x50' },
+      { src: getSongImage(currentSong, 'medium'), sizes: '150x150' },
+      { src: getSongImage(currentSong, 'high'), sizes: '500x500' },
+    ]
+      .filter(a => Boolean(a.src))
+      .map(a => ({
+        ...a,
+        type: a.src.endsWith('.png') ? 'image/png' : 'image/jpeg',
+      }));
+
+    try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: currentSong.name,
-        artist: currentSong.artists?.primary?.map(a => a.name).join(', ') || 'Unknown',
-        album: currentSong.album?.name || '',
-        artwork: [
-          { src: getSongImage(currentSong, 'small'), sizes: '96x96', type: 'image/png' },
-          { src: getSongImage(currentSong, 'medium'), sizes: '128x128', type: 'image/png' },
-          { src: getSongImage(currentSong, 'high'), sizes: '512x512', type: 'image/png' }
-        ]
+        title: currentSong.name || 'SoundWave',
+        artist: currentSong.artists?.primary?.map(a => a.name).join(', ') || 'Unknown Artist',
+        album: currentSong.album?.name || 'SoundWave',
+        artwork,
       });
-
-      navigator.mediaSession.setActionHandler('play', togglePlayPause);
-      navigator.mediaSession.setActionHandler('pause', togglePlayPause);
-      navigator.mediaSession.setActionHandler('nexttrack', playNext);
-      navigator.mediaSession.setActionHandler('previoustrack', playPrev);
-
-      // Update playback state
-      if (isPlaying) {
-        navigator.mediaSession.playbackState = 'playing';
-      } else {
-        navigator.mediaSession.playbackState = 'paused';
-      }
+    } catch (err) {
+      console.warn('MediaMetadata error:', err);
     }
-  }, [currentSong, isPlaying, togglePlayPause, playNext, playPrev]);
 
-  useEffect(() => {
-    updateMediaSessionMetadata();
-  }, [currentSong, isPlaying, updateMediaSessionMetadata]);
-
-  // Handle app becoming visible (user returns to app)
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (!document.hidden && 'mediaSession' in navigator) {
-        navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+    const safeSetHandler = (action, handler) => {
+      try {
+        navigator.mediaSession.setActionHandler(action, handler || null);
+      } catch {
+        // unsupported MediaSession action on this browser
       }
     };
 
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', handleVisibilityChange);
-  }, [isPlaying]);
-}
+    safeSetHandler('play', onPlay);
+    safeSetHandler('pause', onPause);
+    safeSetHandler('nexttrack', playNext);
+    safeSetHandler('previoustrack', playPrev);
+    safeSetHandler('seekto', onSeek ? (details) => {
+      if (typeof details.seekTime === 'number') onSeek(details.seekTime);
+    } : null);
+    safeSetHandler('seekbackward', onSeek ? (details) => {
+      onSeek(Math.max(0, progress - (details.seekOffset || 10)));
+    } : null);
+    safeSetHandler('seekforward', onSeek ? (details) => {
+      onSeek(Math.min(duration || progress + 10, progress + (details.seekOffset || 10)));
+    } : null);
+  }, [currentSong, onPlay, onPause, playNext, playPrev, onSeek, duration, progress]);
 
+  // Keep playbackState in sync
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !currentSong) return;
+    navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+  }, [currentSong, isPlaying]);
+
+  // Keep lockscreen scrub bar position in sync
+  useEffect(() => {
+    if (!('mediaSession' in navigator) || !currentSong || !duration || isNaN(duration)) return;
+    if (typeof navigator.mediaSession.setPositionState === 'function') {
+      try {
+        navigator.mediaSession.setPositionState({
+          duration,
+          playbackRate: 1,
+          position: Math.min(Math.max(0, progress || 0), duration),
+        });
+      } catch {
+        // ignore invalid position state
+      }
+    }
+  }, [currentSong, duration, progress]);
+}
