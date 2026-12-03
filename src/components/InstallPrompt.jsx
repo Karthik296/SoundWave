@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import './InstallPrompt.css';
 
 const DISMISS_KEY = 'soundwave_install_dismissed_at';
@@ -21,16 +21,64 @@ function detectPlatform() {
 
 export default function InstallPrompt() {
     const [deferredPrompt, setDeferredPrompt] = useState(null);
+    const deferredPromptRef = useRef(null);
     const [showPrompt, setShowPrompt] = useState(false);
     const [showManualGuide, setShowManualGuide] = useState(false);
     const [installed, setInstalled] = useState(() => isStandaloneMode());
     const [{ isIos, isAndroid }] = useState(() => detectPlatform());
+
+    const canNativeShare = isIos && typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+    const triggerIosShareSheet = useCallback(async () => {
+        if (!canNativeShare) {
+            setShowManualGuide(true);
+            setShowPrompt(true);
+            return;
+        }
+        try {
+            await navigator.share({
+                title: 'SoundWave',
+                text: 'Tap "Add to Home Screen" to install SoundWave.',
+                url: window.location.origin,
+            });
+        } catch (err) {
+            // AbortError just means user closed the share sheet
+            if (err?.name !== 'AbortError') {
+                setShowManualGuide(true);
+                setShowPrompt(true);
+            }
+        }
+    }, [canNativeShare]);
+
+    const handleInstallClick = useCallback(async () => {
+        const promptEvent = deferredPromptRef.current;
+        if (promptEvent) {
+            promptEvent.prompt();
+            const { outcome } = await promptEvent.userChoice;
+            if (outcome === 'accepted') {
+                setShowPrompt(false);
+                setShowManualGuide(false);
+            }
+            deferredPromptRef.current = null;
+            setDeferredPrompt(null);
+            return;
+        }
+
+        if (isIos) {
+            await triggerIosShareSheet();
+            return;
+        }
+
+        setShowManualGuide(true);
+        setShowPrompt(true);
+    }, [isIos, triggerIosShareSheet]);
 
     useEffect(() => {
         if (installed) return;
 
         const handler = (e) => {
             e.preventDefault();
+            deferredPromptRef.current = e;
             setDeferredPrompt(e);
             const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
             const sevenDays = 7 * 24 * 60 * 60 * 1000;
@@ -43,11 +91,20 @@ export default function InstallPrompt() {
             setInstalled(true);
             setShowPrompt(false);
             setShowManualGuide(false);
+            deferredPromptRef.current = null;
             setDeferredPrompt(null);
         };
 
         const onManualTrigger = () => {
             if (isStandaloneMode()) return;
+            if (deferredPromptRef.current) {
+                handleInstallClick();
+                return;
+            }
+            if (isIos) {
+                triggerIosShareSheet();
+                return;
+            }
             setShowManualGuide(true);
             setShowPrompt(true);
         };
@@ -56,7 +113,6 @@ export default function InstallPrompt() {
         window.addEventListener('appinstalled', onInstalled);
         window.addEventListener('soundwave-open-install', onManualTrigger);
 
-        // On iOS Safari, beforeinstallprompt never fires — show helpful Add to Home Screen banner once
         let iosTimer;
         if (isIos) {
             const dismissedAt = Number(localStorage.getItem(DISMISS_KEY) || 0);
@@ -72,21 +128,7 @@ export default function InstallPrompt() {
             window.removeEventListener('soundwave-open-install', onManualTrigger);
             if (iosTimer) clearTimeout(iosTimer);
         };
-    }, [installed, isIos]);
-
-    const handleInstallClick = async () => {
-        if (deferredPrompt) {
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            if (outcome === 'accepted') {
-                setShowPrompt(false);
-                setShowManualGuide(false);
-            }
-            setDeferredPrompt(null);
-            return;
-        }
-        setShowManualGuide(true);
-    };
+    }, [installed, isIos, handleInstallClick, triggerIosShareSheet]);
 
     const handleDismiss = () => {
         try {
@@ -107,11 +149,15 @@ export default function InstallPrompt() {
                 <div className="install-text">
                     <h4>Install SoundWave App</h4>
                     {isIos ? (
-                        <p>
-                            On iPhone/iPad Safari: tap <strong>Share (⬆️)</strong> and select <strong>Add to Home Screen</strong>.
-                        </p>
+                        showManualGuide || !canNativeShare ? (
+                            <p>
+                                Tap <strong>Share (⬆️)</strong> in Safari and choose <strong>Add to Home Screen</strong>.
+                            </p>
+                        ) : (
+                            <p>Tap <strong>Install App</strong> below, then select <strong>Add to Home Screen</strong>.</p>
+                        )
                     ) : deferredPrompt ? (
-                        <p>Download to your phone home screen for full-screen app mode &amp; faster launch.</p>
+                        <p>Install to your phone home screen for full-screen app mode &amp; faster launch.</p>
                     ) : showManualGuide ? (
                         <p>
                             {isAndroid
@@ -125,13 +171,13 @@ export default function InstallPrompt() {
             </div>
 
             <div className="install-prompt-actions">
-                {!isIos && !showManualGuide && (
+                {((isIos && canNativeShare && !showManualGuide) || (!isIos && !showManualGuide)) && (
                     <button className="install-btn" onClick={handleInstallClick}>
-                        {deferredPrompt ? '📲 Install App' : '📲 How to Install'}
+                        {deferredPrompt || isIos ? '📲 Install App' : '📲 How to Install'}
                     </button>
                 )}
                 <button className="dismiss-btn" onClick={handleDismiss}>
-                    {isIos || showManualGuide ? 'Got it' : 'Later'}
+                    {showManualGuide ? 'Got it' : 'Later'}
                 </button>
             </div>
         </div>
