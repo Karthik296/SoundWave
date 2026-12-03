@@ -1,6 +1,12 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
-import { getSongsByLanguage, getSongsByCategory, CATEGORIES } from '../services/saavnApi';
+import { useParams, useSearchParams } from 'react-router-dom';
+import {
+    getSongsByLanguage,
+    getSongsByCategory,
+    getSongsByPerson,
+    CATEGORIES,
+    LANGUAGE_TALENT,
+} from '../services/saavnApi';
 import SongCard from '../components/SongCard';
 import './LanguagePage.css';
 
@@ -85,9 +91,13 @@ const langHeroImages = {
 
 export default function LanguagePage() {
     const { lang } = useParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const meta = LANG_META[lang] || { label: lang, flag: '🎵', color: '#1db954', desc: 'Music' };
+    const talent = LANGUAGE_TALENT[lang] || { heroes: [], heroines: [], directors: [] };
 
+    const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') || 'categories');
     const [activeCategory, setActiveCategory] = useState(null);
+    const [activePerson, setActivePerson] = useState(null); // { name, role }
     const [songs, setSongs] = useState([]);
     const [loading, setLoading] = useState(false);
     const [page, setPage] = useState(0);
@@ -108,15 +118,40 @@ export default function LanguagePage() {
         }
     }, [lang]);
 
-    // Reset when language changes
+    const loadPersonSongs = useCallback(async (personName, role, p, reset = false) => {
+        setLoading(true);
+        try {
+            const results = await getSongsByPerson(personName, role, lang, p, 30);
+            setSongs(prev => reset ? results : [...prev, ...results]);
+            setHasMore(results.length === 30);
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setLoading(false);
+        }
+    }, [lang]);
+
+    // Sync when language or URL query params change (e.g. /language/telugu?tab=heroes&star=Prabhas)
     useEffect(() => {
+        const paramTab = searchParams.get('tab') || 'categories';
+        const paramStar = searchParams.get('star');
+
+        setActiveTab(paramTab);
+        setActiveCategory(null);
         setSongs([]);
         setPage(0);
         setHasMore(true);
-        setActiveCategory(null);
-    }, [lang]);
+
+        if (paramStar && (paramTab === 'heroes' || paramTab === 'heroines' || paramTab === 'directors')) {
+            setActivePerson({ name: paramStar, role: paramTab });
+            loadPersonSongs(paramStar, paramTab, 0, true);
+        } else {
+            setActivePerson(null);
+        }
+    }, [lang, searchParams, loadPersonSongs]);
 
     const handleCategoryClick = (catId) => {
+        setActivePerson(null);
         setActiveCategory(catId);
         setSongs([]);
         setPage(0);
@@ -124,13 +159,60 @@ export default function LanguagePage() {
         loadSongs(catId, 0, true);
     };
 
+    const handlePersonClick = (name, role) => {
+        setActiveCategory(null);
+        setActivePerson({ name, role });
+        setSongs([]);
+        setPage(0);
+        setHasMore(true);
+        setSearchParams({ tab: role, star: name });
+    };
+
+    const handleTabChange = (tabId) => {
+        setActiveTab(tabId);
+        setActiveCategory(null);
+        setActivePerson(null);
+        setSongs([]);
+        setSearchParams(tabId === 'categories' ? {} : { tab: tabId });
+    };
+
     const loadMore = () => {
         const next = page + 1;
         setPage(next);
-        loadSongs(activeCategory, next, false);
+        if (activePerson) {
+            loadPersonSongs(activePerson.name, activePerson.role, next, false);
+        } else {
+            loadSongs(activeCategory, next, false);
+        }
     };
 
     const activeCat = CATEGORIES.find(c => c.id === activeCategory);
+    const roleMeta = {
+        heroes: { label: 'Heroes', icon: '🕺' },
+        heroines: { label: 'Heroines', icon: '💃' },
+        directors: { label: 'Music Directors', icon: '🎼' },
+    };
+
+    const renderTalentGrid = (list, role) => (
+        <div className="talent-grid">
+            {list.map((name, idx) => (
+                <div
+                    key={name}
+                    className="talent-card"
+                    style={{ '--talent-hue': `${(idx * 37) % 360}deg` }}
+                    onClick={() => handlePersonClick(name, role)}
+                >
+                    <div className="talent-avatar">{name[0]}</div>
+                    <div className="talent-info">
+                        <div className="talent-name">{name}</div>
+                        <div className="talent-role">{roleMeta[role].icon} {meta.label}</div>
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+
+    const showingSongs = activeCategory !== null || activePerson !== null;
 
     return (
         <div className="lang-page">
@@ -145,64 +227,124 @@ export default function LanguagePage() {
                 </div>
             </div>
 
+            {/* Section Tabs: Categories | Heroes | Heroines | Music Directors */}
+            <div className="lang-tabs-bar">
+                <button
+                    className={`lang-tab-btn ${activeTab === 'categories' ? 'active' : ''}`}
+                    onClick={() => handleTabChange('categories')}
+                >
+                    📂 Categories
+                </button>
+                <button
+                    className={`lang-tab-btn ${activeTab === 'heroes' ? 'active' : ''}`}
+                    onClick={() => handleTabChange('heroes')}
+                >
+                    🕺 Heroes ({talent.heroes.length})
+                </button>
+                <button
+                    className={`lang-tab-btn ${activeTab === 'heroines' ? 'active' : ''}`}
+                    onClick={() => handleTabChange('heroines')}
+                >
+                    💃 Heroines ({talent.heroines.length})
+                </button>
+                <button
+                    className={`lang-tab-btn ${activeTab === 'directors' ? 'active' : ''}`}
+                    onClick={() => handleTabChange('directors')}
+                >
+                    🎼 Music Directors ({talent.directors.length})
+                </button>
+            </div>
+
             {/* Main Content Area */}
-            {activeCategory === null ? (
-                /* Show Categories Grid */
+            {!showingSongs ? (
                 <div className="language-categories-section">
-                    <h2 className="section-title">Explore Categories</h2>
-                    <div className="category-cards-grid">
-                        {CATEGORIES.map((cat, index) => {
-                            // Assign colorful backgrounds to categories as fallback
-                            const colors = ['#00d2ff', '#ff4b2b', '#f85032', '#8e2de2', '#4ca1af', '#f12711', '#f6d365', '#56ab2f', '#a8c0ff', '#ff9966'];
-                            const color = colors[index % colors.length];
+                    {activeTab === 'categories' && (
+                        <>
+                            <h2 className="section-title">Explore Categories</h2>
+                            <div className="category-cards-grid">
+                                {CATEGORIES.map((cat, index) => {
+                                    const colors = ['#00d2ff', '#ff4b2b', '#f85032', '#8e2de2', '#4ca1af', '#f12711', '#f6d365', '#56ab2f', '#a8c0ff', '#ff9966'];
+                                    const color = colors[index % colors.length];
+                                    const defaultImage = 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=500&auto=format&fit=crop&q=60';
+                                    const langOverrides = langHeroImages[lang] || {};
+                                    const imageUrl = langOverrides[cat.id] || defaultHeroImages[cat.id] || defaultImage;
 
-                            const defaultImage = 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=500&auto=format&fit=crop&q=60';
+                                    return (
+                                        <div
+                                            key={cat.id}
+                                            className="category-feature-card"
+                                            style={{ '--card-color': color }}
+                                            onClick={() => handleCategoryClick(cat.id)}
+                                        >
+                                            <img src={imageUrl} alt={cat.label} className="cat-hero-img" />
+                                            <div className="cat-feature-bg" />
+                                            <span className="cat-feature-icon">{cat.icon}</span>
+                                            <span className="cat-feature-label">{cat.label}</span>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </>
+                    )}
 
-                            // Get image: check if language-specific image exists, else use global category image, else default.
-                            const langOverrides = langHeroImages[lang] || {};
-                            const imageUrl = langOverrides[cat.id] || defaultHeroImages[cat.id] || defaultImage;
+                    {activeTab === 'heroes' && (
+                        <>
+                            <h2 className="section-title">🕺 {meta.label} Heroes</h2>
+                            {renderTalentGrid(talent.heroes, 'heroes')}
+                        </>
+                    )}
 
-                            return (
-                                <div
-                                    key={cat.id}
-                                    className="category-feature-card"
-                                    style={{ '--card-color': color }}
-                                    onClick={() => handleCategoryClick(cat.id)}
-                                >
-                                    <img src={imageUrl} alt={cat.label} className="cat-hero-img" />
-                                    <div className="cat-feature-bg" />
-                                    <span className="cat-feature-icon">{cat.icon}</span>
-                                    <span className="cat-feature-label">{cat.label}</span>
-                                </div>
-                            );
-                        })}
-                    </div>
+                    {activeTab === 'heroines' && (
+                        <>
+                            <h2 className="section-title">💃 {meta.label} Heroines</h2>
+                            {renderTalentGrid(talent.heroines, 'heroines')}
+                        </>
+                    )}
+
+                    {activeTab === 'directors' && (
+                        <>
+                            <h2 className="section-title">🎼 {meta.label} Music Directors</h2>
+                            {renderTalentGrid(talent.directors, 'directors')}
+                        </>
+                    )}
                 </div>
             ) : (
-                /* Show Songs for Selected Category */
+                /* Show Songs for Selected Category or Hero/Heroine/Music Director */
                 <div className="lang-content">
-                    {/* Section heading with Back button */}
                     <div className="cat-section-header">
-                        <button className="back-to-categories-btn" onClick={() => setActiveCategory(null)}>
-                            🔙 Back to Categories
+                        <button
+                            className="back-to-categories-btn"
+                            onClick={() => {
+                                setActiveCategory(null);
+                                setActivePerson(null);
+                                setSearchParams(activeTab === 'categories' ? {} : { tab: activeTab });
+                            }}
+                        >
+                            🔙 Back to {activePerson ? roleMeta[activePerson.role]?.label : 'Categories'}
                         </button>
                         <div className="cat-section-title">
-                            <span className="cat-section-icon">{activeCat?.icon}</span>
-                            <h2>{meta.label} — {activeCat?.label}</h2>
+                            <span className="cat-section-icon">
+                                {activePerson ? roleMeta[activePerson.role]?.icon : activeCat?.icon}
+                            </span>
+                            <h2>
+                                {meta.label} — {activePerson ? activePerson.name : activeCat?.label}
+                            </h2>
                         </div>
                     </div>
 
                     {loading && songs.length === 0 ? (
                         <div className="loading-screen">
                             <div className="loader" />
-                            <p>Loading {activeCat?.label} songs...</p>
+                            <p>Loading {activePerson ? activePerson.name : activeCat?.label} songs...</p>
                         </div>
                     ) : (
                         <>
                             {songs.length === 0 && !loading ? (
                                 <div className="loading-screen">
-                                    <span style={{ fontSize: 40 }}>{activeCat?.icon}</span>
-                                    <p>No songs found in this category</p>
+                                    <span style={{ fontSize: 40 }}>
+                                        {activePerson ? roleMeta[activePerson.role]?.icon : activeCat?.icon}
+                                    </span>
+                                    <p>No songs found</p>
                                 </div>
                             ) : (
                                 <div className="songs-grid">

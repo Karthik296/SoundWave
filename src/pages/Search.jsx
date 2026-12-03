@@ -47,7 +47,7 @@ export default function Search() {
                     <input
                         className="search-input"
                         type="text"
-                        placeholder="What do you want to listen to?"
+                        placeholder="Search songs, heroes, heroines, music directors..."
                         value={query}
                         autoFocus
                         onChange={e => setQuery(e.target.value)}
@@ -58,7 +58,34 @@ export default function Search() {
 
             {!query && !hasResults && (
                 <div className="search-browse">
-                    <h2>Browse Categories</h2>
+                    <h2>🕺 Popular Heroes</h2>
+                    <div className="star-chips-row">
+                        {['Prabhas', 'Mahesh Babu', 'Allu Arjun', 'Jr. NTR', 'Ram Charan', 'Nani', 'Vijay', 'Shah Rukh Khan', 'Ranbir Kapoor', 'Yash', 'Dulquer Salmaan', 'Diljit Dosanjh'].map(name => (
+                            <button key={name} className="star-chip" onClick={() => setQuery(name)}>
+                                {name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <h2>💃 Popular Heroines</h2>
+                    <div className="star-chips-row">
+                        {['Samantha', 'Rashmika Mandanna', 'Sai Pallavi', 'Pooja Hegde', 'Sreeleela', 'Deepika Padukone', 'Alia Bhatt', 'Nayanthara', 'Trisha'].map(name => (
+                            <button key={name} className="star-chip" onClick={() => setQuery(name)}>
+                                {name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <h2>🎼 Top Music Directors</h2>
+                    <div className="star-chips-row">
+                        {['Devi Sri Prasad', 'Thaman S', 'Anirudh Ravichander', 'A.R. Rahman', 'M.M. Keeravaani', 'Pritam', 'Sushin Shyam', 'Ajay-Atul'].map(name => (
+                            <button key={name} className="star-chip" onClick={() => setQuery(name)}>
+                                {name}
+                            </button>
+                        ))}
+                    </div>
+
+                    <h2>Browse Languages</h2>
                     <div className="browse-grid">
                         {['Hindi', 'Telugu', 'Tamil', 'Kannada', 'Malayalam', 'Punjabi', 'English', 'Bengali', 'Marathi', 'Bhojpuri'].map((lang, i) => (
                             <div key={lang} className="browse-card" style={{ '--card-hue': `${i * 36}deg` }}

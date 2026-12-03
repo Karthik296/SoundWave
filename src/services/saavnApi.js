@@ -137,6 +137,7 @@ function normaliseSong(s) {
         year: s.year || s.release_date || s.releaseDate || '',
         language: (s.language || '').toLowerCase(),
         music: decodeHtml(s.music || ''),
+        starring: decodeHtml(s.starring || ''),
         sortDate: extractSortDate(s),
         duration: Number(s.duration) || 0,
         artists: s.artists?.primary
@@ -184,14 +185,41 @@ function normaliseArtist(ar) {
 
 export async function searchSongs(query, page = 0, limit = 20) {
     try {
+        const cleanQ = (query || '').trim();
+        if (!cleanQ) return [];
         const data = await callSaavn({
             __call: 'search.getResults',
-            q: query,
+            q: cleanQ,
             p: page + 1,
             n: limit,
         });
-        const results = data?.results || data?.songs?.results || [];
-        return results.map(normaliseSong);
+        const results = (data?.results || data?.songs?.results || []).map(normaliseSong);
+
+        // If searching a hero/heroine/director name on page 0 yields few hits, supplement with "<name> songs"
+        if (page === 0 && results.length < 8 && !/\bsongs?\b/i.test(cleanQ)) {
+            const extraData = await callSaavn({
+                __call: 'search.getResults',
+                q: `${cleanQ} songs`,
+                p: 1,
+                n: limit,
+            });
+            const extra = (extraData?.results || extraData?.songs?.results || []).map(normaliseSong);
+            return dedupeSongs([...results, ...extra]).slice(0, limit);
+        }
+
+        // Boost songs where starring, music director, or primary artists match the query
+        const needle = cleanQ.toLowerCase();
+        return dedupeSongs(results).sort((a, b) => {
+            const score = (s) => {
+                let pts = 0;
+                if ((s.starring || '').toLowerCase().includes(needle)) pts += 3;
+                if ((s.music || '').toLowerCase().includes(needle)) pts += 3;
+                if ((s.artists?.primary || []).some(ar => ar.name.toLowerCase().includes(needle))) pts += 2;
+                if ((s.name || '').toLowerCase().includes(needle)) pts += 1;
+                return pts;
+            };
+            return score(b) - score(a);
+        });
     } catch (e) { console.error('searchSongs error:', e); return []; }
 }
 
@@ -328,6 +356,92 @@ export async function getSongsByCategory(lang, categoryId, page = 0, limit = 30)
 
     const results = await searchSongs(`${base} ${keyword}`.trim(), page, limit);
     return dedupeSongs(results).slice(0, limit);
+}
+
+export const LANGUAGE_TALENT = {
+    telugu: {
+        heroes: ['Prabhas', 'Mahesh Babu', 'Allu Arjun', 'Jr. NTR', 'Ram Charan', 'Pawan Kalyan', 'Nani', 'Vijay Deverakonda', 'Chiranjeevi', 'Nagarjuna'],
+        heroines: ['Samantha', 'Rashmika Mandanna', 'Sai Pallavi', 'Pooja Hegde', 'Kajal Aggarwal', 'Anushka Shetty', 'Trisha', 'Sreeleela', 'Tamannaah', 'Keerthy Suresh'],
+        directors: ['Devi Sri Prasad', 'Thaman S', 'Anirudh Ravichander', 'M.M. Keeravaani', 'Mani Sharma', 'Mickey J Meyer', 'Gopi Sundar', 'Harris Jayaraj', 'Sai Abhyankkar', 'Hesham Abdul Wahab'],
+    },
+    hindi: {
+        heroes: ['Shah Rukh Khan', 'Salman Khan', 'Ranbir Kapoor', 'Hrithik Roshan', 'Aamir Khan', 'Ranveer Singh', 'Akshay Kumar', 'Vicky Kaushal', 'Varun Dhawan', 'Kartik Aaryan'],
+        heroines: ['Deepika Padukone', 'Alia Bhatt', 'Katrina Kaif', 'Priyanka Chopra', 'Kareena Kapoor', 'Shraddha Kapoor', 'Kiara Advani', 'Anushka Sharma', 'Kriti Sanon', 'Triptii Dimri'],
+        directors: ['Pritam', 'A.R. Rahman', 'Vishal-Shekhar', 'Amit Trivedi', 'Shankar-Ehsaan-Loy', 'Mithoon', 'Sachin-Jigar', 'Tanishk Bagchi', 'Amaal Mallik', 'Anirudh Ravichander'],
+    },
+    tamil: {
+        heroes: ['Vijay', 'Ajith Kumar', 'Rajinikanth', 'Kamal Haasan', 'Suriya', 'Dhanush', 'Vikram', 'Sivakarthikeyan', 'Silambarasan', 'Karthi'],
+        heroines: ['Nayanthara', 'Trisha', 'Samantha', 'Sai Pallavi', 'Keerthy Suresh', 'Tamannaah', 'Pooja Hegde', 'Shruti Haasan', 'Priyanka Mohan', 'Aishwarya Rajesh'],
+        directors: ['Anirudh Ravichander', 'A.R. Rahman', 'Ilaiyaraaja', 'Yuvan Shankar Raja', 'Harris Jayaraj', 'Santhosh Narayanan', 'G.V. Prakash Kumar', 'D. Imman', 'Devi Sri Prasad', 'Sai Abhyankkar'],
+    },
+    kannada: {
+        heroes: ['Yash', 'Puneeth Rajkumar', 'Sudeep', 'Darshan', 'Rishab Shetty', 'Rakshit Shetty', 'Shiva Rajkumar', 'Ganesh'],
+        heroines: ['Rashmika Mandanna', 'Srinidhi Shetty', 'Rachita Ram', 'Ashika Ranganath', 'Radhika Pandit', 'Sapthami Gowda'],
+        directors: ['Ravi Basrur', 'B. Ajaneesh Loknath', 'Arjun Janya', 'V. Harikrishna', 'Charan Raj', 'Mano Murthy'],
+    },
+    malayalam: {
+        heroes: ['Mohanlal', 'Mammootty', 'Dulquer Salmaan', 'Fahadh Faasil', 'Prithviraj Sukumaran', 'Tovino Thomas', 'Nivin Pauly', 'Naslen'],
+        heroines: ['Nazriya Nazim', 'Sai Pallavi', 'Manju Warrier', 'Parvathy Thiruvothu', 'Aishwarya Lekshmi', 'Mamitha Baiju', 'Kalyani Priyadarshan'],
+        directors: ['Sushin Shyam', 'Hesham Abdul Wahab', 'Gopi Sundar', 'Shaan Rahman', 'Deepak Dev', 'Jakes Bejoy', 'Justin Varghese'],
+    },
+    punjabi: {
+        heroes: ['Diljit Dosanjh', 'Ammy Virk', 'Gippy Grewal', 'Parmish Verma', 'Tarsem Jassar', 'Ranjit Bawa'],
+        heroines: ['Sonam Bajwa', 'Neeru Bajwa', 'Shehnaaz Gill', 'Sargun Mehta', 'Nimrat Khaira', 'Tania'],
+        directors: ['B Praak', 'Jaani', 'Intense', 'Ikky', 'Desi Crew', 'Avvy Sra', 'Karan Aujla'],
+    },
+    english: {
+        heroes: ['The Weeknd', 'Ed Sheeran', 'Justin Bieber', 'Drake', 'Bruno Mars', 'Shawn Mendes', 'Post Malone', 'Harry Styles'],
+        heroines: ['Taylor Swift', 'Ariana Grande', 'Billie Eilish', 'Dua Lipa', 'Sabrina Carpenter', 'Rihanna', 'Lady Gaga', 'Olivia Rodrigo'],
+        directors: ['Alan Walker', 'Calvin Harris', 'Marshmello', 'David Guetta', 'Metro Boomin', 'Martin Garrix', 'DJ Snake', 'Hans Zimmer'],
+    },
+    bengali: {
+        heroes: ['Dev', 'Prosenjit Chatterjee', 'Jeet', 'Abir Chatterjee', 'Ankush Hazra', 'Jisshu Sengupta'],
+        heroines: ['Mimi Chakraborty', 'Nusrat Jahan', 'Subhashree Ganguly', 'Rukmini Maitra', 'Koel Mallick', 'Swastika Mukherjee'],
+        directors: ['Anupam Roy', 'Jeet Gannguli', 'Indraadip Dasgupta', 'Savvy', 'Arindom', 'Debojyoti Mishra'],
+    },
+    marathi: {
+        heroes: ['Riteish Deshmukh', 'Swapnil Joshi', 'Ankush Chaudhari', 'Subodh Bhave', 'Lalit Prabhakar', 'Siddharth Jadhav'],
+        heroines: ['Sai Tamhankar', 'Amruta Khanvilkar', 'Prajakta Mali', 'Sonalee Kulkarni', 'Pooja Sawant', 'Mrunmayee Deshpande'],
+        directors: ['Ajay-Atul', 'Avadhoot Gupte', 'Amitraj', 'Pankaj Padghan', 'Chinar-Mahesh', 'Nilesh Moharir'],
+    },
+    bhojpuri: {
+        heroes: ['Pawan Singh', 'Khesari Lal Yadav', 'Nirahua', 'Ritesh Pandey', 'Arvind Akela Kallu', 'Pradeep Pandey'],
+        heroines: ['Akshara Singh', 'Amrapali Dubey', 'Kajal Raghwani', 'Rani Chatterjee', 'Monalisa', 'Shweta Sharma'],
+        directors: ['Chhote Baba', 'Arya Sharma', 'Priyanshu Singh', 'Om Jha', 'Madhukar Anand', 'Rajnish Mishra'],
+    },
+};
+
+export async function getSongsByPerson(personName, role = 'heroes', lang = '', page = 0, limit = 30) {
+    const cleanName = (personName || '').trim();
+    if (!cleanName) return [];
+    const baseLang = LANG_QUERIES[lang] || lang || '';
+    const fetchLimit = Math.max(limit, 35);
+
+    const primaryQuery = baseLang ? `${cleanName} ${baseLang}` : cleanName;
+    let results = await searchSongs(primaryQuery, page, fetchLimit);
+    if (results.length < 6 && baseLang && page === 0) {
+        const fallback = await searchSongs(cleanName, 0, fetchLimit);
+        results = dedupeSongs([...results, ...fallback]);
+    }
+
+    const needle = cleanName.toLowerCase();
+    const targetLang = lang ? lang.toLowerCase() : '';
+
+    const scored = results.map(s => {
+        let pts = 0;
+        if (targetLang && s.language === targetLang) pts += 4;
+        if (role === 'directors') {
+            if ((s.music || '').toLowerCase().includes(needle)) pts += 6;
+            if ((s.artists?.primary || []).some(a => a.name.toLowerCase().includes(needle))) pts += 5;
+        } else {
+            if ((s.starring || '').toLowerCase().includes(needle)) pts += 6;
+            if ((s.artists?.primary || []).some(a => a.name.toLowerCase().includes(needle))) pts += 4;
+        }
+        return { s, pts };
+    });
+
+    scored.sort((a, b) => b.pts - a.pts || ((b.s.sortDate || 0) - (a.s.sortDate || 0)));
+    return scored.map(x => x.s).slice(0, limit);
 }
 
 export async function getPersonalizedSuggestions({ recentlyPlayed = [], profile = {}, limit = 14 } = {}) {

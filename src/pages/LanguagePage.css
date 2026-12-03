@@ -255,3 +255,129 @@
     background: rgba(255, 255, 255, 0.08);
     border-color: rgba(255, 255, 255, 0.3);
 }
+
+/* ── Tabs & Talent Cards (Heroes / Heroines / Music Directors) ─────────── */
+.lang-tabs-bar {
+    display: flex;
+    gap: 10px;
+    padding: 0 32px 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.lang-tabs-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.lang-tab-btn {
+    flex-shrink: 0;
+    padding: 9px 18px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #d4d4d4;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.lang-tab-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+}
+
+.lang-tab-btn.active {
+    background: #1db954;
+    border-color: #1db954;
+    color: #000;
+}
+
+.talent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+}
+
+.talent-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: transform 0.15s, background 0.15s, border-color 0.15s;
+}
+
+.talent-card:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(29, 185, 84, 0.45);
+}
+
+.talent-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, hsl(var(--talent-hue, 140deg) 70% 45%), #121212);
+    color: #fff;
+    font-size: 20px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.talent-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.talent-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.talent-role {
+    font-size: 12px;
+    color: #b3b3b3;
+    margin-top: 3px;
+}
+
+@media (max-width: 768px) {
+    .lang-header {
+        padding: 24px 16px 18px;
+        min-height: 150px;
+        gap: 14px;
+    }
+
+    .lang-flag {
+        font-size: 46px;
+    }
+
+    .lang-title {
+        font-size: 32px;
+    }
+
+    .lang-tabs-bar {
+        padding: 0 16px 8px;
+    }
+
+    .language-categories-section,
+    .lang-content {
+        padding: 16px;
+    }
+
+    .talent-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+}

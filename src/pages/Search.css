@@ -48,10 +48,45 @@
 }
 
 .search-browse h2 {
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 800;
     color: #fff;
-    margin: 0 0 20px;
+    margin: 24px 0 14px;
+}
+
+.search-browse h2:first-child {
+    margin-top: 0;
+}
+
+.star-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.star-chip {
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.star-chip:hover {
+    background: rgba(29, 185, 84, 0.2);
+    border-color: #1db954;
+    color: #1ed760;
+}
+
+@media (max-width: 768px) {
+    .search-page {
+        padding: 20px 16px 30px;
+    }
 }
 
 .browse-grid {

@@ -2,15 +2,21 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '2.1.0';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
-const WHATS_NEW = [
-    { icon: '📅', title: 'Date-Wise Latest Songs', desc: 'Newest releases sorted by release date for Telugu, Hindi, Tamil & 7 more languages.' },
-    { icon: '🕒', title: 'Recently Played & Suggestions', desc: 'Track your history and get personalized Suggestions For You based on your taste.' },
-    { icon: '⋮', title: 'Play Next & Queue Options', desc: 'Tap ⋮ on any song for Play Next, Add to Queue, Album & Artist shortcuts.' },
-    { icon: '📱', title: 'Mobile & iOS Background Play', desc: 'Installable Android/iOS app, lock-screen controls & upgraded Spatial 3D EQ.' },
-];
+const RELEASE_NOTES = {
+    '2.1.0': [
+        { icon: '🕺', title: 'Heroes & Heroines Songs', desc: 'Separate Hero and Heroine song collections added for all 10 languages.' },
+        { icon: '🎼', title: 'Music Directors Section', desc: 'Browse songs by top Music Directors (DSP, Thaman, Anirudh, AR Rahman, Pritam & more).' },
+        { icon: '🔍', title: 'Search Any Hero or Star', desc: 'Type any Hero, Heroine, or Music Director name in Search to get their songs.' },
+        { icon: '📱', title: 'Mobile Intro & Polish', desc: 'Fixed SoundWave splash animation clipping on mobile screens.' },
+    ],
+    '2.0.0': [
+        { icon: '📅', title: 'Date-Wise Latest Songs', desc: 'Newest releases sorted by release date across all languages.' },
+        { icon: '🕒', title: 'Recently Played & Suggestions', desc: 'Personalized Suggestions For You based on your listening.' },
+    ],
+};
 
 export default function PWAUpdatePrompt() {
     const [showWhatsNew, setShowWhatsNew] = useState(() => {
@@ -56,10 +62,12 @@ export default function PWAUpdatePrompt() {
 
     if (!needRefresh && !showWhatsNew) return null;
 
+    const features = RELEASE_NOTES[APP_VERSION] || [];
+
     return (
         <div className="pwa-toast" role="dialog" aria-label="SoundWave Update Notification">
             <div className="pwa-header">
-                <div className="pwa-badge">{needRefresh ? 'UPDATE READY' : `v${APP_VERSION}`}</div>
+                <div className="pwa-badge">{needRefresh ? `UPDATE v${APP_VERSION} READY` : `NEW IN v${APP_VERSION}`}</div>
                 <button
                     className="pwa-x-btn"
                     onClick={() => (needRefresh ? setNeedRefresh(false) : dismissWhatsNew())}
@@ -70,16 +78,20 @@ export default function PWAUpdatePrompt() {
             </div>
 
             <div className="pwa-message">
-                <span>{needRefresh ? '🎉 New SoundWave Update Available!' : '🎉 What’s New in SoundWave'}</span>
+                <span>
+                    {needRefresh
+                        ? `🎉 SoundWave v${APP_VERSION} Update Ready!`
+                        : `🎉 What’s New in SoundWave v${APP_VERSION}`}
+                </span>
                 <span className="pwa-desc">
                     {needRefresh
-                        ? 'Update now to get these latest features and fixes:'
-                        : 'Here are the new features added in this update:'}
+                        ? `Update now to get these new v${APP_VERSION} features:`
+                        : `New features added in this v${APP_VERSION} release:`}
                 </span>
             </div>
 
             <ul className="pwa-features-list">
-                {WHATS_NEW.map((item, idx) => (
+                {features.map((item, idx) => (
                     <li key={idx} className="pwa-feature-item">
                         <span className="pwa-feature-icon">{item.icon}</span>
                         <div>

@@ -176,6 +176,82 @@
     color: #1db954;
 }
 
+.talent-home-section {
+    margin-bottom: 28px;
+}
+
+.talent-role-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.talent-role-tab {
+    padding: 6px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #b3b3b3;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.talent-role-tab.active {
+    background: #fff;
+    border-color: #fff;
+    color: #000;
+}
+
+.talent-pills-scroll {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+.talent-pills-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.talent-pill-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px 7px 8px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.06);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.talent-pill-btn:hover {
+    background: rgba(29, 185, 84, 0.18);
+    border-color: #1db954;
+}
+
+.talent-pill-avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #1db954;
+    color: #000;
+    font-weight: 800;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 .songs-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));

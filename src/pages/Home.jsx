@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getSongsByCategory, getPersonalizedSuggestions, getSongImage } from '../services/saavnApi';
+import { getSongsByCategory, getPersonalizedSuggestions, getSongImage, LANGUAGE_TALENT } from '../services/saavnApi';
 import SongCard from '../components/SongCard';
 import { usePlayer } from '../context/PlayerContext';
 import './Home.css';
@@ -21,6 +21,7 @@ const LANGUAGES = [
 export default function Home() {
     const [rows, setRows] = useState({});
     const [selectedLang, setSelectedLang] = useState('all');
+    const [talentRole, setTalentRole] = useState('heroes');
     const [suggestions, setSuggestions] = useState([]);
     const [suggestionReason, setSuggestionReason] = useState('');
     const [loading, setLoading] = useState(true);
@@ -115,6 +116,59 @@ export default function Home() {
                         </button>
                     ))}
                 </div>
+
+                {/* Heroes / Heroines / Music Directors Quick Section */}
+                {(() => {
+                    const targetLang = selectedLang === 'all' ? 'telugu' : selectedLang;
+                    const targetMeta = LANGUAGES.find(l => l.id === targetLang) || LANGUAGES[0];
+                    const talent = LANGUAGE_TALENT[targetLang] || { heroes: [], heroines: [], directors: [] };
+                    const list = talent[talentRole] || [];
+                    return (
+                        <section className="music-section talent-home-section">
+                            <div className="section-header">
+                                <h2 className="section-title">🎭 {targetMeta.chip} Stars &amp; Composers</h2>
+                                <button
+                                    className="section-more-btn"
+                                    onClick={() => navigate(`/language/${targetLang}?tab=${talentRole}`)}
+                                >
+                                    View All →
+                                </button>
+                            </div>
+                            <div className="talent-role-tabs">
+                                <button
+                                    className={`talent-role-tab ${talentRole === 'heroes' ? 'active' : ''}`}
+                                    onClick={() => setTalentRole('heroes')}
+                                >
+                                    🕺 Heroes
+                                </button>
+                                <button
+                                    className={`talent-role-tab ${talentRole === 'heroines' ? 'active' : ''}`}
+                                    onClick={() => setTalentRole('heroines')}
+                                >
+                                    💃 Heroines
+                                </button>
+                                <button
+                                    className={`talent-role-tab ${talentRole === 'directors' ? 'active' : ''}`}
+                                    onClick={() => setTalentRole('directors')}
+                                >
+                                    🎼 Music Directors
+                                </button>
+                            </div>
+                            <div className="talent-pills-scroll">
+                                {list.map(name => (
+                                    <button
+                                        key={`${targetLang}-${talentRole}-${name}`}
+                                        className="talent-pill-btn"
+                                        onClick={() => navigate(`/language/${targetLang}?tab=${talentRole}&star=${encodeURIComponent(name)}`)}
+                                    >
+                                        <span className="talent-pill-avatar">{name[0]}</span>
+                                        <span>{name}</span>
+                                    </button>
+                                ))}
+                            </div>
+                        </section>
+                    );
+                })()}
 
                 {/* Recently Played Section */}
                 {recentlyPlayed.length > 0 && (
