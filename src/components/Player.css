@@ -284,7 +284,7 @@
 
 /* Queue Panel */
 .queue-panel {
-    position: absolute;
+    position: fixed;
     bottom: 90px;
     right: 24px;
     width: 340px;
@@ -295,8 +295,18 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    z-index: 10000;
+    z-index: 10010;
     border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 768px) {
+    .queue-panel {
+        left: 12px;
+        right: 12px;
+        width: auto;
+        bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+        max-height: 60dvh;
+    }
 }
 
 .queue-header {
@@ -420,14 +430,17 @@
 }
 
 /* ======= EXPANDED (FULL-SCREEN) PLAYER ======= */
-.player--expanded {
+.player.player--expanded {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
     height: 100vh;
+    height: 100dvh;
     padding: 0;
-    background: transparent;
-    position: relative;
+    background: #121212;
     overflow: hidden;
-    /* override the flex row from .player */
     display: block;
+    z-index: 10002;
 }
 
 /* Blurred background overlay */
@@ -463,9 +476,11 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding-top: 20px;
+    padding-top: max(18px, env(safe-area-inset-top, 18px));
     padding-bottom: 8px;
     flex-shrink: 0;
+    position: relative;
+    z-index: 5;
 }
 
 .expanded-topbar-label {
@@ -473,13 +488,13 @@
     font-weight: 700;
     letter-spacing: 2px;
     text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(255, 255, 255, 0.85);
 }
 
 .minimize-btn {
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.16);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.22);
     color: #fff;
     font-size: 16px;
     width: 40px;
@@ -491,6 +506,8 @@
     justify-content: center;
     transition: background 0.2s, transform 0.2s;
     flex-shrink: 0;
+    position: relative;
+    z-index: 10;
 }
 
 .minimize-btn:hover {
@@ -971,59 +988,6 @@
     gap: 16px;
 }
 
-.minimize-btn {
-    position: absolute;
-    top: 30px;
-    left: 30px;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: white;
-    font-size: 20px;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    z-index: 10;
-}
-
-.minimize-btn:hover {
-    background: rgba(255, 255, 255, 0.2);
-    transform: translateY(-2px);
-}
-
-/* Animations that fade elements in gracefully */
-.player--expanded .player-info,
-.player--expanded .player-center,
-.player--expanded .player-right {
-    opacity: 0;
-    transform: translateY(30px) scale(0.98);
-    animation: smoothReveal 0.6s forwards cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.player--expanded .player-info {
-    animation-delay: 0.1s;
-}
-
-.player--expanded .player-center {
-    animation-delay: 0.2s;
-}
-
-.player--expanded .player-right {
-    animation-delay: 0.3s;
-}
-
-@keyframes smoothReveal {
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
 .player--expanded .player-info {
     flex-direction: row;
     align-items: center;
@@ -1335,19 +1299,21 @@
 /* --- Mobile Expanded Player (Spotify Exact Clone) --- */
 @media (max-width: 768px) {
   .player.player--expanded {
+    height: 100vh;
     height: 100dvh; /* Fixes address bar cutoff on mobile! */
     background: #121212;
   }
 
   .player-expanded-layout {
-    padding: env(safe-area-inset-top, 16px) 24px calc(32px + env(safe-area-inset-bottom, 0px)) 24px;
+    padding: max(12px, env(safe-area-inset-top, 12px)) 20px max(24px, env(safe-area-inset-bottom, 24px)) 20px;
     height: 100%;
     justify-content: space-between;
   }
 
   .expanded-topbar {
-    padding-top: 16px;
-    margin-bottom: auto;
+    padding-top: 8px;
+    padding-bottom: 4px;
+    margin-bottom: 0;
   }
 
   /* Make Cover perfectly responsive like Spotify */
@@ -1355,19 +1321,20 @@
     flex: 1; /* Takes all remaining vertical space safely */
     min-height: 0;
     width: 100%;
-    margin: 2vh 0;
+    margin: 8px 0;
+    padding: 4px 0;
     display: flex;
     align-items: center;
     justify-content: center;
   }
   
   .expanded-cover-img, .expanded-cover-placeholder {
-    height: 100% !important;
-    width: auto !important;
+    width: min(76vw, 38dvh, 320px) !important;
+    height: min(76vw, 38dvh, 320px) !important;
     max-width: 100% !important;
     aspect-ratio: 1 / 1;
     object-fit: cover;
-    border-radius: 8px;
+    border-radius: 14px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.5);
     animation: none; /* disable hover scale */
   }

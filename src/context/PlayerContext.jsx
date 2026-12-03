@@ -50,6 +50,11 @@ export function PlayerProvider({ children }) {
     const initEngine = useCallback(() => {
         const audio = audioRef.current;
         if (!audio || engineInitRef.current) return;
+
+        const savedSrc = audio.src;
+        const savedTime = audio.currentTime || 0;
+        const wasPlaying = !audio.paused && Boolean(savedSrc);
+
         audio.crossOrigin = 'anonymous';
         dolbyEngine.init(audio, {
             enabled: true,
@@ -59,7 +64,24 @@ export function PlayerProvider({ children }) {
         });
         audio.volume = 1; // Master volume handled by dolbyEngine gainNode
         engineInitRef.current = true;
-    }, [currentPreset, eqBands, volume]);
+        dolbyEngine.resume();
+
+        // iOS WebKit can mute an already-playing <audio> when MediaElementSource attaches mid-stream;
+        // re-attaching src inside the user tap keeps the audio pipeline active and resumes at savedTime.
+        if (isIos && savedSrc) {
+            const onReady = () => {
+                if (savedTime > 0 && isFinite(audio.duration)) {
+                    try { audio.currentTime = Math.min(savedTime, audio.duration); } catch { /* ignore */ }
+                }
+            };
+            audio.addEventListener('loadedmetadata', onReady, { once: true });
+            audio.src = savedSrc;
+            audio.load();
+            if (wasPlaying) {
+                audio.play().catch(console.error);
+            }
+        }
+    }, [currentPreset, eqBands, volume, isIos]);
 
     const playSong = useCallback((song, songQueue = [], index = 0) => {
         const audio = audioRef.current;
@@ -261,8 +283,8 @@ export function PlayerProvider({ children }) {
             currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby,
             isIos,
         }}>
-            {/* Mounted DOM audio element ensures reliable background & lockscreen playback on iOS & Android */}
-            <audio ref={audioRef} playsInline preload="auto" style={{ display: 'none' }} />
+            {/* Mounted DOM audio element with CORS enabled up-front so Web Audio EQ never taints mid-song */}
+            <audio ref={audioRef} crossOrigin="anonymous" playsInline preload="auto" style={{ display: 'none' }} />
             {children}
         </PlayerContext.Provider>
     );
