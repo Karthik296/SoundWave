@@ -1,27 +1,26 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getSongsByLanguage, getNewReleases, getSongImage, CATEGORIES } from '../services/saavnApi';
+import { getSongsByCategory, getSongImage } from '../services/saavnApi';
 import SongCard from '../components/SongCard';
 import { usePlayer } from '../context/PlayerContext';
 import './Home.css';
 
-const ROWS = [
-    { id: 'hindi', label: '🔥 Trending Hindi', emoji: '🎵' },
-    { id: 'telugu', label: '⭐ Telugu Hits', emoji: '🎶' },
-    { id: 'tamil', label: '🌟 Tamil Top', emoji: '🎸' },
-    { id: 'english', label: '🎸 International', emoji: '🌍' },
-    { id: 'punjabi', label: '💫 Punjabi Beats', emoji: '🥁' },
+const LANGUAGES = [
+    { id: 'telugu', label: 'Telugu - Latest', chip: 'Telugu', icon: '🎵' },
+    { id: 'hindi', label: 'Hindi - Latest', chip: 'Hindi', icon: '🔥' },
+    { id: 'tamil', label: 'Tamil - Latest', chip: 'Tamil', icon: '🎶' },
+    { id: 'kannada', label: 'Kannada - Latest', chip: 'Kannada', icon: '🌸' },
+    { id: 'malayalam', label: 'Malayalam - Latest', chip: 'Malayalam', icon: '🌴' },
+    { id: 'punjabi', label: 'Punjabi - Latest', chip: 'Punjabi', icon: '🌟' },
+    { id: 'english', label: 'English - Latest', chip: 'English', icon: '🎸' },
+    { id: 'bengali', label: 'Bengali - Latest', chip: 'Bengali', icon: '🎺' },
+    { id: 'marathi', label: 'Marathi - Latest', chip: 'Marathi', icon: '🪘' },
+    { id: 'bhojpuri', label: 'Bhojpuri - Latest', chip: 'Bhojpuri', icon: '🎷' },
 ];
 
-const CATEGORY_COLORS = {
-    latest: '#00d2ff', love: '#ff4b2b', mass: '#f85032',
-    party: '#8e2de2', sad: '#4ca1af', devotional: '#f12711',
-    top: '#f6d365', folk: '#56ab2f', melody: '#a8c0ff', peppy: '#ff9966'
-};
-
 export default function Home() {
-    const [newReleases, setNewReleases] = useState([]);
     const [rows, setRows] = useState({});
+    const [selectedLang, setSelectedLang] = useState('all');
     const [loading, setLoading] = useState(true);
     const { playSong } = usePlayer();
     const navigate = useNavigate();
@@ -29,13 +28,13 @@ export default function Home() {
     useEffect(() => {
         async function load() {
             try {
-                const [nr, ...langSongs] = await Promise.all([
-                    getNewReleases(),
-                    ...ROWS.map(r => getSongsByLanguage(r.id, 0, 12)),
-                ]);
-                setNewReleases(nr);
+                const langResults = await Promise.all(
+                    LANGUAGES.map(l => getSongsByCategory(l.id, 'latest', 0, 12))
+                );
                 const rowMap = {};
-                ROWS.forEach((r, i) => { rowMap[r.id] = langSongs[i]; });
+                LANGUAGES.forEach((l, i) => {
+                    rowMap[l.id] = langResults[i] || [];
+                });
                 setRows(rowMap);
             } catch (e) {
                 console.error(e);
@@ -46,10 +45,18 @@ export default function Home() {
         load();
     }, []);
 
-    const featured = newReleases[0];
-    const featuredBg = featured ? getSongImage(featured, 'high') : null;
+    const activeLangs = selectedLang === 'all'
+        ? LANGUAGES
+        : LANGUAGES.filter(l => l.id === selectedLang);
 
-    if (loading) return <div className="loading-screen"><div className="loader" /><p>Loading your music...</p></div>;
+    const featuredList = selectedLang === 'all'
+        ? (rows.telugu?.length ? rows.telugu : Object.values(rows).find(list => list?.length) || [])
+        : (rows[selectedLang] || []);
+    const featured = featuredList[0];
+    const featuredBg = featured ? getSongImage(featured, 'high') : null;
+    const featuredLang = activeLangs.find(l => (rows[l.id] || [])[0]?.id === featured?.id) || activeLangs[0];
+
+    if (loading) return <div className="loading-screen"><div className="loader" /><p>Loading latest songs...</p></div>;
 
     return (
         <div className="home-page">
@@ -61,60 +68,61 @@ export default function Home() {
                 >
                     <div className="hero-overlay" />
                     <div className="hero-content">
-                        <div className="hero-tag">🆕 New Release</div>
+                        <div className="hero-tag">🆕 {featuredLang?.label || 'Latest Release'}</div>
                         <h1 className="hero-title">{featured.name}</h1>
                         <p className="hero-artist">
                             {featured.artists?.primary?.map(a => a.name).join(', ')}
                         </p>
-                        <button className="hero-play-btn" onClick={() => playSong(featured, newReleases, 0)}>
+                        <button className="hero-play-btn" onClick={() => playSong(featured, featuredList, 0)}>
                             ▶ Play Now
                         </button>
                     </div>
                 </div>
             )}
 
-            {/* Music Rows */}
             <div className="home-sections">
-                {/* Categories Row */}
-                <section className="music-section">
-                    <h2 className="section-title">📂 Browse by Category</h2>
-                    <div className="category-cards-grid">
-                        {CATEGORIES.map(cat => (
-                            <div
-                                key={cat.id}
-                                className="category-feature-card"
-                                style={{ '--card-color': CATEGORY_COLORS[cat.id] || '#1db954' }}
-                                onClick={() => navigate(`/category/${cat.id}`)}
-                            >
-                                <div className="cat-feature-bg" />
-                                <span className="cat-feature-icon">{cat.icon}</span>
-                                <span className="cat-feature-label">{cat.label}</span>
+                {/* Language Filter Pills */}
+                <div className="lang-filter-bar" role="tablist" aria-label="Filter by language">
+                    <button
+                        className={`lang-filter-chip ${selectedLang === 'all' ? 'active' : ''}`}
+                        onClick={() => setSelectedLang('all')}
+                    >
+                        All Languages
+                    </button>
+                    {LANGUAGES.map(l => (
+                        <button
+                            key={l.id}
+                            className={`lang-filter-chip ${selectedLang === l.id ? 'active' : ''}`}
+                            onClick={() => setSelectedLang(l.id)}
+                        >
+                            {l.icon} {l.chip}
+                        </button>
+                    ))}
+                </div>
+
+                {/* Language - Latest Song Rows */}
+                {activeLangs.map(lang => {
+                    const songs = rows[lang.id] || [];
+                    if (songs.length === 0) return null;
+                    return (
+                        <section key={lang.id} className="music-section">
+                            <div className="section-header">
+                                <h2 className="section-title">{lang.icon} {lang.label}</h2>
+                                <button
+                                    className="section-more-btn"
+                                    onClick={() => navigate(`/language/${lang.id}`)}
+                                >
+                                    Explore →
+                                </button>
                             </div>
-                        ))}
-                    </div>
-                </section>
-
-                {/* New Releases Row */}
-                <section className="music-section">
-                    <h2 className="section-title">✨ New Releases</h2>
-                    <div className="songs-grid">
-                        {newReleases.slice(0, 8).map((s, i) => (
-                            <SongCard key={s.id} song={s} queue={newReleases} index={i} />
-                        ))}
-                    </div>
-                </section>
-
-                {/* Language rows */}
-                {ROWS.map(row => (
-                    <section key={row.id} className="music-section">
-                        <h2 className="section-title">{row.label}</h2>
-                        <div className="songs-scroll">
-                            {(rows[row.id] || []).map((s, i) => (
-                                <SongCard key={s.id} song={s} queue={rows[row.id] || []} index={i} />
-                            ))}
-                        </div>
-                    </section>
-                ))}
+                            <div className={selectedLang === 'all' ? 'songs-scroll' : 'songs-grid'}>
+                                {songs.map((s, i) => (
+                                    <SongCard key={`${lang.id}-${s.id}-${i}`} song={s} queue={songs} index={i} />
+                                ))}
+                            </div>
+                        </section>
+                    );
+                })}
             </div>
         </div>
     );
