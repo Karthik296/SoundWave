@@ -15,10 +15,14 @@ export default function Library() {
     useEffect(() => {
         if (!user) return;
         const ref = doc(db, 'users', user.uid);
-        const unsub = onSnapshot(ref, snap => {
-            const data = snap.data();
-            setLikedSongs(data?.likedSongs || []);
-        });
+        const unsub = onSnapshot(
+            ref,
+            snap => {
+                const data = snap.data();
+                setLikedSongs(data?.likedSongs || []);
+            },
+            err => console.warn('Library Firestore snapshot failed:', err)
+        );
         return unsub;
     }, [user]);
 

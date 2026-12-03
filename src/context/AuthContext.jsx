@@ -18,25 +18,32 @@ export function AuthProvider({ children }) {
 
     useEffect(() => {
         const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
-            if (firebaseUser) {
-                // create user doc if first time
-                const ref = doc(db, 'users', firebaseUser.uid);
-                const snap = await getDoc(ref);
-                if (!snap.exists()) {
-                    await setDoc(ref, {
-                        displayName: firebaseUser.displayName || 'Music Fan',
-                        email: firebaseUser.email,
-                        photoURL: firebaseUser.photoURL || null,
-                        likedSongs: [],
-                        playlists: [],
-                        createdAt: serverTimestamp(),
-                    });
+            try {
+                if (firebaseUser) {
+                    setUser(firebaseUser);
+                    try {
+                        // create user doc if first time
+                        const ref = doc(db, 'users', firebaseUser.uid);
+                        const snap = await getDoc(ref);
+                        if (!snap.exists()) {
+                            await setDoc(ref, {
+                                displayName: firebaseUser.displayName || 'Music Fan',
+                                email: firebaseUser.email,
+                                photoURL: firebaseUser.photoURL || null,
+                                likedSongs: [],
+                                playlists: [],
+                                createdAt: serverTimestamp(),
+                            });
+                        }
+                    } catch (fsErr) {
+                        console.warn('Firestore user profile sync failed (continuing signed-in):', fsErr);
+                    }
+                } else {
+                    setUser(null);
                 }
-                setUser(firebaseUser);
-            } else {
-                setUser(null);
+            } finally {
+                setLoading(false);
             }
-            setLoading(false);
         });
         return unsub;
     }, []);
@@ -61,12 +68,16 @@ export function AuthProvider({ children }) {
             photoURL: photoURL !== undefined ? photoURL : auth.currentUser.photoURL
         });
 
-        // Update Firestore document too
-        const ref = doc(db, 'users', auth.currentUser.uid);
-        await setDoc(ref, {
-            displayName: displayName || auth.currentUser.displayName,
-            photoURL: photoURL !== undefined ? photoURL : auth.currentUser.photoURL
-        }, { merge: true });
+        // Update Firestore document too (best-effort if rules allow)
+        try {
+            const ref = doc(db, 'users', auth.currentUser.uid);
+            await setDoc(ref, {
+                displayName: displayName || auth.currentUser.displayName,
+                photoURL: photoURL !== undefined ? photoURL : auth.currentUser.photoURL
+            }, { merge: true });
+        } catch (fsErr) {
+            console.warn('Firestore profile update failed:', fsErr);
+        }
 
         // Update local state to reflect changes immediately
         setUser({ ...auth.currentUser });
@@ -83,4 +94,5 @@ export function AuthProvider({ children }) {
     );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);

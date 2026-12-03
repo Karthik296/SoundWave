@@ -231,8 +231,8 @@
     left: 0;
     width: 100%;
     min-width: 0;
-    height: 60px;
-    padding: 0;
+    height: calc(60px + env(safe-area-inset-bottom, 0px));
+    padding: 0 0 env(safe-area-inset-bottom, 0px) 0;
     flex-direction: row;
     background: #000000;
     border-top: 1px solid rgba(255, 255, 255, 0.1);

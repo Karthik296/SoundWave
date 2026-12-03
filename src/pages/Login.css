@@ -55,8 +55,26 @@
     color: #ea4335;
 }
 
-.google-btn:hover {
+.google-btn:hover:not(:disabled) {
     background: #f0f0f0;
+}
+
+.guest-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.guest-btn:hover:not(:disabled) {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.06);
 }
 
 .login-divider {

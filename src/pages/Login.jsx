@@ -13,12 +13,33 @@ export default function Login() {
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
+    const formatAuthError = (e) => {
+        const msgs = {
+            'auth/user-not-found': 'No account found with this email',
+            'auth/wrong-password': 'Wrong password',
+            'auth/invalid-credential': 'Invalid email or password',
+            'auth/email-already-in-use': 'Email already registered',
+            'auth/weak-password': 'Password should be at least 6 characters',
+            'auth/invalid-email': 'Invalid email address',
+            'auth/operation-not-allowed': 'Email/Password sign-in is disabled in Firebase Console. Please use "Continue with Google" or "Continue as Guest".',
+            'auth/popup-blocked': 'Sign-in popup was blocked by your browser. Allow popups and try again.',
+            'auth/popup-closed-by-user': 'Google sign-in popup was closed before completing.',
+            'auth/unauthorized-domain': 'This domain is not authorized in Firebase Authentication settings.',
+        };
+        return msgs[e?.code] || e?.message || 'Sign-in failed';
+    };
+
     const handleGoogle = async () => {
         try {
             setError('');
+            setLoading(true);
             await loginWithGoogle();
             navigate('/');
-        } catch (e) { setError(e.message); }
+        } catch (e) {
+            setError(formatAuthError(e));
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleSubmit = async (e) => {
@@ -33,14 +54,7 @@ export default function Login() {
             }
             navigate('/');
         } catch (e) {
-            const msgs = {
-                'auth/user-not-found': 'No account found with this email',
-                'auth/wrong-password': 'Wrong password',
-                'auth/email-already-in-use': 'Email already registered',
-                'auth/weak-password': 'Password should be at least 6 characters',
-                'auth/invalid-email': 'Invalid email address',
-            };
-            setError(msgs[e.code] || e.message);
+            setError(formatAuthError(e));
         } finally { setLoading(false); }
     };
 
@@ -50,8 +64,11 @@ export default function Login() {
                 <div className="login-logo">🎵 SoundWave</div>
                 <h1 className="login-title">{mode === 'login' ? 'Log in to SoundWave' : 'Create your account'}</h1>
 
-                <button className="google-btn" onClick={handleGoogle}>
+                <button className="google-btn" onClick={handleGoogle} disabled={loading}>
                     <span>G</span> Continue with Google
+                </button>
+                <button type="button" className="guest-btn" onClick={() => navigate('/')} disabled={loading}>
+                    Continue as Guest
                 </button>
 
                 <div className="login-divider"><span>or</span></div>

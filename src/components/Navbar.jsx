@@ -7,7 +7,22 @@ export default function Navbar() {
     const navigate = useNavigate();
     const { user, logout } = useAuth();
     const [showDropdown, setShowDropdown] = useState(false);
+    const [isStandalone, setIsStandalone] = useState(() => (
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true
+    ));
     const dropdownRef = useRef(null);
+
+    useEffect(() => {
+        const mq = window.matchMedia('(display-mode: standalone)');
+        const onChange = () => setIsStandalone(mq.matches || window.navigator.standalone === true);
+        mq.addEventListener?.('change', onChange);
+        window.addEventListener('appinstalled', onChange);
+        return () => {
+            mq.removeEventListener?.('change', onChange);
+            window.removeEventListener('appinstalled', onChange);
+        };
+    }, []);
 
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -37,6 +52,16 @@ export default function Navbar() {
                 <button className="nav-arrow" onClick={() => navigate(1)}>▶</button>
             </div>
             <div className="navbar-right">
+                {!isStandalone && (
+                    <button
+                        className="install-nav-btn"
+                        onClick={() => window.dispatchEvent(new Event('soundwave-open-install'))}
+                        title="Install SoundWave on Phone"
+                    >
+                        <span>📲</span>
+                        <span className="install-nav-label">Install App</span>
+                    </button>
+                )}
                 {user ? (
                     <div className="nav-user-container" ref={dropdownRef}>
                         <div

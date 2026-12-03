@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePlayer } from '../context/PlayerContext';
 import { PRESETS, EQ_BANDS, dolbyEngine } from '../services/audioEngine';
 import './Equalizer.css';
@@ -9,34 +9,34 @@ export default function Equalizer({ onClose }) {
     const animRef = useRef(null);
 
     // Spectrum visualiser
-    const drawSpectrum = useCallback(() => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        const ctx = canvas.getContext('2d');
-        const data = dolbyEngine.getAnalyserData();
-        const W = canvas.width, H = canvas.height;
-        ctx.clearRect(0, 0, W, H);
-
-        const barW = W / data.length * 2.5;
-        const grad = ctx.createLinearGradient(0, H, 0, 0);
-        grad.addColorStop(0, '#1db954');
-        grad.addColorStop(0.5, '#0af');
-        grad.addColorStop(1, '#a855f7');
-
-        for (let i = 0; i < data.length; i++) {
-            const bh = (data[i] / 255) * H;
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.roundRect(i * barW * 1.2, H - bh, barW, bh, 2);
-            ctx.fill();
-        }
-        animRef.current = requestAnimationFrame(drawSpectrum);
-    }, []);
-
     useEffect(() => {
+        const drawSpectrum = () => {
+            const canvas = canvasRef.current;
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const data = dolbyEngine.getAnalyserData();
+            const W = canvas.width, H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            const barW = W / data.length * 2.5;
+            const grad = ctx.createLinearGradient(0, H, 0, 0);
+            grad.addColorStop(0, '#1db954');
+            grad.addColorStop(0.5, '#0af');
+            grad.addColorStop(1, '#a855f7');
+
+            for (let i = 0; i < data.length; i++) {
+                const bh = (data[i] / 255) * H;
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(i * barW * 1.2, H - bh, barW, bh, 2);
+                ctx.fill();
+            }
+            animRef.current = requestAnimationFrame(drawSpectrum);
+        };
+
         animRef.current = requestAnimationFrame(drawSpectrum);
         return () => cancelAnimationFrame(animRef.current);
-    }, [drawSpectrum]);
+    }, []);
 
     return (
         <div className="eq-overlay" onClick={onClose}>
@@ -102,9 +102,9 @@ export default function Equalizer({ onClose }) {
                 {/* Enhancement info */}
                 <div className="eq-info">
                     <div className="info-chip">🔊 Multi-band Compression</div>
-                    <div className="info-chip">🌐 True 3D Width & Haas Effect</div>
-                    <div className="info-chip">🏛️ Convolver Room Spatialization</div>
-                    <div className="info-chip">🛡 Dolby Atmos & DTS:X Simulation</div>
+                    <div className="info-chip">🌐 Clean M/S Stereo + 3D Surround</div>
+                    <div className="info-chip">🏛️ Studio-Filtered HRTF Reverb</div>
+                    <div className="info-chip">🛡 True Stereo Bypass when OFF</div>
                 </div>
             </div>
         </div>

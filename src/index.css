@@ -26,6 +26,8 @@ body {
   color: var(--text);
   font-family: 'Inter', -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
   overflow: hidden;
 }
 
@@ -132,6 +134,7 @@ input {
   .app-layout {
     flex-direction: column;
     height: 100vh;
+    height: 100dvh;
     padding: 0;
     gap: 0;
   }
@@ -140,8 +143,9 @@ input {
     background: #000000;
   }
   .page-content {
-    /* Height of player (56px) + nav (60px) = 116px */
-    padding-bottom: 120px !important;
+    /* Height of player (56px) + nav (60px) + safe area */
+    padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important;
+    -webkit-overflow-scrolling: touch;
   }
   
   /* Force grids to single column lists on mobile */

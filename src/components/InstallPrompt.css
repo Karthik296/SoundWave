@@ -1,39 +1,41 @@
 .install-prompt-banner {
     position: fixed;
-    bottom: 100px;
-    /* Above the player */
+    bottom: calc(100px + env(safe-area-inset-bottom, 0px));
     left: 50%;
     transform: translateX(-50%);
-    width: 90%;
-    max-width: 400px;
-    background: rgba(24, 24, 24, 0.95);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 12px;
+    width: 92%;
+    max-width: 420px;
+    background: rgba(24, 24, 24, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(29, 185, 84, 0.35);
+    border-radius: 16px;
     padding: 16px;
     display: flex;
     flex-direction: column;
     gap: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    z-index: 10000;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    z-index: 10001;
     animation: slideUpFade 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (max-width: 768px) {
+    .install-prompt-banner {
+        bottom: calc(124px + env(safe-area-inset-bottom, 0px));
+    }
 }
 
 .install-prompt-content {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
 }
 
-.install-icon {
-    font-size: 32px;
-    background: rgba(29, 185, 84, 0.1);
+.install-icon-img {
     width: 48px;
     height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
+    border-radius: 12px;
+    object-fit: cover;
+    flex-shrink: 0;
 }
 
 .install-text {

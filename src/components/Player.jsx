@@ -34,30 +34,36 @@ export default function Player() {
 
     useEffect(() => {
         if (!user || !currentSong) return;
-        getDoc(doc(db, 'users', user.uid)).then(snap => {
-            const songs = snap.data()?.likedSongs || [];
-            setLiked(songs.some(s => s.id === currentSong.id));
-        });
+        getDoc(doc(db, 'users', user.uid))
+            .then(snap => {
+                const songs = snap.data()?.likedSongs || [];
+                setLiked(songs.some(s => s.id === currentSong.id));
+            })
+            .catch(err => console.warn('Failed to load liked status:', err));
     }, [currentSong, user]);
 
     const toggleLike = async () => {
         if (!user || !currentSong) return;
-        const ref = doc(db, 'users', user.uid);
-        const songData = {
-            id: currentSong.id,
-            name: currentSong.name,
-            image: getSongImage(currentSong, 'medium'),
-            artist: currentSong.artists?.primary?.[0]?.name || '',
-        };
-        if (liked) {
-            const snap = await getDoc(ref);
-            const existing = snap.data()?.likedSongs || [];
-            const updated = existing.filter(s => s.id !== currentSong.id);
-            await setDoc(ref, { likedSongs: updated }, { merge: true });
-            setLiked(false);
-        } else {
-            await updateDoc(ref, { likedSongs: arrayUnion(songData) });
-            setLiked(true);
+        try {
+            const ref = doc(db, 'users', user.uid);
+            const songData = {
+                id: currentSong.id,
+                name: currentSong.name,
+                image: getSongImage(currentSong, 'medium'),
+                artist: currentSong.artists?.primary?.[0]?.name || '',
+            };
+            if (liked) {
+                const snap = await getDoc(ref);
+                const existing = snap.data()?.likedSongs || [];
+                const updated = existing.filter(s => s.id !== currentSong.id);
+                await setDoc(ref, { likedSongs: updated }, { merge: true });
+                setLiked(false);
+            } else {
+                await updateDoc(ref, { likedSongs: arrayUnion(songData) });
+                setLiked(true);
+            }
+        } catch (err) {
+            console.warn('Failed to update liked songs:', err);
         }
     };
 
