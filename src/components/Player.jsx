@@ -20,7 +20,7 @@ export default function Player() {
     const {
         currentSong, isPlaying, progress, duration, volume, queue, queueIndex,
         togglePlayPause, playNext, playPrev, seek, changeVolume, playSong,
-        dolbyEnabled,
+        dolbyEnabled, removeFromQueue, clearQueue, toastMessage,
     } = usePlayer();
     const { user } = useAuth();
     const [liked, setLiked] = useState(false);
@@ -79,11 +79,21 @@ export default function Player() {
             {showEq && createPortal(<Equalizer onClose={() => setShowEq(false)} />, document.body)}
             {showSpatial && createPortal(<SpatialAudioController onClose={() => setShowSpatial(false)} />, document.body)}
 
+            {toastMessage && createPortal(
+                <div className="queue-toast">{toastMessage}</div>,
+                document.body
+            )}
+
             {showQueue && createPortal(
                 <div className="queue-panel">
                     <div className="queue-header">
-                        <h3>Queue</h3>
-                        <button className="queue-close-btn" onClick={() => setShowQueue(false)}>×</button>
+                        <h3>Queue ({queue.length})</h3>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            {queue.length > 1 && (
+                                <button className="queue-clear-btn" onClick={clearQueue}>Clear</button>
+                            )}
+                            <button className="queue-close-btn" onClick={() => setShowQueue(false)}>×</button>
+                        </div>
                     </div>
                     <div className="queue-list">
                         {queue.map((s, idx) => (
@@ -97,7 +107,17 @@ export default function Player() {
                                     <div className="queue-item-name">{s.name}</div>
                                     <div className="queue-item-artist">{s.artists?.primary?.map(a => a.name).join(', ')}</div>
                                 </div>
-                                {idx === queueIndex && <div className="queue-playing-icon">🎵</div>}
+                                {idx === queueIndex ? (
+                                    <div className="queue-playing-icon">🎵</div>
+                                ) : (
+                                    <button
+                                        className="queue-remove-btn"
+                                        onClick={(e) => { e.stopPropagation(); removeFromQueue(idx); }}
+                                        title="Remove from queue"
+                                    >
+                                        ×
+                                    </button>
+                                )}
                             </div>
                         ))}
                         {queue.length === 0 && <div className="queue-empty">Queue is empty</div>}

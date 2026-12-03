@@ -336,6 +336,61 @@
     color: #fff;
 }
 
+.queue-clear-btn {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #b3b3b3;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+.queue-clear-btn:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.queue-remove-btn {
+    background: transparent;
+    border: none;
+    color: #777;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px 6px;
+}
+
+.queue-remove-btn:hover {
+    color: #fff;
+}
+
+.queue-toast {
+    position: fixed;
+    bottom: 106px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1db954;
+    color: #000;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 18px;
+    border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    z-index: 10030;
+    max-width: 88vw;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+@media (max-width: 768px) {
+    .queue-toast {
+        bottom: calc(128px + env(safe-area-inset-bottom, 0px));
+    }
+}
+
 .queue-list {
     flex: 1;
     overflow-y: auto;

@@ -8,6 +8,7 @@
     cursor: pointer;
     transition: background 0.2s;
     min-width: 0;
+    position: relative;
 }
 
 .song-card:hover,
@@ -45,17 +46,19 @@
 .song-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.45);
     display: flex;
     align-items: center;
     justify-content: center;
     opacity: 0;
     transition: opacity 0.2s;
+    pointer-events: none;
 }
 
 .song-card:hover .song-overlay,
 .song-card.active .song-overlay {
     opacity: 1;
+    pointer-events: auto;
 }
 
 .song-play-btn {
@@ -111,45 +114,73 @@
     padding: 2px 6px;
     border-radius: 4px;
     font-weight: 700;
+    flex-shrink: 0;
 }
 
 .song-options-btn {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    width: 32px;
-    height: 32px;
-    background: rgba(0, 0, 0, 0.6);
+    width: 30px;
+    height: 30px;
+    background: rgba(0, 0, 0, 0.65);
     border: none;
     border-radius: 50%;
     color: #fff;
     font-size: 18px;
+    line-height: 1;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: background 0.2s, transform 0.2s;
-    z-index: 2;
+    z-index: 3;
+    flex-shrink: 0;
+}
+
+.song-options-btn--card {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+}
+
+.song-options-btn--row {
+    display: none;
+    background: transparent;
+    color: #b3b3b3;
+    width: 36px;
+    height: 36px;
 }
 
 .song-options-btn:hover {
-    background: rgba(0, 0, 0, 0.8);
-    transform: scale(1.1);
+    background: rgba(0, 0, 0, 0.85);
+    color: #fff;
+    transform: scale(1.08);
+}
+
+/* Portal Options Menu (Desktop Popover / Mobile Bottom Sheet) */
+.song-menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10020;
+    background: rgba(0, 0, 0, 0.35);
 }
 
 .song-options-menu {
-    position: absolute;
-    top: 45px;
-    right: 8px;
-    background: #282828;
-    border-radius: 6px;
-    padding: 4px;
+    position: fixed;
+    top: var(--menu-top, 100px);
+    left: var(--menu-left, 100px);
+    background: #242424;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 6px;
     display: flex;
     flex-direction: column;
     gap: 2px;
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.6);
-    z-index: 10;
-    min-width: 130px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    min-width: 190px;
+    max-width: 240px;
+}
+
+.song-menu-header {
+    display: none;
 }
 
 .song-options-menu button {
@@ -159,55 +190,146 @@
     padding: 10px 12px;
     text-align: left;
     font-size: 13px;
-    border-radius: 4px;
+    font-weight: 500;
+    border-radius: 6px;
     cursor: pointer;
     transition: background 0.15s;
     font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .song-options-menu button:hover {
-    background: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.12);
 }
 
-/* --- Mobile List View Overrides --- */
+/* --- Mobile Overrides --- */
 @media (max-width: 768px) {
-    .song-card {
+    .song-overlay,
+    .song-play-btn {
+        display: none !important;
+    }
+
+    /* Horizontal Carousel Cards (Home rows) stay vertical with top-right ⋮ */
+    .songs-scroll .song-card {
+        flex-direction: column;
+        padding: 10px;
+        gap: 8px;
+        width: 146px;
+        background: rgba(255, 255, 255, 0.04);
+        border-radius: 10px;
+    }
+
+    .songs-scroll .song-options-btn--card {
+        display: flex;
+        top: 6px;
+        right: 6px;
+        width: 28px;
+        height: 28px;
+        background: rgba(0, 0, 0, 0.72);
+    }
+
+    .songs-scroll .song-options-btn--row {
+        display: none;
+    }
+
+    /* Single-column List View (Filtered grid / Search / Category) */
+    .songs-grid .song-card,
+    .songs-grid-result .song-card {
         flex-direction: row;
         align-items: center;
-        padding: 8px 12px;
+        padding: 8px 10px;
         gap: 12px;
         background: transparent;
-        border-radius: 0;
+        border-radius: 8px;
         width: 100%;
     }
-    
-    .song-card:hover, .song-card.active { 
-        background: rgba(255, 255, 255, 0.05); 
-    }
-    
-    .song-card-img {
+
+    .songs-grid .song-card-img,
+    .songs-grid-result .song-card-img {
         width: 48px;
         height: 48px;
         flex-shrink: 0;
     }
-    
-    .song-card-info {
+
+    .songs-grid .song-card-info,
+    .songs-grid-result .song-card-info {
         flex: 1;
         display: flex;
         flex-direction: column;
         justify-content: center;
     }
-    
-    .song-card-name { 
-        font-size: 15px; 
+
+    .songs-grid .song-options-btn--card,
+    .songs-grid-result .song-options-btn--card {
+        display: none;
     }
-    
-    .song-card-artist {
-        font-size: 13px;
+
+    .songs-grid .song-options-btn--row,
+    .songs-grid-result .song-options-btn--row {
+        display: flex;
+    }
+
+    /* Mobile Bottom Sheet Action Menu */
+    .song-menu-backdrop {
+        background: rgba(0, 0, 0, 0.65);
+        display: flex;
+        align-items: flex-end;
+    }
+
+    .song-options-menu {
+        position: static;
+        width: 100%;
+        max-width: 100%;
+        border-radius: 18px 18px 0 0;
+        padding: 16px 16px max(24px, env(safe-area-inset-bottom, 24px));
+        gap: 4px;
+        border: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .song-menu-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 4px 12px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .song-menu-header img {
+        width: 44px;
+        height: 44px;
+        border-radius: 6px;
+        object-fit: cover;
+    }
+
+    .song-menu-meta {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .song-menu-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #fff;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .song-menu-sub {
+        font-size: 12px;
+        color: #b3b3b3;
         margin-top: 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
-    
-    .song-play-btn, .song-overlay { 
-        display: none !important; 
+
+    .song-options-menu button {
+        padding: 14px 12px;
+        font-size: 15px;
     }
 }

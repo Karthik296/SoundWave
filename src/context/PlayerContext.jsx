@@ -72,6 +72,14 @@ export function PlayerProvider({ children }) {
     const [listeningProfile, setListeningProfile] = useState(() =>
         readStorageJson(PROFILE_KEY, { languages: {}, artists: {}, moods: {} })
     );
+    const [toastMessage, setToastMessage] = useState('');
+    const toastTimerRef = useRef(null);
+
+    const showToast = useCallback((msg) => {
+        setToastMessage(msg);
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => setToastMessage(''), 2200);
+    }, []);
 
     const recordSongPlay = useCallback((song) => {
         if (!song?.id) return;
@@ -286,17 +294,49 @@ export function PlayerProvider({ children }) {
 
     const addToQueue = useCallback((song) => {
         if (!song) return;
-        setQueue(prev => [...prev, song]);
-    }, []);
+        if (!currentSong) {
+            playSong(song, [song], 0);
+            showToast(`Playing: ${song.name}`);
+            return;
+        }
+        setQueue(prev => (prev.length ? [...prev, song] : [currentSong, song]));
+        showToast(`Added to queue: ${song.name}`);
+    }, [currentSong, playSong, showToast]);
 
     const playNextQueue = useCallback((song) => {
         if (!song) return;
+        if (!currentSong) {
+            playSong(song, [song], 0);
+            showToast(`Playing: ${song.name}`);
+            return;
+        }
         setQueue(prev => {
-            const next = [...prev];
-            next.splice(queueIndex + 1, 0, song);
-            return next;
+            const base = prev.length ? [...prev] : [currentSong];
+            const insertAt = Math.min(queueIndex + 1, base.length);
+            base.splice(insertAt, 0, song);
+            return base;
         });
+        showToast(`Playing next: ${song.name}`);
+    }, [currentSong, queueIndex, playSong, showToast]);
+
+    const removeFromQueue = useCallback((idx) => {
+        if (idx === queueIndex) return;
+        setQueue(prev => prev.filter((_, i) => i !== idx));
+        if (idx < queueIndex) {
+            setQueueIndex(prev => Math.max(0, prev - 1));
+        }
     }, [queueIndex]);
+
+    const clearQueue = useCallback(() => {
+        if (currentSong) {
+            setQueue([currentSong]);
+            setQueueIndex(0);
+        } else {
+            setQueue([]);
+            setQueueIndex(0);
+        }
+        showToast('Queue cleared');
+    }, [currentSong, showToast]);
 
     // Sync React state with native <audio> events (so lockscreen / Control Center stay in sync)
     useEffect(() => {
@@ -356,7 +396,7 @@ export function PlayerProvider({ children }) {
         <PlayerContext.Provider value={{
             currentSong, isPlaying, progress, duration, volume, queue, queueIndex,
             playSong, togglePlayPause, playNext, playPrev, seek, changeVolume,
-            addToQueue, playNextQueue,
+            addToQueue, playNextQueue, removeFromQueue, clearQueue, toastMessage,
             currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby,
             isIos, recentlyPlayed, listeningProfile,
         }}>
