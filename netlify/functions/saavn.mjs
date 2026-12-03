@@ -1,12 +1,18 @@
 export async function handler(event) {
-    const query = event.rawQuery ? `?${event.rawQuery}` : '';
+    const params = new URLSearchParams(event.rawQuery || '');
+    const langCookie = params.get('_lang');
+    if (langCookie) params.delete('_lang');
+    const qs = params.toString();
+    const query = qs ? `?${qs}` : '';
     try {
-        const res = await fetch(`https://www.jiosaavn.com/api.php${query}`, {
-            headers: {
-                'Accept': 'application/json',
-                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            },
-        });
+        const headers = {
+            'Accept': 'application/json',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+        };
+        if (langCookie) {
+            headers['Cookie'] = `L=${encodeURIComponent(langCookie)}`;
+        }
+        const res = await fetch(`https://www.jiosaavn.com/api.php${query}`, { headers });
         const body = await res.text();
         return {
             statusCode: res.status,

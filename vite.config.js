@@ -6,7 +6,25 @@ const saavnProxy = {
   '/api/saavn': {
     target: 'https://www.jiosaavn.com',
     changeOrigin: true,
-    rewrite: (path) => path.replace(/^\/api\/saavn/, '/api.php'),
+    rewrite: (path) => {
+      const [base, rawQuery = ''] = path.replace(/^\/api\/saavn/, '/api.php').split('?');
+      if (!rawQuery) return base;
+      const params = new URLSearchParams(rawQuery);
+      params.delete('_lang');
+      const qs = params.toString();
+      return qs ? `${base}?${qs}` : base;
+    },
+    configure: (proxy) => {
+      proxy.on('proxyReq', (proxyReq, req) => {
+        const idx = req.url?.indexOf('?');
+        if (idx !== -1 && idx !== undefined) {
+          const lang = new URLSearchParams(req.url.slice(idx + 1)).get('_lang');
+          if (lang) {
+            proxyReq.setHeader('Cookie', `L=${encodeURIComponent(lang)}`);
+          }
+        }
+      });
+    },
   },
 };
 

@@ -94,8 +94,9 @@ function parseArtists(rawNames, rawIds, fallbackName) {
 // ─── Normalisers ─────────────────────────────────────────────────────────────
 
 function extractSortDate(s) {
+    const mi = s.more_info || {};
     const rawYear = parseInt(s.year, 10) || 0;
-    const relDate = s.release_date || s.releaseDate || '';
+    const relDate = s.release_date || s.releaseDate || mi.release_date || '';
     if (/^\d{4}-\d{2}-\d{2}/.test(relDate)) {
         const digits = relDate.slice(0, 10).replace(/-/g, '');
         return Number(`${digits}000000`);
@@ -118,35 +119,49 @@ function extractSortDate(s) {
 
 function normaliseSong(s) {
     if (!s) return s;
-    const has320 = s['320kbps'] === true || s['320kbps'] === 'true';
+    const mi = s.more_info || {};
+    const has320 =
+        s['320kbps'] === true || s['320kbps'] === 'true' ||
+        mi['320kbps'] === true || mi['320kbps'] === 'true';
     const downloadUrl = Array.isArray(s.downloadUrl)
         ? s.downloadUrl.map(d => ({ quality: d.quality, url: d.link || d.url }))
-        : decryptMediaUrl(s.encrypted_media_url, has320, s.media_preview_url);
+        : decryptMediaUrl(s.encrypted_media_url || mi.encrypted_media_url, has320, s.media_preview_url || mi.media_preview_url);
 
     const albumName = typeof s.album === 'string'
         ? decodeHtml(s.album)
-        : decodeHtml(s.album?.name || '');
+        : decodeHtml(s.album?.name || mi.album || '');
+
+    let artists = s.artists?.primary ? s.artists : null;
+    if (!artists && Array.isArray(mi.artistMap?.primary_artists) && mi.artistMap.primary_artists.length) {
+        artists = {
+            primary: mi.artistMap.primary_artists.map(a => ({
+                id: a.id || '',
+                name: decodeHtml(a.name || ''),
+            })),
+        };
+    }
+    if (!artists) {
+        artists = parseArtists(
+            s.primary_artists || s.primaryArtists || mi.primary_artists,
+            s.primary_artists_id || s.primaryArtistsId || mi.primary_artists_id,
+            s.singers || mi.singers || s.music || mi.music || s.subtitle
+        );
+    }
 
     return {
         ...s,
         name: decodeHtml(s.song || s.title || s.name || ''),
         album: {
-            id: s.albumid || s.album?.id || '',
+            id: s.albumid || s.album?.id || mi.album_id || '',
             name: albumName,
         },
-        year: s.year || s.release_date || s.releaseDate || '',
-        language: (s.language || '').toLowerCase(),
-        music: decodeHtml(s.music || ''),
-        starring: decodeHtml(s.starring || ''),
+        year: s.year || s.release_date || s.releaseDate || mi.release_date || '',
+        language: (s.language || mi.language || '').toLowerCase(),
+        music: decodeHtml(s.music || mi.music || ''),
+        starring: decodeHtml(s.starring || mi.starring || ''),
         sortDate: extractSortDate(s),
-        duration: Number(s.duration) || 0,
-        artists: s.artists?.primary
-            ? s.artists
-            : parseArtists(
-                s.primary_artists || s.primaryArtists,
-                s.primary_artists_id || s.primaryArtistsId,
-                s.singers || s.music
-            ),
+        duration: Number(s.duration || mi.duration) || 0,
+        artists,
         image: buildImageArray(s.image),
         downloadUrl,
     };
@@ -194,54 +209,73 @@ const GENRE_FILLER_WORDS = new Set([
     'super', 'superhit', 'special', 'collection', 'jukebox', 'gaane', 'patalu',
 ]);
 
+const LANG_LOVE_PLAYLISTS = {
+    telugu: '158225216',
+    hindi: '1139074020',
+    tamil: '1139646951',
+    kannada: '1139761568',
+    malayalam: '1139764479',
+    punjabi: '1139373783',
+    english: '87510850',
+    bengali: '1139680923',
+    marathi: '1139764114',
+    bhojpuri: '1139868403',
+};
+
 const GENRE_KEYWORDS = {
     melody: {
         aliases: ['melody', 'melodies', 'melodious', 'soothing', 'soft', 'pleasant'],
         queries: (lang) => lang
             ? [`${lang} romantic`, `${lang} melodies`, `${lang} love`, `${lang} hits`]
-            : ['melody hits', 'romantic hits', 'telugu romantic', 'hindi romantic'],
+            : ['telugu romantic', 'melody hits', 'hindi romantic', 'tamil melody'],
+        curatedIds: (lang) => lang && LANG_LOVE_PLAYLISTS[lang]
+            ? [LANG_LOVE_PLAYLISTS[lang]]
+            : [LANG_LOVE_PLAYLISTS.telugu, LANG_LOVE_PLAYLISTS.hindi, LANG_LOVE_PLAYLISTS.tamil],
         songFallback: (lang) => lang ? `${lang} melody hits` : 'melody hits',
     },
     mass: {
         aliases: ['mass', 'mas', 'item', 'dappu', 'beat', 'beats', 'high', 'energetic'],
         queries: (lang) => lang
-            ? [`${lang} mass`, `${lang} party`, `${lang} dance`, `${lang} peppy`]
-            : ['mass hits', 'mass beats', 'party hits', 'dance hits'],
-        songFallback: (lang) => lang ? `${lang} mass beats` : 'mass beats',
+            ? [`${lang} mass`, `${lang} party`, `${lang} dance`]
+            : ['mass hits', 'telugu mass', 'tamil mass', 'party hits'],
+        songFallback: (lang) => lang ? `${lang} mass hits` : 'mass hits',
     },
     love: {
         aliases: ['love', 'romantic', 'romance', 'prema', 'pyaar', 'ishq', 'kadhal', 'couple', 'valentine'],
         queries: (lang) => lang
             ? [`${lang} romantic`, `${lang} love songs`, `${lang} love`]
-            : ['romantic hits', 'love songs', 'telugu romantic', 'most streamed love songs'],
+            : ['telugu romantic', 'romantic hits', 'tamil love', 'most streamed love songs'],
+        curatedIds: (lang) => lang && LANG_LOVE_PLAYLISTS[lang]
+            ? [LANG_LOVE_PLAYLISTS[lang]]
+            : [LANG_LOVE_PLAYLISTS.telugu, LANG_LOVE_PLAYLISTS.hindi, LANG_LOVE_PLAYLISTS.tamil, LANG_LOVE_PLAYLISTS.english],
         songFallback: (lang) => lang ? `${lang} romantic hits` : 'romantic love songs',
     },
     party: {
         aliases: ['party', 'dance', 'club', 'dj', 'edm', 'remix', 'mashup', 'peppy'],
         queries: (lang) => lang
             ? [`${lang} party`, `${lang} dance`, `${lang} dj`]
-            : ['party hits', 'dance hits', 'bollywood party'],
+            : ['telugu party', 'party hits', 'dance hits', 'bollywood party'],
         songFallback: (lang) => lang ? `${lang} party hits` : 'party hits',
     },
     sad: {
         aliases: ['sad', 'breakup', 'heartbreak', 'emotional', 'pain', 'alone', 'cry'],
         queries: (lang) => lang
             ? [`${lang} sad`, `${lang} heartbreak`, `${lang} breakup`]
-            : ['sad songs', 'breakup songs', 'telugu sad', 'hindi sad'],
+            : ['telugu sad', 'sad songs', 'hindi sad', 'breakup songs'],
         songFallback: (lang) => lang ? `${lang} sad songs` : 'sad hits',
     },
     devotional: {
         aliases: ['devotional', 'bhakti', 'bhajan', 'god', 'temple', 'stotra', 'mantra', 'suprabhatam'],
         queries: (lang) => lang
             ? [`${lang} devotional`, `${lang} bhakti`]
-            : ['devotional songs', 'telugu devotional', 'hindi bhakti'],
+            : ['telugu devotional', 'devotional songs', 'hindi bhakti'],
         songFallback: (lang) => lang ? `${lang} devotional songs` : 'devotional bhakti',
     },
     folk: {
         aliases: ['folk', 'janapadam', 'village', 'classical', 'carnatic'],
         queries: (lang) => lang
             ? [`${lang} folk`, `${lang} janapadam`]
-            : ['folk hits', 'telugu folk', 'punjabi folk'],
+            : ['telugu folk', 'folk hits', 'punjabi folk'],
         songFallback: (lang) => lang ? `${lang} folk songs` : 'folk songs',
     },
     chill: {
@@ -262,10 +296,21 @@ const GENRE_KEYWORDS = {
         aliases: ['retro', '90s', '80s', '70s', 'evergreen', 'classic', 'classics', 'golden'],
         queries: (lang) => lang
             ? [`${lang} 90s`, `${lang} 80s`, `${lang} retro`, `${lang} evergreen`]
-            : ['90s hits', 'retro hits', 'evergreen classics'],
+            : ['telugu 1990s', '90s hits', 'retro hits', 'evergreen classics'],
         songFallback: (lang) => lang ? `${lang} 90s hits` : '90s evergreen hits',
     },
 };
+
+function interleaveLists(lists) {
+    const out = [];
+    const maxLen = Math.max(0, ...lists.map(l => l.length));
+    for (let i = 0; i < maxLen; i++) {
+        for (const list of lists) {
+            if (list[i]) out.push(list[i]);
+        }
+    }
+    return out;
+}
 
 function detectGenreQuery(rawQuery) {
     const tokens = rawQuery
@@ -277,6 +322,8 @@ function detectGenreQuery(rawQuery) {
 
     let lang = null;
     let genreKey = null;
+    let hasFiller = false;
+    const extraTokens = [];
 
     for (const tok of tokens) {
         if (!lang && GENRE_LANGUAGE_SET.has(tok)) {
@@ -294,20 +341,47 @@ function detectGenreQuery(rawQuery) {
             if (!genreKey) genreKey = matchedGenre;
             continue;
         }
-        if (GENRE_FILLER_WORDS.has(tok)) continue;
-        // Any non-language, non-genre, non-filler word means this is a specific song/artist query
-        return null;
+        if (GENRE_FILLER_WORDS.has(tok)) {
+            hasFiller = true;
+            continue;
+        }
+        extraTokens.push(tok);
     }
 
     if (!genreKey) return null;
-    return { lang, genreKey };
+    // Allow hero/director + genre combos like "prabhas mass songs" or "allu arjun party songs"
+    if (extraTokens.length > 0) {
+        if (!hasFiller || extraTokens.length > 3) return null;
+        return { lang, genreKey, subject: extraTokens.join(' ') };
+    }
+    return { lang, genreKey, subject: null };
 }
 
-async function searchGenreSongs({ lang, genreKey }, page = 0, limit = 20) {
+async function searchGenreSongs({ lang, genreKey, subject }, page = 0, limit = 20) {
     const def = GENRE_KEYWORDS[genreKey];
     if (!def) return [];
 
+    // Subject+genre query (e.g. "allu arjun mass songs", "prabhas love songs")
+    if (subject) {
+        const subjLower = subject.toLowerCase();
+        const [plRes, directRes] = await Promise.all([
+            callSaavn({ __call: 'search.getPlaylistResults', q: `${subject} ${genreKey}`, p: 1, n: 5 }).catch(() => null),
+            callSaavn({ __call: 'search.getResults', q: `${subject} ${genreKey} ${lang || ''}`.trim(), p: page + 1, n: limit }).catch(() => null),
+        ]);
+        const matchingPlaylists = (plRes?.results || [])
+            .filter(pl => decodeHtml(pl.listname || '').toLowerCase().includes(subjLower))
+            .slice(0, 2);
+        const plDetails = await Promise.all(
+            matchingPlaylists.map(pl => callSaavn({ __call: 'playlist.getDetails', listid: pl.listid }).catch(() => null))
+        );
+        const plSongs = interleaveLists(plDetails.map(d => (d?.songs || []).map(normaliseSong)));
+        const directSongs = (directRes?.results || directRes?.songs?.results || []).map(normaliseSong);
+        return dedupeSongs([...plSongs, ...directSongs]).slice(0, limit);
+    }
+
     const plQueries = def.queries(lang);
+    const curatedIds = page === 0 && def.curatedIds ? def.curatedIds(lang) : [];
+
     const playlistGroups = await Promise.all(
         plQueries.slice(0, 3).map(q =>
             callSaavn({ __call: 'search.getPlaylistResults', q, p: 1, n: 6 }).catch(() => null)
@@ -315,7 +389,7 @@ async function searchGenreSongs({ lang, genreKey }, page = 0, limit = 20) {
     );
 
     const allPlaylists = [];
-    const seenPl = new Set();
+    const seenPl = new Set(curatedIds);
     for (const grp of playlistGroups) {
         for (const pl of grp?.results || []) {
             if (!pl?.listid || seenPl.has(pl.listid)) continue;
@@ -324,29 +398,40 @@ async function searchGenreSongs({ lang, genreKey }, page = 0, limit = 20) {
         }
     }
 
-    // Prioritize playlists matching the requested language when specified
-    const orderedPlaylists = lang
-        ? [
+    let orderedPlaylists = allPlaylists;
+    if (lang) {
+        orderedPlaylists = [
             ...allPlaylists.filter(p => (p.language || '').toLowerCase() === lang),
             ...allPlaylists.filter(p => (p.language || '').toLowerCase() !== lang),
-        ]
-        : allPlaylists;
+        ];
+    } else if (allPlaylists.length > 1) {
+        // Interleave across distinct languages so one language does not dominate
+        const byLang = {};
+        for (const pl of allPlaylists) {
+            const k = (pl.language || 'other').toLowerCase();
+            if (!byLang[k]) byLang[k] = [];
+            byLang[k].push(pl);
+        }
+        orderedPlaylists = interleaveLists(Object.values(byLang));
+    }
 
     const startIdx = page * 2;
-    const chosenPlaylists = orderedPlaylists.slice(startIdx, startIdx + 3);
+    const chosenIds = [
+        ...curatedIds,
+        ...orderedPlaylists.slice(startIdx, startIdx + Math.max(2, 4 - curatedIds.length)).map(p => p.listid),
+    ].slice(0, 4);
 
     const detailsList = await Promise.all(
-        chosenPlaylists.map(pl =>
-            callSaavn({ __call: 'playlist.getDetails', listid: pl.listid }).catch(() => null)
+        chosenIds.map(listid =>
+            callSaavn({ __call: 'playlist.getDetails', listid }).catch(() => null)
         )
     );
 
-    let songs = [];
-    for (const d of detailsList) {
-        if (Array.isArray(d?.songs)) {
-            songs.push(...d.songs.map(normaliseSong));
-        }
-    }
+    const trackLists = detailsList
+        .map(d => (Array.isArray(d?.songs) ? d.songs.map(normaliseSong) : []))
+        .filter(list => list.length > 0);
+
+    let songs = interleaveLists(trackLists);
 
     if (lang) {
         const langFiltered = songs.filter(s => (s.language || '').toLowerCase() === lang);
@@ -384,39 +469,71 @@ export async function searchSongs(query, page = 0, limit = 20) {
             if (genreResults.length > 0) return genreResults;
         }
 
-        const data = await callSaavn({
-            __call: 'search.getResults',
-            q: cleanQ,
-            p: page + 1,
-            n: limit,
-        });
+        const [data, albumSearchData] = await Promise.all([
+            callSaavn({
+                __call: 'search.getResults',
+                q: cleanQ,
+                p: page + 1,
+                n: limit,
+            }),
+            page === 0
+                ? callSaavn({ __call: 'search.getAlbumResults', q: cleanQ, p: 1, n: 4 }).catch(() => null)
+                : Promise.resolve(null),
+        ]);
         const results = (data?.results || data?.songs?.results || []).map(normaliseSong);
 
+        // Fetch full album tracklists when query matches a movie/album title (e.g. RRR, Peddi, Devara)
+        const needle = cleanQ.toLowerCase();
+        const queryTokens = needle.split(/\s+/).filter(w => w.length >= 2);
+        const matchingAlbums = (albumSearchData?.results || [])
+            .filter(al => {
+                const title = decodeHtml(al.title || al.name || '').toLowerCase();
+                if (!title) return false;
+                if (title.includes(needle)) return true;
+                return queryTokens.length > 0 && queryTokens.every(t => title.includes(t));
+            })
+            .slice(0, 2);
+
+        let albumTracks = [];
+        if (matchingAlbums.length > 0) {
+            const albumDetails = await Promise.all(
+                matchingAlbums.map(al =>
+                    callSaavn({ __call: 'content.getAlbumDetails', albumid: al.albumid || al.id }).catch(() => null)
+                )
+            );
+            albumTracks = albumDetails.flatMap(d => (d?.songs || []).map(normaliseSong));
+        }
+
+        let extra = [];
         // If searching a hero/heroine/director name on page 0 yields few hits, supplement with "<name> songs"
-        if (page === 0 && results.length < 8 && !/\bsongs?\b/i.test(cleanQ)) {
+        if (page === 0 && results.length < 10 && albumTracks.length === 0 && !/\bsongs?\b/i.test(cleanQ)) {
             const extraData = await callSaavn({
                 __call: 'search.getResults',
                 q: `${cleanQ} songs`,
                 p: 1,
                 n: limit,
-            });
-            const extra = (extraData?.results || extraData?.songs?.results || []).map(normaliseSong);
-            return dedupeSongs([...results, ...extra]).slice(0, limit);
+            }).catch(() => null);
+            extra = (extraData?.results || extraData?.songs?.results || []).map(normaliseSong);
         }
 
-        // Boost songs where starring, music director, or primary artists match the query
-        const needle = cleanQ.toLowerCase();
-        return dedupeSongs(results).sort((a, b) => {
+        const merged = dedupeSongs([...results, ...albumTracks, ...extra]);
+
+        // Boost songs matching title, album, starring actor, music director, or primary artists
+        return merged.sort((a, b) => {
             const score = (s) => {
                 let pts = 0;
+                const nameLower = (s.name || '').toLowerCase();
+                const albumLower = (s.album?.name || '').toLowerCase();
+                if (nameLower === needle) pts += 6;
+                else if (nameLower.includes(needle)) pts += 2;
+                if (albumLower.includes(needle)) pts += 3;
                 if ((s.starring || '').toLowerCase().includes(needle)) pts += 3;
                 if ((s.music || '').toLowerCase().includes(needle)) pts += 3;
                 if ((s.artists?.primary || []).some(ar => ar.name.toLowerCase().includes(needle))) pts += 2;
-                if ((s.name || '').toLowerCase().includes(needle)) pts += 1;
                 return pts;
             };
             return score(b) - score(a);
-        });
+        }).slice(0, limit);
     } catch (e) { console.error('searchSongs error:', e); return []; }
 }
 
@@ -523,6 +640,55 @@ function dedupeSongs(list) {
     });
 }
 
+async function getLaunchLatestSongs(lang, maxAlbums = 3) {
+    try {
+        const launch = await callSaavn({
+            __call: 'webapi.getLaunchData',
+            api_version: '4',
+            _lang: lang,
+        });
+        const trending = launch?.new_trending || [];
+        const newAlbums = launch?.new_albums || [];
+        const topCharts = (launch?.charts || []).slice(0, 1);
+
+        const directSongs = trending
+            .filter(item => item?.type === 'song')
+            .map(normaliseSong);
+
+        const albumIds = [];
+        const seenAlbum = new Set();
+        for (const item of [...trending, ...newAlbums]) {
+            if (item?.type === 'album' || item?.albumid || (!item?.type && item?.id)) {
+                const aid = item.id || item.albumid;
+                if (aid && !seenAlbum.has(aid)) {
+                    seenAlbum.add(aid);
+                    albumIds.push(aid);
+                }
+            }
+            if (albumIds.length >= maxAlbums) break;
+        }
+
+        const chartIds = topCharts
+            .map(c => c.id || c.listid)
+            .filter(Boolean);
+
+        const [albumDetails, chartDetails] = await Promise.all([
+            Promise.all(albumIds.map(albumid =>
+                callSaavn({ __call: 'content.getAlbumDetails', albumid }).catch(() => null)
+            )),
+            Promise.all(chartIds.map(listid =>
+                callSaavn({ __call: 'playlist.getDetails', listid }).catch(() => null)
+            )),
+        ]);
+
+        const albumSongs = albumDetails.flatMap(d => (d?.songs || []).map(normaliseSong));
+        const chartSongs = chartDetails.flatMap(d => (d?.songs || []).map(normaliseSong));
+        return dedupeSongs([...directSongs, ...albumSongs, ...chartSongs]);
+    } catch {
+        return [];
+    }
+}
+
 export async function getSongsByCategory(lang, categoryId, page = 0, limit = 30) {
     const base = LANG_QUERIES[lang] || lang;
     const cat = CATEGORIES.find(c => c.id === categoryId);
@@ -530,8 +696,13 @@ export async function getSongsByCategory(lang, categoryId, page = 0, limit = 30)
 
     if (categoryId === 'latest') {
         const fetchLimit = Math.max(limit, 40);
-        const raw = await searchSongs(`${base} ${currentYear}`.trim(), page, fetchLimit);
-        const deduped = dedupeSongs(raw);
+        const [launchSongs, searchRaw] = await Promise.all([
+            page === 0 && lang && LANG_QUERIES[lang]
+                ? getLaunchLatestSongs(lang, limit <= 15 ? 2 : 3)
+                : Promise.resolve([]),
+            searchSongs(`${base} ${currentYear}`.trim(), page, fetchLimit),
+        ]);
+        const deduped = dedupeSongs([...launchSongs, ...searchRaw]);
 
         // Strictly keep recent releases (>= currentYear - 1) when available so old tracks don't pollute Latest
         const minRecentYear = currentYear - 1;
@@ -613,20 +784,49 @@ export async function getSongsByPerson(personName, role = 'heroes', lang = '', p
     if (!cleanName) return [];
     const baseLang = LANG_QUERIES[lang] || lang || '';
     const fetchLimit = Math.max(limit, 35);
-
-    const primaryQuery = baseLang ? `${cleanName} ${baseLang}` : cleanName;
-    let results = await searchSongs(primaryQuery, page, fetchLimit);
-    if (results.length < 6 && baseLang && page === 0) {
-        const fallback = await searchSongs(cleanName, 0, fetchLimit);
-        results = dedupeSongs([...results, ...fallback]);
-    }
-
     const needle = cleanName.toLowerCase();
     const targetLang = lang ? lang.toLowerCase() : '';
 
+    const primaryQuery = baseLang ? `${cleanName} ${baseLang}` : cleanName;
+
+    const [langSearch, broadSearch, playlistSearch, artistSearch] = await Promise.all([
+        searchSongs(primaryQuery, page, fetchLimit),
+        page === 0 && baseLang ? searchSongs(cleanName, 0, fetchLimit) : Promise.resolve([]),
+        page === 0
+            ? callSaavn({ __call: 'search.getPlaylistResults', q: cleanName, p: 1, n: 5 }).catch(() => null)
+            : Promise.resolve(null),
+        page === 0 && role === 'directors'
+            ? searchArtists(cleanName, 0, 3).catch(() => [])
+            : Promise.resolve([]),
+    ]);
+
+    // Fetch curated "Let's Play - <Star>" playlists when the playlist name actually matches the star
+    const verifiedPlaylists = (playlistSearch?.results || [])
+        .filter(pl => decodeHtml(pl.listname || '').toLowerCase().includes(needle))
+        .sort((a, b) => {
+            const am = targetLang && (a.language || '').toLowerCase() === targetLang ? 1 : 0;
+            const bm = targetLang && (b.language || '').toLowerCase() === targetLang ? 1 : 0;
+            return bm - am;
+        })
+        .slice(0, 2);
+
+    const matchingArtist = (artistSearch || []).find(ar =>
+        (ar.name || '').toLowerCase().includes(needle)
+    );
+
+    const [plDetails, artistTopSongs] = await Promise.all([
+        Promise.all(verifiedPlaylists.map(pl =>
+            callSaavn({ __call: 'playlist.getDetails', listid: pl.listid }).catch(() => null)
+        )),
+        matchingArtist?.id ? getArtistSongs(matchingArtist.id).catch(() => []) : Promise.resolve([]),
+    ]);
+
+    const playlistSongs = plDetails.flatMap(d => (d?.songs || []).map(normaliseSong));
+    const results = dedupeSongs([...playlistSongs, ...artistTopSongs, ...langSearch, ...broadSearch]);
+
     const scored = results.map(s => {
         let pts = 0;
-        if (targetLang && s.language === targetLang) pts += 4;
+        if (targetLang && s.language === targetLang) pts += 5;
         if (role === 'directors') {
             if ((s.music || '').toLowerCase().includes(needle)) pts += 6;
             if ((s.artists?.primary || []).some(a => a.name.toLowerCase().includes(needle))) pts += 5;
