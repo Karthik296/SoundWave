@@ -6,7 +6,7 @@ import './Navbar.css';
 
 export default function Navbar() {
     const navigate = useNavigate();
-    const { user, logout } = useAuth();
+    const { user, logout, openWelcomeNote } = useAuth();
     const [showDropdown, setShowDropdown] = useState(false);
     const [hasUnreadUpdate, setHasUnreadUpdate] = useState(() => {
         try {
@@ -107,6 +107,12 @@ export default function Navbar() {
 
                         {showDropdown && (
                             <div className="nav-dropdown-menu">
+                                <button className="dropdown-item" onClick={() => {
+                                    setShowDropdown(false);
+                                    openWelcomeNote?.();
+                                }}>
+                                    ✨ Welcome Note
+                                </button>
                                 <button className="dropdown-item" onClick={() => {
                                     setShowDropdown(false);
                                     navigate('/account');

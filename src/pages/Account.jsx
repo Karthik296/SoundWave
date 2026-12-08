@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import './Account.css';
 
 export default function Account() {
-    const { user, logout, updateUserProfile } = useAuth();
+    const { user, logout, updateUserProfile, openWelcomeNote } = useAuth();
     const navigate = useNavigate();
 
     const [stats, setStats] = useState({ likedSongs: 0 });
@@ -190,7 +190,10 @@ export default function Account() {
                             <>
                                 <h1 className="account-name">{user.displayName || 'Music Lover'}</h1>
                                 <p className="account-email">{user.email}</p>
-                                <button className="edit-profile-btn" onClick={handleEditClick}>Edit Profile</button>
+                                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '8px' }}>
+                                    <button className="edit-profile-btn" onClick={handleEditClick}>Edit Profile</button>
+                                    <button className="edit-profile-btn" onClick={() => openWelcomeNote?.()}>✨ Welcome Note</button>
+                                </div>
                             </>
                         )}
                     </div>

@@ -2,10 +2,14 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.2.1';
+export const APP_VERSION = '2.3.0';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.3.0': [
+        { icon: '💌', title: 'Personal Welcome Note', desc: 'Logged-in users receive a personalized in-app Welcome Note & email greeting with their account name.' },
+        { icon: '🎧', title: 'Dolby Atmos, DTS:X & 3D Logos', desc: 'Showcases authentic Dolby Atmos, DTS:X & 3D Spatial Audio badges and SoundWave features.' },
+    ],
     '2.2.1': [
         { icon: '🆕', title: 'Complete Latest & Trending Feed', desc: 'Home Latest sections now pull official JioSaavn new trending albums, charts & releases.' },
         { icon: '💿', title: 'Full Movie & Star Catalog', desc: 'Searching movie names (like RRR, Peddi, Devara), heroes or directors now loads full album & top-songs tracklists.' },

@@ -10,6 +10,12 @@
   force = true
 
 [[redirects]]
+  from = "/api/send-welcome"
+  to = "/.netlify/functions/send-welcome"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200
