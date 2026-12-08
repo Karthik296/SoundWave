@@ -3,6 +3,9 @@
   publish = "dist"
   functions = "netlify/functions"
 
+[functions."send-welcome"]
+  included_files = ["public/dolby-atmos-badge.png", "public/dts-x-logo.png", "public/spatial-3d-logo.png"]
+
 [[redirects]]
   from = "/api/saavn"
   to = "/.netlify/functions/saavn"

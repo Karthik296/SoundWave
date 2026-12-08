@@ -1,101 +1,90 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import nodemailer from 'nodemailer';
 
-function buildWelcomeHtml({ name, email, siteUrl }) {
-    const esc = (s = '') => String(s)
+function esc(s = '') {
+    return String(s)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+}
 
+function buildWelcomeText({ name, email }) {
+    return [
+        `Hi ${name},`,
+        '',
+        `Welcome to SoundWave! Thank you for signing in with your account (${email}).`,
+        '',
+        'Here is what is ready for you in SoundWave:',
+        '- Dolby Atmos, DTS:X & 3D Spatial Audio: Studio Web Audio DSP with a 10-band Graphic Equalizer and interactive 360-degree 3D controller.',
+        '- Date-Wise Latest Songs (10 Languages): Fresh releases sorted by release date across Telugu, Hindi, Tamil, Kannada, Malayalam, Punjabi, English, Bengali, Marathi & Bhojpuri.',
+        '- Heroes, Heroines, Music Directors & Genre Search: Dedicated star collections plus instant genre mixes like Telugu Mass, Melody, Love Songs, Party, Sad & Lo-Fi.',
+        '- Background Play & Smart Queue: Lock-screen playback controls on Android & iOS PWA with Play Next, Add to Queue, Recently Played & Suggestions.',
+        '',
+        'Enjoy the music experience!',
+        '',
+        'Best regards,',
+        'SoundWave Team',
+    ].join('\n');
+}
+
+function buildWelcomeHtml({ name, email, useCid = true, siteUrl = '' }) {
     const safeName = esc(name || 'Music Lover');
     const safeEmail = esc(email || '');
-    const base = (siteUrl || process.env.URL || 'https://soundwave-music.netlify.app').replace(/\/+$/, '');
-
-    const features = [
-        ['🎧', 'Dolby Atmos, DTS:X & 3D Spatial Audio', 'Real-time studio DSP with 10-band Graphic Equalizer & 360° interactive HRTF head-tracking sound orb.'],
-        ['📅', 'Date-Wise Latest Hits Across 10 Languages', 'Fresh releases sorted newest-first across Telugu, Hindi, Tamil, Kannada, Malayalam, Punjabi, English & more.'],
-        ['🕺', 'Heroes, Heroines, Directors & Genre Search', 'Browse star catalogs and search "melody", "mass", "telugu mass songs", or "love songs" for curated mixes.'],
-        ['📱', 'Background Play, Queue & Offline PWA', 'Lock-screen MediaSession controls on iOS & Android with Play Next, Add to Queue & personalized suggestions.'],
-    ];
-
-    const featureRows = features.map(([icon, title, desc]) => `
-      <tr>
-        <td style="padding:10px 12px;background:#16161b;border-radius:10px;border:1px solid #262630;">
-          <table width="100%" cellpadding="0" cellspacing="0" border="0">
-            <tr>
-              <td width="34" valign="top" style="font-size:20px;line-height:24px;">${icon}</td>
-              <td valign="top">
-                <div style="font-size:14px;font-weight:700;color:#ffffff;margin-bottom:3px;">${esc(title)}</div>
-                <div style="font-size:12px;line-height:18px;color:#a1a1aa;">${esc(desc)}</div>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-      <tr><td height="8"></td></tr>
-    `).join('');
+    const base = siteUrl.replace(/\/+$/, '');
+    const imgDolby = useCid ? 'cid:dolby-atmos-badge' : `${base}/dolby-atmos-badge.png`;
+    const imgDts = useCid ? 'cid:dts-x-logo' : `${base}/dts-x-logo.png`;
+    const img3d = useCid ? 'cid:spatial-3d-logo' : `${base}/spatial-3d-logo.png`;
 
     return `<!DOCTYPE html>
 <html>
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"></head>
-<body style="margin:0;padding:0;background:#050507;font-family:Arial,Helvetica,sans-serif;color:#ffffff;">
-  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#050507;padding:24px 12px;">
-    <tr>
-      <td align="center">
-        <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;width:100%;background:#0e0e13;border:1px solid #24242f;border-radius:18px;overflow:hidden;">
-          <tr>
-            <td style="padding:28px 28px 18px;background:linear-gradient(135deg,#0f291a 0%,#0e0e13 65%);border-bottom:1px solid #1f2937;">
-              <div style="font-size:12px;font-weight:700;letter-spacing:1.5px;color:#1db954;text-transform:uppercase;margin-bottom:8px;">SoundWave Spatial Music</div>
-              <h1 style="margin:0 0 8px;font-size:26px;line-height:32px;color:#ffffff;">Welcome, ${safeName}!</h1>
-              <p style="margin:0;font-size:14px;line-height:21px;color:#d4d4d8;">
-                Thanks for signing in${safeEmail ? ` with <strong style="color:#ffffff;">${safeEmail}</strong>` : ''}. Your SoundWave studio experience is ready &mdash; <strong style="color:#1ed760;">Enjoy the music experience!</strong>
-              </p>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:20px 28px 10px;">
-              <div style="font-size:11px;font-weight:700;letter-spacing:1.6px;color:#9ca3af;text-transform:uppercase;margin-bottom:12px;text-align:center;">
-                Powered By Studio Audio Technologies
-              </div>
-              <table width="100%" cellpadding="0" cellspacing="0" border="0">
-                <tr>
-                  <td width="33%" align="center" style="padding:6px;">
-                    <img src="${base}/dolby-atmos-badge.png" alt="Dolby Atmos" width="160" style="width:100%;max-width:165px;height:auto;border-radius:8px;border:1px solid #262630;display:block;" />
-                  </td>
-                  <td width="33%" align="center" style="padding:6px;">
-                    <img src="${base}/dts-x-logo.png" alt="DTS:X Surround Audio" width="160" style="width:100%;max-width:165px;height:auto;border-radius:8px;border:1px solid #262630;display:block;" />
-                  </td>
-                  <td width="33%" align="center" style="padding:6px;">
-                    <img src="${base}/spatial-3d-logo.png" alt="3D Spatial Audio" width="160" style="width:100%;max-width:165px;height:auto;border-radius:8px;border:1px solid #262630;display:block;" />
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td style="padding:14px 28px 18px;">
-              <div style="font-size:13px;font-weight:700;color:#ffffff;margin-bottom:10px;">What you can enjoy inside SoundWave:</div>
-              <table width="100%" cellpadding="0" cellspacing="0" border="0">
-                ${featureRows}
-              </table>
-            </td>
-          </tr>
-          <tr>
-            <td align="center" style="padding:8px 28px 28px;">
-              <a href="${base}" style="display:inline-block;padding:13px 28px;background:#1db954;color:#000000;font-size:14px;font-weight:800;text-decoration:none;border-radius:999px;">
-                Enjoy the Music Experience &rarr;
-              </a>
-              <p style="margin:14px 0 0;font-size:11px;color:#71717a;">
-                Sent with love from SoundWave for ${safeName}
-              </p>
-            </td>
-          </tr>
-        </table>
-      </td>
-    </tr>
-  </table>
+<head><meta charset="utf-8"></head>
+<body style="margin:0;padding:0;font-family:Arial,Helvetica,sans-serif;color:#1f2937;background-color:#ffffff;">
+  <div style="max-width:580px;margin:0 auto;padding:20px 16px;line-height:1.6;font-size:14px;">
+    <p style="margin:0 0 14px;">Hi <strong>${safeName}</strong>,</p>
+    <p style="margin:0 0 14px;">
+      Welcome to <strong>SoundWave</strong>! Thank you for signing in with your account (<strong>${safeEmail}</strong>).
+    </p>
+    <p style="margin:0 0 10px;">Here is what is ready for you in SoundWave:</p>
+    <ul style="margin:0 0 16px;padding-left:20px;color:#374151;">
+      <li style="margin-bottom:6px;"><strong>Dolby Atmos, DTS:X &amp; 3D Spatial Audio</strong> &mdash; Built-in Web Audio engine with a 10-band Graphic Equalizer and interactive 360&deg; 3D sound controller.</li>
+      <li style="margin-bottom:6px;"><strong>Date-Wise Latest Songs (10 Languages)</strong> &mdash; Fresh releases sorted by release date across Telugu, Hindi, Tamil, Kannada, Malayalam, Punjabi, English, Bengali, Marathi &amp; Bhojpuri.</li>
+      <li style="margin-bottom:6px;"><strong>Heroes, Heroines, Music Directors &amp; Genre Search</strong> &mdash; Dedicated star collections plus instant genre mixes like Telugu Mass, Melody, Love Songs, Party, Sad &amp; Lo-Fi.</li>
+      <li style="margin-bottom:6px;"><strong>Background Play &amp; Smart Queue</strong> &mdash; Lock-screen playback controls on Android &amp; iOS PWA with Play Next, Add to Queue, Recently Played &amp; Suggestions.</li>
+    </ul>
+    <table width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:12px 0 16px;">
+      <tr>
+        <td width="33%" align="center" style="padding:4px;"><img src="${imgDolby}" alt="Dolby Atmos" width="150" style="width:100%;max-width:150px;height:auto;border-radius:6px;display:block;" /></td>
+        <td width="33%" align="center" style="padding:4px;"><img src="${imgDts}" alt="DTS:X Surround Audio" width="150" style="width:100%;max-width:150px;height:auto;border-radius:6px;display:block;" /></td>
+        <td width="33%" align="center" style="padding:4px;"><img src="${img3d}" alt="3D Spatial Audio" width="150" style="width:100%;max-width:150px;height:auto;border-radius:6px;display:block;" /></td>
+      </tr>
+    </table>
+    <p style="margin:0 0 16px;font-weight:bold;color:#111827;">Enjoy the music experience!</p>
+    <p style="margin:0;color:#4b5563;">Best regards,<br>SoundWave Team</p>
+  </div>
 </body>
 </html>`;
+}
+
+function loadInlineAttachments() {
+    const specs = [
+        ['dolby-atmos-badge.png', 'dolby-atmos-badge'],
+        ['dts-x-logo.png', 'dts-x-logo'],
+        ['spatial-3d-logo.png', 'spatial-3d-logo'],
+    ];
+    const attachments = [];
+    for (const [filename, cid] of specs) {
+        const candidates = [
+            path.resolve(process.cwd(), 'public', filename),
+            path.resolve(process.cwd(), 'dist', filename),
+        ];
+        const found = candidates.find(p => fs.existsSync(p));
+        if (found) {
+            attachments.push({ filename, path: found, cid });
+        }
+    }
+    return attachments;
 }
 
 export async function handler(event) {
@@ -112,14 +101,14 @@ export async function handler(event) {
 
     const email = (payload.email || '').trim();
     const name = (payload.name || 'Music Lover').trim();
-    const siteUrl = payload.siteUrl || process.env.URL;
+    const siteUrl = payload.siteUrl || process.env.URL || '';
 
     if (!email || !email.includes('@')) {
         return { statusCode: 400, body: JSON.stringify({ error: 'Valid email is required' }) };
     }
 
-    const subject = `Welcome to SoundWave, ${name}! Enjoy the Music Experience 🎧`;
-    const html = buildWelcomeHtml({ name, email, siteUrl });
+    const subject = `Welcome to SoundWave, ${name}`;
+    const text = buildWelcomeText({ name, email });
 
     const gmailUser = process.env.GMAIL_USER;
     const gmailPass = process.env.GMAIL_APP_PASSWORD;
@@ -127,15 +116,19 @@ export async function handler(event) {
 
     try {
         if (gmailUser && gmailPass) {
+            const attachments = loadInlineAttachments();
+            const html = buildWelcomeHtml({ name, email, useCid: attachments.length === 3, siteUrl });
             const transporter = nodemailer.createTransport({
                 service: 'gmail',
                 auth: { user: gmailUser, pass: gmailPass },
             });
             await transporter.sendMail({
-                from: `"SoundWave Music" <${gmailUser}>`,
+                from: `"SoundWave" <${gmailUser}>`,
                 to: email,
                 subject,
+                text,
                 html,
+                attachments,
             });
             return {
                 statusCode: 200,
@@ -145,6 +138,7 @@ export async function handler(event) {
         }
 
         if (resendKey) {
+            const html = buildWelcomeHtml({ name, email, useCid: false, siteUrl });
             const res = await fetch('https://api.resend.com/emails', {
                 method: 'POST',
                 headers: {
@@ -155,6 +149,7 @@ export async function handler(event) {
                     from: process.env.RESEND_FROM || 'SoundWave <onboarding@resend.dev>',
                     to: [email],
                     subject,
+                    text,
                     html,
                 }),
             });
