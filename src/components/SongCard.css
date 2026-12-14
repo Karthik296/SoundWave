@@ -93,6 +93,8 @@
 }
 
 .song-card-info {
+    min-width: 0;
+    width: 100%;
     overflow: hidden;
 }
 
@@ -110,12 +112,18 @@
     font-size: 12px;
     color: #b3b3b3;
     margin-top: 4px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 6px;
+}
+
+.song-artist-text {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .song-year-badge {
@@ -255,18 +263,25 @@
         background: transparent;
         border-radius: 8px;
         width: 100%;
+        min-width: 0;
+        overflow: hidden;
+        box-sizing: border-box;
     }
 
     .songs-grid .song-card-img,
     .songs-grid-result .song-card-img {
         width: 48px;
+        min-width: 48px;
         height: 48px;
+        aspect-ratio: auto;
         flex-shrink: 0;
     }
 
     .songs-grid .song-card-info,
     .songs-grid-result .song-card-info {
         flex: 1;
+        min-width: 0;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
         justify-content: center;

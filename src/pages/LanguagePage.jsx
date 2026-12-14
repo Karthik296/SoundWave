@@ -348,7 +348,7 @@ export default function LanguagePage() {
                                 </section>
                             )}
 
-                            {/* 2. Top Songs Numbered Chart List */}
+                            {/* 2. Top Songs: 4 on Left + 4 on Right Side-by-Side Columns */}
                             {topCharts.length > 0 && (
                                 <section className="hub-section">
                                     <div className="hub-section-head">
@@ -357,39 +357,46 @@ export default function LanguagePage() {
                                             See All <ChevronRight size={16} />
                                         </button>
                                     </div>
-                                    <div className="hub-charts-grid">
-                                        {topCharts.slice(0, 8).map((song, idx) => {
-                                            const active = currentSong?.id === song.id;
-                                            const isDl = downloadingIds.includes(song.id || song.name);
-                                            const thumb = getSongImage(song, 'medium');
-                                            return (
-                                                <div
-                                                    key={`chart-${song.id}-${idx}`}
-                                                    className={`hub-chart-row ${active ? 'active' : ''}`}
-                                                    onClick={() => playSong(song, topCharts, idx)}
-                                                >
-                                                    <span className="hub-chart-rank">{idx + 1}</span>
-                                                    <div className="hub-chart-thumb">
-                                                        {thumb ? <img src={thumb} alt={song.name} loading="lazy" /> : <Music2 size={18} />}
-                                                    </div>
-                                                    <div className="hub-chart-meta">
-                                                        <div className="hub-chart-title">{song.name}</div>
-                                                        <div className="hub-chart-artist">
-                                                            {song.artists?.primary?.map(a => a.name).join(', ') || meta.label}
-                                                        </div>
-                                                    </div>
-                                                    <button
-                                                        type="button"
-                                                        className={`hub-chart-dl ${isDl ? 'downloading' : ''}`}
-                                                        onClick={(e) => { e.stopPropagation(); downloadSong(song); }}
-                                                        aria-label={`Download ${song.name}`}
-                                                        title="Download (320kbps)"
-                                                    >
-                                                        <Download size={15} />
-                                                    </button>
+                                    <div className="hub-charts-cols">
+                                        {[topCharts.slice(0, 4), topCharts.slice(4, 8)]
+                                            .filter(col => col.length > 0)
+                                            .map((colSongs, colIdx) => (
+                                                <div key={`chart-col-${colIdx}`} className="hub-chart-col">
+                                                    {colSongs.map((song, rowIdx) => {
+                                                        const globalIdx = colIdx * 4 + rowIdx;
+                                                        const active = currentSong?.id === song.id;
+                                                        const isDl = downloadingIds.includes(song.id || song.name);
+                                                        const thumb = getSongImage(song, 'medium');
+                                                        return (
+                                                            <div
+                                                                key={`chart-${song.id}-${globalIdx}`}
+                                                                className={`hub-chart-row ${active ? 'active' : ''}`}
+                                                                onClick={() => playSong(song, topCharts, globalIdx)}
+                                                            >
+                                                                <span className="hub-chart-rank">{globalIdx + 1}</span>
+                                                                <div className="hub-chart-thumb">
+                                                                    {thumb ? <img src={thumb} alt={song.name} loading="lazy" /> : <Music2 size={18} />}
+                                                                </div>
+                                                                <div className="hub-chart-meta">
+                                                                    <div className="hub-chart-title">{song.name}</div>
+                                                                    <div className="hub-chart-artist">
+                                                                        {song.artists?.primary?.map(a => a.name).join(', ') || meta.label}
+                                                                    </div>
+                                                                </div>
+                                                                <button
+                                                                    type="button"
+                                                                    className={`hub-chart-dl ${isDl ? 'downloading' : ''}`}
+                                                                    onClick={(e) => { e.stopPropagation(); downloadSong(song); }}
+                                                                    aria-label={`Download ${song.name}`}
+                                                                    title="Download (320kbps)"
+                                                                >
+                                                                    <Download size={15} />
+                                                                </button>
+                                                            </div>
+                                                        );
+                                                    })}
                                                 </div>
-                                            );
-                                        })}
+                                            ))}
                                     </div>
                                 </section>
                             )}

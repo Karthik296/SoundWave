@@ -133,6 +133,7 @@
 }
 
 .row-info {
+    min-width: 0;
     overflow: hidden;
 }
 

@@ -78,7 +78,7 @@ export default function SongCard({ song, queue = [], index = 0 }) {
                 <div className="song-card-info">
                     <div className="song-card-name" title={song.name}>{song.name}</div>
                     <div className="song-card-artist" title={artistName}>
-                        {artistName}
+                        <span className="song-artist-text">{artistName}</span>
                         {song.year && <span className="song-year-badge">{song.year}</span>}
                     </div>
                 </div>

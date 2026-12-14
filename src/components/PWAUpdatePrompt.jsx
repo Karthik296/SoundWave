@@ -2,10 +2,13 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.6.0';
+export const APP_VERSION = '2.6.1';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.6.1': [
+        { icon: '🎶', title: 'Top Songs 4 + 4 Columns & Card Alignment', desc: 'Fixed long song titles overlapping artwork across cards & lists, plus 4-per-side Top Songs columns in Language Hubs.' },
+    ],
     '2.6.0': [
         { icon: '🌏', title: 'Apple Music-Style Language Hubs', desc: 'Opening Telugu, Hindi, Tamil or any language now starts at the top with Editorial Spotlights, Top Songs Charts, New Releases & Curated Moods.' },
         { icon: '☀️', title: 'White & Dark Theme Switcher', desc: 'Switch between White Mode & Dark Mode anytime from the Navbar or Account page.' },

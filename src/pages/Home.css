@@ -241,8 +241,9 @@
 .quick-pick-card {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     height: 60px;
+    min-width: 0;
     padding-right: 10px;
     border-radius: 8px;
     overflow: hidden;
@@ -273,6 +274,7 @@
 .quick-pick-info {
     flex: 1;
     min-width: 0;
+    overflow: hidden;
 }
 
 .quick-pick-title {
@@ -335,7 +337,8 @@
 
     .quick-pick-card {
         height: 52px;
-        padding-right: 6px;
+        gap: 8px;
+        padding-right: 8px;
     }
 
     .quick-pick-card img {
