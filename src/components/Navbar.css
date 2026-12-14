@@ -6,10 +6,10 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 28px;
-    background: rgba(24, 24, 26, 0.72);
-    backdrop-filter: saturate(180%) blur(24px);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(13, 13, 17, 0.72);
+    backdrop-filter: blur(22px) saturate(1.4);
+    -webkit-backdrop-filter: blur(22px) saturate(1.4);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .navbar-left {
@@ -22,33 +22,72 @@
 }
 
 .navbar-search-pill {
-    display: inline-flex;
+    display: flex;
     align-items: center;
     gap: 9px;
     margin-left: 6px;
-    padding: 7px 12px;
-    width: min(320px, 100%);
+    padding: 7px 14px;
+    width: min(380px, 100%);
     background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    color: #a1a1a6;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+    color: #a1a1aa;
     font-size: 13px;
-    cursor: pointer;
     transition: all 0.2s ease;
 }
 
 .navbar-search-pill:hover {
-    background: rgba(255, 255, 255, 0.13);
-    border-color: rgba(250, 36, 60, 0.45);
-    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.24);
 }
 
-.navbar-search-text {
+.navbar-search-pill:focus-within {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: #1db954;
+    box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.16);
+}
+
+.navbar-search-ico {
+    color: #a1a1aa;
+    flex-shrink: 0;
+    transition: color 0.15s;
+}
+
+.navbar-search-pill:focus-within .navbar-search-ico {
+    color: #1ed760;
+}
+
+.navbar-search-input {
     flex: 1;
-    text-align: left;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.navbar-search-input::placeholder {
+    color: #9ca3af;
+}
+
+.navbar-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+}
+
+.navbar-search-clear {
+    background: rgba(255, 255, 255, 0.12);
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
 }
 
 .navbar-search-kbd {
@@ -58,13 +97,32 @@
     border-radius: 5px;
     background: rgba(255, 255, 255, 0.08);
     color: #9ca3af;
+    flex-shrink: 0;
 }
 
 @media (max-width: 768px) {
     .navbar {
-        padding: 12px 16px;
+        padding: 10px 14px;
+        gap: 8px;
     }
+
+    .nav-arrow-forward {
+        display: none;
+    }
+
     .navbar-search-pill {
+        width: auto;
+        flex: 1;
+        min-width: 110px;
+        margin-left: 2px;
+        padding: 6px 12px;
+    }
+
+    .navbar-search-pill.is-search-route {
+        display: none;
+    }
+
+    .navbar-search-kbd {
         display: none;
     }
 }
@@ -150,7 +208,7 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #fa243c, #ff375f);
+    background: #1db954;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -223,10 +281,10 @@
     align-items: center;
     gap: 6px;
     padding: 7px 14px;
-    background: rgba(250, 36, 60, 0.14);
-    border: 1px solid rgba(250, 36, 60, 0.42);
+    background: rgba(29, 185, 84, 0.14);
+    border: 1px solid rgba(29, 185, 84, 0.45);
     border-radius: 24px;
-    color: #ff375f;
+    color: #1ed760;
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
@@ -234,7 +292,7 @@
 }
 
 .install-nav-btn:hover {
-    background: rgba(250, 36, 60, 0.25);
+    background: rgba(29, 185, 84, 0.25);
     transform: scale(1.02);
 }
 
@@ -266,8 +324,8 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #fa243c;
-    box-shadow: 0 0 6px #fa243c;
+    background: #1db954;
+    box-shadow: 0 0 6px #1db954;
 }
 
 @media (max-width: 768px) {

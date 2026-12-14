@@ -41,9 +41,9 @@
     letter-spacing: 0.8px;
     padding: 3px 8px;
     border-radius: 10px;
-    background: rgba(250, 36, 60, 0.16);
-    color: #ff375f;
-    border: 1px solid rgba(255, 55, 95, 0.4);
+    background: rgba(29, 185, 84, 0.16);
+    color: #1ed760;
+    border: 1px solid rgba(29, 185, 84, 0.4);
 }
 
 .pwa-x-btn {
@@ -130,12 +130,12 @@
 }
 
 .pwa-reload {
-    background: linear-gradient(135deg, #fa243c 0%, #ff375f 100%);
-    color: #fff;
+    background: #1db954;
+    color: #000;
 }
 
 .pwa-reload:hover {
-    background: #ff375f;
+    background: #1ed760;
     transform: scale(1.03);
 }
 

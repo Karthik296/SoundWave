@@ -9,18 +9,16 @@
 }
 
 :root {
-  --green: #fa243c;
-  --green-light: #ff375f;
-  --accent: #fa243c;
-  --accent-light: #ff375f;
-  --bg: #000000;
-  --bg-elevated: #111113;
-  --bg-card: #1c1c1e;
-  --bg-highlight: #2c2c2e;
-  --border-subtle: rgba(255, 255, 255, 0.08);
+  --green: #1db954;
+  --green-light: #1ed760;
+  --bg: #050507;
+  --bg-elevated: #0b0b0f;
+  --bg-card: #131318;
+  --bg-highlight: #1d1d26;
+  --border-subtle: rgba(255, 255, 255, 0.07);
   --text: #ffffff;
-  --text-sub: #a1a1a6;
-  --text-muted: #636366;
+  --text-sub: #a1a1aa;
+  --text-muted: #52525b;
 }
 
 html,
@@ -28,7 +26,7 @@ body {
   height: 100%;
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
@@ -36,7 +34,7 @@ body {
 }
 
 h1, h2, h3 {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
   letter-spacing: -0.025em;
 }
 
@@ -60,9 +58,9 @@ h1, h2, h3 {
   flex-direction: column;
   overflow: hidden;
   min-width: 0;
-  background: radial-gradient(circle at 18% 0%, rgba(250, 36, 60, 0.08) 0%, transparent 45%), var(--bg-elevated);
+  background: radial-gradient(circle at 20% 0%, rgba(29, 185, 84, 0.09) 0%, transparent 45%), var(--bg-elevated);
   border: 1px solid var(--border-subtle);
-  border-radius: 14px;
+  border-radius: 12px;
 }
 
 .page-content {

@@ -1,13 +1,13 @@
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Search, Bell, Download, Sparkles, User, LogOut, ChevronDown } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Search, Bell, Download, Sparkles, User, LogOut, ChevronDown, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { APP_VERSION } from './PWAUpdatePrompt';
 import './Navbar.css';
 
 export default function Navbar() {
     const navigate = useNavigate();
-    const { user, logout, openWelcomeNote } = useAuth();
+    const location = useLocation();
     const [showDropdown, setShowDropdown] = useState(false);
     const [hasUnreadUpdate, setHasUnreadUpdate] = useState(() => {
         try {
@@ -21,6 +21,11 @@ export default function Navbar() {
         window.navigator.standalone === true
     ));
     const dropdownRef = useRef(null);
+    const searchInputRef = useRef(null);
+    const { user, logout, openWelcomeNote } = useAuth();
+    const navSearchQuery = location.pathname === '/search'
+        ? (new URLSearchParams(location.search).get('q') || '')
+        : '';
 
     useEffect(() => {
         const onSeen = () => setHasUnreadUpdate(false);
@@ -32,12 +37,13 @@ export default function Navbar() {
         const onKey = (e) => {
             if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                 e.preventDefault();
-                navigate('/search');
+                if (location.pathname !== '/search') navigate('/search');
+                setTimeout(() => searchInputRef.current?.focus(), 0);
             }
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [navigate]);
+    }, [navigate, location.pathname]);
 
     useEffect(() => {
         const mq = window.matchMedia('(display-mode: standalone)');
@@ -70,24 +76,60 @@ export default function Navbar() {
         }
     };
 
+    const handleNavSearchChange = (e) => {
+        const val = e.target.value;
+        const nextUrl = val ? `/search?q=${encodeURIComponent(val)}` : '/search';
+        navigate(nextUrl, { replace: location.pathname === '/search' });
+    };
+
+    const handleNavSearchSubmit = (e) => {
+        e.preventDefault();
+        const nextUrl = navSearchQuery.trim()
+            ? `/search?q=${encodeURIComponent(navSearchQuery.trim())}`
+            : '/search';
+        navigate(nextUrl, { replace: location.pathname === '/search' });
+    };
+
     return (
         <header className="navbar">
             <div className="navbar-left">
                 <button className="nav-arrow" onClick={() => navigate(-1)} aria-label="Back">
                     <ChevronLeft size={18} />
                 </button>
-                <button className="nav-arrow" onClick={() => navigate(1)} aria-label="Forward">
+                <button className="nav-arrow nav-arrow-forward" onClick={() => navigate(1)} aria-label="Forward">
                     <ChevronRight size={18} />
                 </button>
-                <button
-                    className="navbar-search-pill"
-                    onClick={() => navigate('/search')}
-                    title="Search songs, movies, genres, artists"
+                <form
+                    className={`navbar-search-pill ${location.pathname === '/search' ? 'is-search-route' : ''}`}
+                    onSubmit={handleNavSearchSubmit}
+                    role="search"
                 >
-                    <Search size={15} strokeWidth={2.2} />
-                    <span className="navbar-search-text">What do you want to play?</span>
-                    <span className="navbar-search-kbd">Ctrl K</span>
-                </button>
+                    <Search size={15} strokeWidth={2.2} className="navbar-search-ico" />
+                    <input
+                        ref={searchInputRef}
+                        type="search"
+                        className="navbar-search-input"
+                        placeholder="Search songs, movies, stars..."
+                        value={navSearchQuery}
+                        onFocus={() => {
+                            if (location.pathname !== '/search') navigate('/search');
+                        }}
+                        onChange={handleNavSearchChange}
+                        aria-label="Search music"
+                    />
+                    {navSearchQuery ? (
+                        <button
+                            type="button"
+                            className="navbar-search-clear"
+                            onClick={() => navigate('/search', { replace: true })}
+                            aria-label="Clear search"
+                        >
+                            <X size={14} />
+                        </button>
+                    ) : (
+                        <span className="navbar-search-kbd">Ctrl K</span>
+                    )}
+                </form>
             </div>
             <div className="navbar-right">
                 <button

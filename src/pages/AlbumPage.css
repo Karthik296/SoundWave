@@ -12,8 +12,8 @@
 .loader {
     width: 40px;
     height: 40px;
-    border: 3px solid rgba(250, 36, 60, 0.22);
-    border-top-color: #fa243c;
+    border: 3px solid rgba(29, 185, 84, 0.2);
+    border-top-color: #1db954;
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
 }
@@ -81,19 +81,18 @@
 
 .album-play-btn {
     padding: 14px 40px;
-    background: linear-gradient(135deg, #fa243c 0%, #ff375f 100%);
+    background: #1db954;
     border: none;
     border-radius: 50px;
-    color: #fff;
+    color: #000;
     font-size: 16px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s;
-    box-shadow: 0 8px 24px rgba(250, 36, 60, 0.35);
 }
 
 .album-play-btn:hover {
-    background: #ff375f;
+    background: #1ed760;
     transform: scale(1.03);
 }
 

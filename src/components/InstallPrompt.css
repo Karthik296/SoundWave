@@ -7,7 +7,7 @@
     max-width: 420px;
     background: rgba(24, 24, 24, 0.96);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(250, 36, 60, 0.35);
+    border: 1px solid rgba(29, 185, 84, 0.35);
     border-radius: 16px;
     padding: 16px;
     display: flex;
@@ -62,8 +62,8 @@
 
 .install-btn {
     flex: 2;
-    background: linear-gradient(135deg, #fa243c 0%, #ff375f 100%);
-    color: #fff;
+    background: #1db954;
+    color: #000;
     border: none;
     padding: 10px;
     border-radius: 20px;
@@ -75,7 +75,7 @@
 
 .install-btn:hover {
     transform: scale(1.02);
-    background: #ff375f;
+    background: #1ed760;
 }
 
 .dismiss-btn {

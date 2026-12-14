@@ -12,8 +12,8 @@
 .loader {
     width: 40px;
     height: 40px;
-    border: 3px solid rgba(250, 36, 60, 0.22);
-    border-top-color: #fa243c;
+    border: 3px solid rgba(29, 185, 84, 0.2);
+    border-top-color: #1db954;
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
 }

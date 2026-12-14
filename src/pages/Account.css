@@ -122,7 +122,7 @@
 .highlight-stat {
     font-size: 32px;
     font-weight: 800;
-    color: #ff375f;
+    color: #1db954;
     margin: 0 0 8px 0;
 }
 
@@ -185,8 +185,8 @@
 
 .logout-btn-large {
     background: transparent;
-    color: #ff375f;
-    border: 1px solid #fa243c;
+    color: #1db954;
+    border: 1px solid #1db954;
     padding: 14px 48px;
     border-radius: 24px;
     font-size: 16px;
@@ -196,7 +196,7 @@
 }
 
 .logout-btn-large:hover {
-    background: rgba(250, 36, 60, 0.12);
+    background: rgba(29, 185, 84, 0.1);
     transform: scale(1.02);
 }
 
@@ -204,7 +204,7 @@
     width: 24px;
     height: 24px;
     border: 3px solid rgba(255, 255, 255, 0.1);
-    border-top-color: #fa243c;
+    border-top-color: #1db954;
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin-bottom: 34px;
@@ -250,7 +250,7 @@
 }
 
 .edit-input:focus {
-    border-color: #fa243c;
+    border-color: #1db954;
 }
 
 .edit-input::placeholder {
@@ -264,8 +264,8 @@
 }
 
 .save-btn {
-    background: linear-gradient(135deg, #fa243c 0%, #ff375f 100%);
-    color: #fff;
+    background: #1db954;
+    color: #000;
     border: none;
     padding: 10px 24px;
     border-radius: 20px;
@@ -278,7 +278,7 @@
 
 .save-btn:hover:not(:disabled) {
     transform: scale(1.02);
-    background: #ff375f;
+    background: #1ed760;
 }
 
 .save-btn:disabled {
@@ -354,6 +354,6 @@
 
 .upload-progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, #fa243c, #ff375f);
+    background: #1db954;
     transition: width 0.3s ease;
 }

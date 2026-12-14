@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
     Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1,
     Heart, ListMusic, SlidersHorizontal, Headphones, Timer, Share2,
-    Volume2, Volume1, VolumeX, ChevronDown, Music2, X, Infinity as InfinityIcon,
+    Volume2, Volume1, VolumeX, ChevronDown, Music2, X,
 } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 import { useAuth } from '../context/AuthContext';
@@ -38,7 +38,7 @@ export default function Player() {
     const [showQueue, setShowQueue] = useState(false);
     const [showSpatial, setShowSpatial] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
-    const [expandedView, setExpandedView] = useState('cover'); // 'cover' | 'credits' | 'queue'
+    const [expandedView, setExpandedView] = useState('cover'); // 'cover' | 'queue'
 
     useEffect(() => {
         if (!user || !currentSong) return;
@@ -114,7 +114,7 @@ export default function Player() {
 
     if (!currentSong) return (
         <div className="player player--empty">
-            <Headphones size={16} style={{ marginRight: 8, color: '#ff375f' }} />
+            <Headphones size={16} style={{ marginRight: 8, color: '#1db954' }} />
             <span>Select any track to stream in Dolby Atmos &amp; DTS:X</span>
         </div>
     );
@@ -196,7 +196,6 @@ export default function Player() {
                         <div className="player-bg-overlay" />
 
                         <div className="player-expanded-layout">
-                            <div className="apple-grabber" aria-hidden="true" />
                             <div className="expanded-topbar">
                                 <button
                                     className="minimize-btn"
@@ -227,19 +226,13 @@ export default function Player() {
                                     className={`exp-tab-btn ${expandedView === 'cover' ? 'active' : ''}`}
                                     onClick={() => setExpandedView('cover')}
                                 >
-                                    Now Playing
-                                </button>
-                                <button
-                                    className={`exp-tab-btn ${expandedView === 'credits' ? 'active' : ''}`}
-                                    onClick={() => setExpandedView('credits')}
-                                >
-                                    Credits
+                                    Album Art
                                 </button>
                                 <button
                                     className={`exp-tab-btn ${expandedView === 'queue' ? 'active' : ''}`}
                                     onClick={() => setExpandedView('queue')}
                                 >
-                                    Playing Next ({queue.length})
+                                    Up Next ({queue.length})
                                 </button>
                             </div>
 
@@ -254,53 +247,8 @@ export default function Player() {
                                         : <div className="expanded-cover-placeholder"><Music2 size={64} /></div>
                                     }
                                 </div>
-                            ) : expandedView === 'credits' ? (
-                                <div className="expanded-credits-card">
-                                    <div className="credits-card-head">
-                                        <span className="credits-card-badge">Track Info &amp; Credits</span>
-                                        <span className="credits-card-audio">
-                                            {dolbyEnabled ? activePresetText : 'Lossless Stereo'}
-                                        </span>
-                                    </div>
-                                    <div className="credits-row">
-                                        <span className="credits-label">Album / Film</span>
-                                        <span className="credits-value">{currentSong.album?.name || 'Single Release'}</span>
-                                    </div>
-                                    <div className="credits-row">
-                                        <span className="credits-label">Artists</span>
-                                        <span className="credits-value">
-                                            {currentSong.artists?.primary?.map(a => a.name).join(', ') || 'SoundWave Artist'}
-                                        </span>
-                                    </div>
-                                    {currentSong.music && (
-                                        <div className="credits-row">
-                                            <span className="credits-label">Composer</span>
-                                            <span className="credits-value">{currentSong.music}</span>
-                                        </div>
-                                    )}
-                                    {currentSong.starring && (
-                                        <div className="credits-row">
-                                            <span className="credits-label">Starring</span>
-                                            <span className="credits-value">{currentSong.starring}</span>
-                                        </div>
-                                    )}
-                                    <div className="credits-row">
-                                        <span className="credits-label">Release</span>
-                                        <span className="credits-value">
-                                            {[currentSong.language, currentSong.year].filter(Boolean).join(' · ') || 'Hi-Res Catalog'}
-                                        </span>
-                                    </div>
-                                </div>
                             ) : (
                                 <div className="expanded-queue-card">
-                                    <div className="autoplay-banner">
-                                        <span className="autoplay-pill">
-                                            <InfinityIcon size={14} /> Autoplay On
-                                        </span>
-                                        <span className="autoplay-sub">
-                                            Similar tracks in {currentSong.language || 'your language'}
-                                        </span>
-                                    </div>
                                     {queue.map((s, idx) => (
                                         <div
                                             key={`exp-q-${s.id}-${idx}`}
@@ -375,9 +323,7 @@ export default function Player() {
                                     <div className="progress-fill" style={{ width: `${pct}%` }} />
                                     <div className="progress-thumb" style={{ left: `${pct}%` }} />
                                 </div>
-                                <span className="time-label">
-                                    {duration ? `-${formatTime(Math.max(0, duration - progress))}` : '-0:00'}
-                                </span>
+                                <span className="time-label">{formatTime(duration)}</span>
                             </div>
 
                             <div className="expanded-controls">
@@ -422,7 +368,7 @@ export default function Player() {
                                     className={`dolby-btn ${dolbyEnabled ? 'active' : ''}`}
                                     onClick={() => setShowEq(true)}
                                     title="SoundWave HD Audio Equalizer"
-                                    style={{ color: dolbyEnabled ? '#ff375f' : '#a1a1aa' }}
+                                    style={{ color: dolbyEnabled ? '#1ed760' : '#a1a1aa' }}
                                 >
                                     <SlidersHorizontal size={18} />
                                 </button>
