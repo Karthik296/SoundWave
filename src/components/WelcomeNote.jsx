@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useAuth } from '../context/AuthContext';
 import { WELCOME_FEATURES } from '../utils/welcomeContent';
 import './WelcomeNote.css';
@@ -13,7 +14,7 @@ export default function WelcomeNote() {
 
     if (!user || !showWelcomeNote) return null;
 
-    return (
+    return createPortal(
         <div
             className="welcome-overlay"
             role="dialog"
@@ -88,6 +89,7 @@ export default function WelcomeNote() {
                     </button>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 }
