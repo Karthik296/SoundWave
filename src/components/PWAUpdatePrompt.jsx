@@ -2,10 +2,14 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.3.0';
+export const APP_VERSION = '2.3.1';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.3.1': [
+        { icon: '🔊', title: 'Zero-Glitch Audio & App Switch Fix', desc: 'Fixed silent playback after switching apps or rapidly changing tracks, plus automatic stream quality fallback.' },
+        { icon: '📻', title: 'Endless Language Radio Autoplay', desc: 'Music never stops at the end of a playlist — auto-queues fresh tracks in your listening language.' },
+    ],
     '2.3.0': [
         { icon: '💌', title: 'Personal Welcome Note', desc: 'Logged-in users receive a personalized in-app Welcome Note & email greeting with their account name.' },
         { icon: '🎧', title: 'Dolby Atmos, DTS:X & 3D Logos', desc: 'Showcases authentic Dolby Atmos, DTS:X & 3D Spatial Audio badges and SoundWave features.' },

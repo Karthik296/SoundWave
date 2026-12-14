@@ -917,17 +917,106 @@ export async function getTrendingSongs() {
     return searchSongs(`trending bollywood ${currentYear - 1} ${currentYear}`, 0, 15);
 }
 
+export async function getAutoplaySongs({
+    currentSong = null,
+    profile = {},
+    recentlyPlayed = [],
+    excludeIds = [],
+    limit = 15,
+} = {}) {
+    const langEntries = Object.entries(profile?.languages || {}).sort((a, b) => b[1] - a[1]);
+    const moodEntries = Object.entries(profile?.moods || {}).sort((a, b) => b[1] - a[1]);
+    const artistEntries = Object.entries(profile?.artists || {}).sort((a, b) => b[1] - a[1]);
+
+    const targetLang = (
+        currentSong?.language ||
+        langEntries[0]?.[0] ||
+        recentlyPlayed[0]?.language ||
+        'telugu'
+    ).toLowerCase().trim();
+
+    const topMood = moodEntries[0]?.[0] || '';
+    const topArtist = artistEntries[0]?.[0] || '';
+
+    const recoPromise = currentSong?.id
+        ? callSaavn({ __call: 'reco.getreco', pid: currentSong.id })
+            .then(data => {
+                const raw = Array.isArray(data) ? data : (data?.[currentSong.id] || Object.values(data || {})[0] || []);
+                return Array.isArray(raw) ? raw.map(normaliseSong) : [];
+            })
+            .catch(() => [])
+        : Promise.resolve([]);
+
+    const catId = topMood && CATEGORIES.some(c => c.id === topMood) ? topMood : 'top';
+    const langPoolPromise = getSongsByCategory(targetLang, catId, 0, 25).catch(() => []);
+    const latestPoolPromise = getSongsByCategory(targetLang, 'latest', 0, 20).catch(() => []);
+    const artistPoolPromise = topArtist
+        ? searchSongs(`${targetLang} ${topArtist}`.trim(), 0, 12).catch(() => [])
+        : Promise.resolve([]);
+
+    const [recoSongs, langPool, latestPool, artistPool] = await Promise.all([
+        recoPromise,
+        langPoolPromise,
+        latestPoolPromise,
+        artistPoolPromise,
+    ]);
+
+    const merged = dedupeSongs([...recoSongs, ...langPool, ...latestPool, ...artistPool])
+        .filter(s => getSongStreamUrls(s).length > 0);
+
+    const langMatched = merged.filter(s => !s.language || s.language === targetLang);
+    const rawPool = langMatched.length >= 6 ? langMatched : merged;
+
+    // Deduplicate same track uploaded across multiple albums/compilations
+    const seenTitle = new Set();
+    const pool = rawPool.filter(s => {
+        const norm = (s.name || '').toLowerCase().replace(/\(from .*?\)/i, '').replace(/[^a-z0-9]/g, '');
+        if (!norm || seenTitle.has(norm)) return false;
+        seenTitle.add(norm);
+        return true;
+    });
+
+    const excludeSet = new Set(excludeIds);
+    const recentSet = new Set(recentlyPlayed.map(s => s.id));
+
+    let fresh = pool.filter(s => !excludeSet.has(s.id) && !recentSet.has(s.id));
+    if (fresh.length < Math.min(5, limit)) {
+        fresh = pool.filter(s => !excludeSet.has(s.id));
+    }
+    if (fresh.length === 0) {
+        fresh = pool.filter(s => s.id !== currentSong?.id);
+    }
+
+    // Shuffle across the pool so radio blends recommendations + hits + latest releases seamlessly
+    for (let i = fresh.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fresh[i], fresh[j]] = [fresh[j], fresh[i]];
+    }
+
+    return {
+        songs: fresh.slice(0, limit),
+        language: targetLang,
+    };
+}
+
 // ─── Stream URL helpers ───────────────────────────────────────────────────────
 
-export function getSongStreamUrl(song) {
-    if (!song?.downloadUrl?.length) return null;
+export function getSongStreamUrls(song) {
+    if (!song?.downloadUrl?.length) return [];
     const urls = song.downloadUrl;
-    const best =
-        urls.find(u => u.quality === '320kbps') ||
-        urls.find(u => u.quality === '160kbps') ||
-        urls.find(u => u.quality === '96kbps') ||
-        urls[urls.length - 1];
-    return best?.url || null;
+    const ordered = [];
+    for (const q of ['320kbps', '160kbps', '96kbps']) {
+        const match = urls.find(u => u.quality === q)?.url;
+        if (match && !ordered.includes(match)) ordered.push(match);
+    }
+    for (const u of urls) {
+        if (u?.url && !ordered.includes(u.url)) ordered.push(u.url);
+    }
+    return ordered;
+}
+
+export function getSongStreamUrl(song) {
+    return getSongStreamUrls(song)[0] || null;
 }
 
 export function getSongImage(song, quality = 'medium') {

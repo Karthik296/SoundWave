@@ -218,6 +218,7 @@ class DolbyAudioEngine {
 
         this.connected = false;
         this.enabled = true;
+        this.shouldBeActive = false;
         this.currentPreset = 'dolby';
         this.bands = [...PRESETS.dolby.bands];
     }
@@ -237,7 +238,7 @@ class DolbyAudioEngine {
         }
         this.ctx = new (window.AudioContext || window.webkitAudioContext)();
         this.ctx.onstatechange = () => {
-            if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') && this.enabled) {
+            if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') && this.shouldBeActive) {
                 this.ctx.resume().catch(() => {});
             }
         };
@@ -469,12 +470,17 @@ class DolbyAudioEngine {
     }
 
     async resume() {
+        this.shouldBeActive = true;
         if ('audioSession' in navigator) {
             try { navigator.audioSession.type = 'playback'; } catch { /* ignore */ }
         }
         if (this.ctx && (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted')) {
             try { await this.ctx.resume(); } catch { /* ignore */ }
         }
+    }
+
+    setPlaybackActive(active) {
+        this.shouldBeActive = Boolean(active);
     }
 
     setEnabled(enabled) {

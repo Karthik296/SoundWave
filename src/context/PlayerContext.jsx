@@ -1,5 +1,5 @@
 import { createContext, useContext, useRef, useState, useCallback, useEffect } from 'react';
-import { getSongStreamUrl } from '../services/saavnApi';
+import { getAutoplaySongs, getSongStreamUrls } from '../services/saavnApi';
 import { dolbyEngine, PRESETS } from '../services/audioEngine';
 import { useMediaSession } from '../hooks/useMediaSession';
 
@@ -75,10 +75,35 @@ export function PlayerProvider({ children }) {
     const [toastMessage, setToastMessage] = useState('');
     const toastTimerRef = useRef(null);
 
+    const engineInitRef = useRef(false);
+    const isPlayingRef = useRef(false);
+    const playNextRef = useRef(null);
+    const playSongRef = useRef(null);
+    const currentSongRef = useRef(null);
+    const queueRef = useRef([]);
+    const queueIndexRef = useRef(0);
+    const profileRef = useRef(listeningProfile);
+    const recentRef = useRef(recentlyPlayed);
+    const streamFallbackRef = useRef({ songId: null, urls: [], idx: 0 });
+    const autoFetchPromiseRef = useRef(null);
+    const lastProgressRef = useRef(0);
+
+    useEffect(() => {
+        currentSongRef.current = currentSong;
+        queueRef.current = queue;
+        queueIndexRef.current = queueIndex;
+        profileRef.current = listeningProfile;
+        recentRef.current = recentlyPlayed;
+    }, [currentSong, queue, queueIndex, listeningProfile, recentlyPlayed]);
+
+    useEffect(() => {
+        isPlayingRef.current = isPlaying;
+    }, [isPlaying]);
+
     const showToast = useCallback((msg) => {
         setToastMessage(msg);
         if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-        toastTimerRef.current = setTimeout(() => setToastMessage(''), 2200);
+        toastTimerRef.current = setTimeout(() => setToastMessage(''), 2400);
     }, []);
 
     const recordSongPlay = useCallback((song) => {
@@ -122,14 +147,6 @@ export function PlayerProvider({ children }) {
         });
     }, []);
 
-    const engineInitRef = useRef(false);
-    const isPlayingRef = useRef(false);
-    const playNextRef = useRef(null);
-
-    useEffect(() => {
-        isPlayingRef.current = isPlaying;
-    }, [isPlaying]);
-
     // Init Dolby/Spatial engine only when enabled (preserves native iOS background playback when OFF)
     const initEngine = useCallback(() => {
         const audio = audioRef.current;
@@ -146,6 +163,7 @@ export function PlayerProvider({ children }) {
             bands: eqBands,
             volume,
         });
+        dolbyEngine.setPlaybackActive(true);
         audio.volume = 1; // Master volume handled by dolbyEngine gainNode
         engineInitRef.current = true;
         dolbyEngine.resume();
@@ -167,68 +185,233 @@ export function PlayerProvider({ children }) {
         }
     }, [currentPreset, eqBands, volume, isIos]);
 
+    const startAudioPlayback = useCallback((audio, resumeTime = 0) => {
+        if (!audio) return;
+        setPlaybackAudioSession();
+        if (engineInitRef.current) {
+            dolbyEngine.setPlaybackActive(true);
+            dolbyEngine.resume();
+        }
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+            playPromise
+                .then(() => {
+                    if (resumeTime > 0 && isFinite(audio.duration) && Math.abs(audio.currentTime - resumeTime) > 1.5) {
+                        try { audio.currentTime = Math.min(resumeTime, audio.duration); } catch { /* ignore */ }
+                    }
+                    if (engineInitRef.current) dolbyEngine.resume();
+                })
+                .catch((err) => {
+                    if (err?.name === 'AbortError') return;
+                    console.warn('Playback blocked or failed:', err);
+                    setIsPlaying(false);
+                });
+        }
+    }, []);
+
     const playSong = useCallback((song, songQueue = [], index = 0) => {
         const audio = audioRef.current;
         if (!song || !audio) return;
 
         setPlaybackAudioSession();
 
-        if (currentSong?.id === song.id) {
-            if (engineInitRef.current) dolbyEngine.resume();
-            if (isPlaying) {
+        // Same song tapped: toggle pause/play or recover evicted buffer after switching apps
+        if (currentSongRef.current?.id === song.id) {
+            if (engineInitRef.current) {
+                dolbyEngine.setPlaybackActive(true);
+                dolbyEngine.resume();
+            }
+            const bufferLost = !audio.currentSrc || Boolean(audio.error) || audio.networkState === 3;
+            if (bufferLost) {
+                const urls = getSongStreamUrls(song);
+                if (urls.length) {
+                    streamFallbackRef.current = { songId: song.id, urls, idx: 0 };
+                    audio.src = urls[0];
+                    audio.load();
+                    startAudioPlayback(audio, lastProgressRef.current || 0);
+                    return;
+                }
+            }
+            if (!audio.paused) {
                 audio.pause();
             } else {
-                audio.play().catch(console.error);
+                startAudioPlayback(audio);
             }
             return;
         }
 
-        const url = getSongStreamUrl(song);
-        if (!url) { console.warn('No stream URL for:', song.name); return; }
+        const urls = getSongStreamUrls(song);
+        if (!urls.length) {
+            console.warn('No stream URL for:', song.name);
+            return;
+        }
+
+        streamFallbackRef.current = { songId: song.id, urls, idx: 0 };
+        lastProgressRef.current = 0;
 
         if (dolbyEnabled) {
             initEngine();
+            dolbyEngine.setPlaybackActive(true);
             dolbyEngine.resume();
         } else {
-            audio.volume = volume;
+            if (engineInitRef.current) {
+                dolbyEngine.setPlaybackActive(true);
+                dolbyEngine.resume();
+            }
+            audio.volume = engineInitRef.current ? 1 : volume;
         }
 
-        // Set src and call play() synchronously inside user tap gesture for iOS Safari
-        audio.src = url;
-        audio.play().catch(console.error);
+        // Reset media element cleanly before playing next URL so rapid clicks never go silent
+        try { audio.pause(); } catch { /* ignore */ }
+        audio.src = urls[0];
+        audio.load();
+        startAudioPlayback(audio);
+
+        currentSongRef.current = song;
         setCurrentSong(song);
+        setProgress(0);
         recordSongPlay(song);
-        if (songQueue.length) { setQueue(songQueue); setQueueIndex(index); }
-    }, [initEngine, currentSong, isPlaying, dolbyEnabled, volume, recordSongPlay]);
+
+        if (songQueue.length) {
+            queueRef.current = songQueue;
+            queueIndexRef.current = index;
+            setQueue(songQueue);
+            setQueueIndex(index);
+        } else {
+            const single = [song];
+            queueRef.current = single;
+            queueIndexRef.current = 0;
+            setQueue(single);
+            setQueueIndex(0);
+        }
+    }, [initEngine, dolbyEnabled, volume, recordSongPlay, startAudioPlayback]);
+
+    useEffect(() => {
+        playSongRef.current = playSong;
+    }, [playSong]);
+
+    // Fetch & append fresh tracks in the user's listening language so playback never stops
+    const appendAutoplayTracks = useCallback(async ({ autoAdvance = false, notify = false } = {}) => {
+        if (autoFetchPromiseRef.current) {
+            const pending = await autoFetchPromiseRef.current;
+            if (autoAdvance && pending?.added > 0) {
+                const latestQ = queueRef.current;
+                const nextIdx = queueIndexRef.current + 1;
+                if (nextIdx < latestQ.length) {
+                    setQueueIndex(nextIdx);
+                    playSongRef.current?.(latestQ[nextIdx], latestQ, nextIdx);
+                }
+            }
+            return pending;
+        }
+
+        const promise = (async () => {
+            try {
+                const { songs, language } = await getAutoplaySongs({
+                    currentSong: currentSongRef.current,
+                    profile: profileRef.current,
+                    recentlyPlayed: recentRef.current,
+                    excludeIds: queueRef.current.map(s => s.id),
+                    limit: 15,
+                });
+
+                if (!songs?.length) return { added: 0, language };
+
+                const base = queueRef.current.length
+                    ? queueRef.current
+                    : (currentSongRef.current ? [currentSongRef.current] : []);
+                const seen = new Set(base.map(s => s.id));
+                const fresh = songs.filter(s => s?.id && !seen.has(s.id));
+                if (!fresh.length) return { added: 0, language };
+
+                const mergedQueue = [...base, ...fresh];
+                queueRef.current = mergedQueue;
+                setQueue(mergedQueue);
+
+                if (notify && language) {
+                    const label = language.charAt(0).toUpperCase() + language.slice(1);
+                    showToast(`📻 Autoplay: More ${label} songs`);
+                }
+
+                if (autoAdvance) {
+                    const nextIdx = queueIndexRef.current + 1;
+                    if (nextIdx < mergedQueue.length) {
+                        setQueueIndex(nextIdx);
+                        playSongRef.current?.(mergedQueue[nextIdx], mergedQueue, nextIdx);
+                    }
+                }
+                return { added: fresh.length, language };
+            } catch (err) {
+                console.warn('Autoplay fetch error:', err);
+                return { added: 0, language: '' };
+            } finally {
+                autoFetchPromiseRef.current = null;
+            }
+        })();
+
+        autoFetchPromiseRef.current = promise;
+        return promise;
+    }, [showToast]);
+
+    // Proactively top up queue when nearing the end so background/locked transition stays seamless
+    useEffect(() => {
+        if (!currentSong) return;
+        const remaining = queue.length - 1 - queueIndex;
+        if (remaining <= 1) {
+            appendAutoplayTracks({ autoAdvance: false, notify: false });
+        }
+    }, [currentSong, queueIndex, queue.length, appendAutoplayTracks]);
 
     const handleMediaPlay = useCallback(() => {
         const audio = audioRef.current;
         if (!audio) return;
         setPlaybackAudioSession();
-        if (engineInitRef.current) dolbyEngine.resume();
-        audio.play().catch(console.error);
-    }, []);
+        if (engineInitRef.current) {
+            dolbyEngine.setPlaybackActive(true);
+            dolbyEngine.resume();
+        }
+        const bufferLost = !audio.currentSrc || Boolean(audio.error) || audio.networkState === 3;
+        if (bufferLost && currentSongRef.current) {
+            const urls = getSongStreamUrls(currentSongRef.current);
+            if (urls.length) {
+                streamFallbackRef.current = { songId: currentSongRef.current.id, urls, idx: 0 };
+                audio.src = urls[0];
+                audio.load();
+                startAudioPlayback(audio, lastProgressRef.current || 0);
+                return;
+            }
+        }
+        startAudioPlayback(audio);
+    }, [startAudioPlayback]);
 
     const handleMediaPause = useCallback(() => {
         const audio = audioRef.current;
         if (!audio) return;
+        if (engineInitRef.current) dolbyEngine.setPlaybackActive(false);
         audio.pause();
     }, []);
 
     const togglePlayPause = useCallback(() => {
         const audio = audioRef.current;
         if (!audio) return;
-        if (isPlaying) {
+        if (!audio.paused) {
             handleMediaPause();
         } else {
             handleMediaPlay();
         }
-    }, [isPlaying, handleMediaPause, handleMediaPlay]);
+    }, [handleMediaPause, handleMediaPlay]);
 
     const playNext = useCallback(() => {
-        const next = queueIndex + 1;
-        if (next < queue.length) { setQueueIndex(next); playSong(queue[next], queue, next); }
-    }, [queue, queueIndex, playSong]);
+        const currentQueue = queueRef.current;
+        const next = queueIndexRef.current + 1;
+        if (next < currentQueue.length) {
+            setQueueIndex(next);
+            playSongRef.current?.(currentQueue[next], currentQueue, next);
+            return;
+        }
+        // End of queue reached: auto-load & play continuous songs in the user's listening language
+        appendAutoplayTracks({ autoAdvance: true, notify: true });
+    }, [appendAutoplayTracks]);
 
     useEffect(() => {
         playNextRef.current = playNext;
@@ -238,13 +421,19 @@ export function PlayerProvider({ children }) {
         const audio = audioRef.current;
         if (!audio) return;
         if (audio.currentTime > 3) { audio.currentTime = 0; return; }
-        const prev = queueIndex - 1;
-        if (prev >= 0) { setQueueIndex(prev); playSong(queue[prev], queue, prev); }
-    }, [queue, queueIndex, playSong]);
+        const prev = queueIndexRef.current - 1;
+        if (prev >= 0) {
+            setQueueIndex(prev);
+            playSongRef.current?.(queueRef.current[prev], queueRef.current, prev);
+        }
+    }, []);
 
     const seek = useCallback((time) => {
         const audio = audioRef.current;
-        if (audio) audio.currentTime = time;
+        if (audio) {
+            audio.currentTime = time;
+            lastProgressRef.current = time;
+        }
     }, []);
 
     const changeVolume = useCallback((v) => {
@@ -264,6 +453,7 @@ export function PlayerProvider({ children }) {
         }
         dolbyEngine.setEnabled(true);
         dolbyEngine.applyPreset(presetKey);
+        dolbyEngine.resume();
         setCurrentPreset(presetKey);
         setEqBands([...PRESETS[presetKey].bands]);
     }, [initEngine]);
@@ -275,6 +465,7 @@ export function PlayerProvider({ children }) {
         }
         dolbyEngine.setEnabled(true);
         dolbyEngine.setBand(index, gain);
+        dolbyEngine.resume();
         setEqBands(prev => {
             const next = [...prev];
             next[index] = gain;
@@ -290,6 +481,7 @@ export function PlayerProvider({ children }) {
             initEngine();
         }
         dolbyEngine.setEnabled(next);
+        if (engineInitRef.current) dolbyEngine.resume();
     }, [dolbyEnabled, initEngine]);
 
     const addToQueue = useCallback((song) => {
@@ -338,7 +530,7 @@ export function PlayerProvider({ children }) {
         showToast('Queue cleared');
     }, [currentSong, showToast]);
 
-    // Sync React state with native <audio> events (so lockscreen / Control Center stay in sync)
+    // Sync React state with native <audio> events & keep AudioContext awake across app switches
     useEffect(() => {
         const audio = audioRef.current;
         if (!audio) return;
@@ -346,35 +538,92 @@ export function PlayerProvider({ children }) {
         audio.volume = volume;
         setPlaybackAudioSession();
 
-        const onPlay = () => setIsPlaying(true);
-        const onPause = () => setIsPlaying(false);
-        const onTimeUpdate = () => setProgress(audio.currentTime);
+        const wakeAudioEngine = () => {
+            setPlaybackAudioSession();
+            if (engineInitRef.current && dolbyEngine.ctx && dolbyEngine.ctx.state !== 'running') {
+                dolbyEngine.resume();
+            }
+        };
+
+        const onPlay = () => {
+            setIsPlaying(true);
+            wakeAudioEngine();
+        };
+
+        const onPlaying = () => {
+            setIsPlaying(true);
+            wakeAudioEngine();
+        };
+
+        const onPause = () => {
+            setIsPlaying(false);
+            if (engineInitRef.current) dolbyEngine.setPlaybackActive(false);
+        };
+
+        const onTimeUpdate = () => {
+            lastProgressRef.current = audio.currentTime;
+            setProgress(audio.currentTime);
+            // Self-heal if <audio> advances silently while AudioContext was suspended by OS
+            if (!audio.paused && engineInitRef.current && dolbyEngine.ctx && dolbyEngine.ctx.state !== 'running') {
+                dolbyEngine.resume();
+            }
+        };
+
         const onDurationChange = () => setDuration(audio.duration);
+
         const onEnded = () => {
             setIsPlaying(false);
             if (playNextRef.current) playNextRef.current();
         };
 
-        const handleVisibilityChange = () => {
-            if (document.visibilityState === 'visible' && isPlayingRef.current && engineInitRef.current) {
+        const onError = () => {
+            const fb = streamFallbackRef.current;
+            if (fb && fb.songId === currentSongRef.current?.id && fb.idx + 1 < fb.urls.length) {
+                fb.idx += 1;
+                audio.src = fb.urls[fb.idx];
+                audio.load();
+                audio.play().catch(() => {});
+                return;
+            }
+            if (currentSongRef.current && queueRef.current.length > 0) {
+                showToast('Stream failed — skipping to next song');
+                playNextRef.current?.();
+            }
+        };
+
+        const handleAppResume = () => {
+            if (document.visibilityState === 'hidden') return;
+            setPlaybackAudioSession();
+            if (engineInitRef.current && (!audio.paused || isPlayingRef.current)) {
+                dolbyEngine.setPlaybackActive(true);
                 dolbyEngine.resume();
             }
         };
 
         audio.addEventListener('play', onPlay);
+        audio.addEventListener('playing', onPlaying);
         audio.addEventListener('pause', onPause);
         audio.addEventListener('timeupdate', onTimeUpdate);
         audio.addEventListener('durationchange', onDurationChange);
         audio.addEventListener('ended', onEnded);
-        document.addEventListener('visibilitychange', handleVisibilityChange);
+        audio.addEventListener('error', onError);
+        document.addEventListener('visibilitychange', handleAppResume);
+        window.addEventListener('focus', handleAppResume);
+        window.addEventListener('pageshow', handleAppResume);
+        document.addEventListener('pointerdown', wakeAudioEngine, { passive: true });
 
         return () => {
             audio.removeEventListener('play', onPlay);
+            audio.removeEventListener('playing', onPlaying);
             audio.removeEventListener('pause', onPause);
             audio.removeEventListener('timeupdate', onTimeUpdate);
             audio.removeEventListener('durationchange', onDurationChange);
             audio.removeEventListener('ended', onEnded);
-            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            audio.removeEventListener('error', onError);
+            document.removeEventListener('visibilitychange', handleAppResume);
+            window.removeEventListener('focus', handleAppResume);
+            window.removeEventListener('pageshow', handleAppResume);
+            document.removeEventListener('pointerdown', wakeAudioEngine);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
