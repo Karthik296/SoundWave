@@ -2,10 +2,14 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.3.1';
+export const APP_VERSION = '2.3.2';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.3.2': [
+        { icon: '💥', title: 'High-Output Dolby Atmos & DTS:X Engine', desc: 'Re-tuned 68Hz beat punch, makeup loudness boost, crisp vocal clarity & brickwall limiter for louder, distortion-free sound.' },
+        { icon: '🔊', title: 'Zero-Glitch Audio & Endless Autoplay', desc: 'Instant AudioContext recovery across app switches + nonstop songs in your listening language.' },
+    ],
     '2.3.1': [
         { icon: '🔊', title: 'Zero-Glitch Audio & App Switch Fix', desc: 'Fixed silent playback after switching apps or rapidly changing tracks, plus automatic stream quality fallback.' },
         { icon: '📻', title: 'Endless Language Radio Autoplay', desc: 'Music never stops at the end of a playlist — auto-queues fresh tracks in your listening language.' },

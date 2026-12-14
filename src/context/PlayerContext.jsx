@@ -62,7 +62,7 @@ export function PlayerProvider({ children }) {
     const [isPlaying, setIsPlaying] = useState(false);
     const [progress, setProgress] = useState(0);
     const [duration, setDuration] = useState(0);
-    const [volume, setVolume] = useState(0.8);
+    const [volume, setVolume] = useState(1.0);
     const [currentPreset, setCurrentPreset] = useState('dolby');
     const [eqBands, setEqBands] = useState([...PRESETS.dolby.bands]);
     // On iOS Safari, native HTML5 <audio> plays reliably in background & lockscreen;
