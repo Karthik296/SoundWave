@@ -1057,17 +1057,17 @@
   }
 
   .player:not(.player--expanded) {
-    bottom: calc(60px + env(safe-area-inset-bottom, 0px)); /* Dock directly above bottom nav */
-    left: 0;
-    right: 0;
-    width: 100%;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px)); /* Float cleanly above capsule dock */
+    left: 14px;
+    right: 14px;
+    width: auto;
     height: 56px;
-    padding: 0 16px;
-    border-radius: 0;
-    background: #2a2a2a;
-    backdrop-filter: none; /* Disable blur to fix mobile lag */
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
-    border-top: none;
+    padding: 0 12px;
+    border-radius: 16px;
+    background: rgba(28, 28, 34, 0.96);
+    backdrop-filter: none; /* Disable blur to fix mobile lag & battery */
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     justify-content: space-between;
   }
   
@@ -1137,13 +1137,13 @@
     transform: none !important;
   }
 
-  /* Progress track at the very bottom edge */
+  /* Progress track tucked inside bottom edge of floating pill */
   .player:not(.player--expanded) .player-progress {
     position: absolute;
-    bottom: 0;
-    left: 8px;
-    right: 8px;
-    width: calc(100% - 16px);
+    bottom: 1px;
+    left: 16px;
+    right: 16px;
+    width: calc(100% - 32px);
     height: 2px;
     gap: 0;
   }

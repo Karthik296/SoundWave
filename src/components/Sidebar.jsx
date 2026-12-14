@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Home, Search, Library, Heart, Power } from 'lucide-react';
+import { Home, Search, Library, Heart, Power, User } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './Sidebar.css';
 
@@ -97,19 +97,36 @@ export default function Sidebar() {
                 </div>
             </div>
 
-            {/* Mobile Bottom Navigation Bar */}
-            <nav className="mobile-nav">
-                <NavLink to="/" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                    <Home size={21} strokeWidth={2.1} />
+            {/* Mobile Floating Capsule Navigation Dock */}
+            <nav className="mobile-nav" aria-label="Bottom Navigation">
+                <NavLink to="/" end className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                    <Home size={20} strokeWidth={2.2} />
                     <span>Home</span>
                 </NavLink>
                 <NavLink to="/search" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                    <Search size={21} strokeWidth={2.1} />
+                    <Search size={20} strokeWidth={2.2} />
                     <span>Search</span>
                 </NavLink>
                 <NavLink to="/library" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                    <Library size={21} strokeWidth={2.1} />
+                    <Library size={20} strokeWidth={2.2} />
                     <span>Library</span>
+                </NavLink>
+                <NavLink
+                    to={user ? '/account' : '/login'}
+                    className={({ isActive }) => `nav-item nav-item--profile ${isActive ? 'active' : ''}`}
+                    aria-label={user ? 'Account' : 'Sign In'}
+                >
+                    {user ? (
+                        <div className="mobile-nav-avatar">
+                            {user.photoURL
+                                ? <img src={user.photoURL} alt="Profile" />
+                                : <span>{(user.displayName || user.email || 'U')[0].toUpperCase()}</span>
+                            }
+                        </div>
+                    ) : (
+                        <User size={20} strokeWidth={2.2} />
+                    )}
+                    <span>{user ? 'You' : 'Sign In'}</span>
                 </NavLink>
             </nav>
         </aside>

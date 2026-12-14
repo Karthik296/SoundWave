@@ -152,8 +152,8 @@ input {
     background: #000000;
   }
   .page-content {
-    /* Height of player (56px) + nav (60px) + safe area */
-    padding-bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important;
+    /* Height of floating mini-player + floating capsule dock + safe area */
+    padding-bottom: calc(144px + env(safe-area-inset-bottom, 0px)) !important;
     -webkit-overflow-scrolling: touch;
   }
   
