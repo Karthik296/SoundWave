@@ -5,12 +5,15 @@ import { PRESETS, EQ_BANDS, dolbyEngine } from '../services/audioEngine';
 import './Equalizer.css';
 
 export default function Equalizer({ onClose }) {
-    const { currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby, isIos } = usePlayer();
+    const { currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby, isIos, isPlaying } = usePlayer();
     const canvasRef = useRef(null);
     const animRef = useRef(null);
 
     useEffect(() => {
-        const drawSpectrum = () => {
+        let lastDraw = 0;
+        let cancelled = false;
+
+        const drawFrame = () => {
             const canvas = canvasRef.current;
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -25,18 +28,41 @@ export default function Equalizer({ onClose }) {
             grad.addColorStop(1, '#38bdf8');
 
             for (let i = 0; i < data.length; i++) {
-                const bh = (data[i] / 255) * H;
+                const bh = isPlaying ? (data[i] / 255) * H : 4;
                 ctx.fillStyle = grad;
                 ctx.beginPath();
                 ctx.roundRect(i * barW * 1.2, H - bh, barW, bh, 2);
                 ctx.fill();
             }
-            animRef.current = requestAnimationFrame(drawSpectrum);
         };
 
-        animRef.current = requestAnimationFrame(drawSpectrum);
-        return () => cancelAnimationFrame(animRef.current);
-    }, []);
+        const loop = (now) => {
+            if (cancelled || !isPlaying || document.hidden) return;
+            if (now - lastDraw >= 48) { // ~20fps spectrum cap saves 70% GPU/CPU on 120Hz phones
+                lastDraw = now;
+                drawFrame();
+            }
+            animRef.current = requestAnimationFrame(loop);
+        };
+
+        const onVis = () => {
+            cancelAnimationFrame(animRef.current);
+            if (!document.hidden && isPlaying) {
+                animRef.current = requestAnimationFrame(loop);
+            }
+        };
+
+        drawFrame();
+        if (isPlaying && !document.hidden) {
+            animRef.current = requestAnimationFrame(loop);
+        }
+        document.addEventListener('visibilitychange', onVis);
+        return () => {
+            cancelled = true;
+            cancelAnimationFrame(animRef.current);
+            document.removeEventListener('visibilitychange', onVis);
+        };
+    }, [isPlaying]);
 
     const cleanPresetLabel = (label) => label.replace(/^[^\w\s]+/, '').trim();
 

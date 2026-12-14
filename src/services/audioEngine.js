@@ -129,8 +129,8 @@ export const PRESETS = {
 // 10-band EQ frequencies (Hz)
 export const EQ_BANDS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 
-// Smooth, natural studio room impulse response (no metallic discrete slap echoes)
-function createStudioImpulseResponse(ctx, duration = 0.55, decay = 4.2) {
+// Smooth, natural studio room impulse response (0.36s cuts mobile convolution CPU overhead)
+function createStudioImpulseResponse(ctx, duration = 0.36, decay = 4.6) {
     const sampleRate = ctx.sampleRate;
     const length = Math.floor(sampleRate * duration);
     const impulse = ctx.createBuffer(2, length, sampleRate);
@@ -206,6 +206,7 @@ class DolbyAudioEngine {
         this.connected = false;
         this.enabled = true;
         this.shouldBeActive = false;
+        this.idleSuspendTimer = null;
         this.currentPreset = 'dolby';
         this.bands = [...PRESETS.dolby.bands];
     }
@@ -437,6 +438,10 @@ class DolbyAudioEngine {
 
     async resume() {
         this.shouldBeActive = true;
+        if (this.idleSuspendTimer) {
+            clearTimeout(this.idleSuspendTimer);
+            this.idleSuspendTimer = null;
+        }
         if ('audioSession' in navigator) {
             try { navigator.audioSession.type = 'playback'; } catch { /* ignore */ }
         }
@@ -447,6 +452,18 @@ class DolbyAudioEngine {
 
     setPlaybackActive(active) {
         this.shouldBeActive = Boolean(active);
+        if (this.idleSuspendTimer) {
+            clearTimeout(this.idleSuspendTimer);
+            this.idleSuspendTimer = null;
+        }
+        if (!this.shouldBeActive && this.ctx && this.ctx.state === 'running') {
+            // Put audio hardware DSP thread to sleep after 1.5s when paused to save mobile battery
+            this.idleSuspendTimer = setTimeout(() => {
+                if (!this.shouldBeActive && this.ctx && this.ctx.state === 'running') {
+                    this.ctx.suspend().catch(() => {});
+                }
+            }, 1500);
+        }
     }
 
     setEnabled(enabled) {

@@ -104,6 +104,9 @@
     .navbar {
         padding: 10px 14px;
         gap: 8px;
+        background: rgba(13, 13, 17, 0.96);
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
     }
 
     .nav-arrow-forward {

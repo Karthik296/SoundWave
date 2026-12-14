@@ -6,7 +6,7 @@ import {
     Heart, ListMusic, SlidersHorizontal, Headphones, Timer, Share2,
     Volume2, Volume1, VolumeX, ChevronDown, Music2, X,
 } from 'lucide-react';
-import { usePlayer } from '../context/PlayerContext';
+import { usePlayer, usePlayerProgress } from '../context/PlayerContext';
 import { useAuth } from '../context/AuthContext';
 import { db } from '../services/firebase';
 import { doc, updateDoc, arrayUnion, setDoc, getDoc } from 'firebase/firestore';
@@ -25,12 +25,13 @@ function formatTime(s) {
 
 export default function Player() {
     const {
-        currentSong, isPlaying, progress, duration, volume, queue, queueIndex,
+        currentSong, isPlaying, volume, queue, queueIndex,
         togglePlayPause, playNext, playPrev, seek, changeVolume, playSong,
         dolbyEnabled, removeFromQueue, clearQueue, toastMessage,
         currentPreset, shuffle, toggleShuffle, repeatMode, cycleRepeat,
         sleepMinutes, setSleepTimer,
     } = usePlayer();
+    const { progress, duration } = usePlayerProgress();
     const { user } = useAuth();
     const navigate = useNavigate();
     const [liked, setLiked] = useState(false);

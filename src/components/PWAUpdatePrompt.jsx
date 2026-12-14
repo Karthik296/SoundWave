@@ -2,10 +2,14 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.5.2';
+export const APP_VERSION = '2.5.3';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.5.3': [
+        { icon: '🔋', title: 'Battery Saver Engine & Zero Re-Render Playback', desc: 'Split progress context so home cards stop re-rendering every second, auto-sleeps AudioContext on pause, caps canvas FPS & removes heavy GPU blur loops.' },
+        { icon: '🎧', title: 'Studio-Grade Dolby Atmos & DTS:X', desc: 'Clean headroom & phase-coherent spatial sound with mobile-fit Equalizer.' },
+    ],
     '2.5.2': [
         { icon: '🎧', title: 'Studio-Grade Dolby Atmos & DTS:X Audio', desc: 'Fixed clipping distortion & Haas comb-filtering with phase-coherent M/S imaging, clean sub-bass punch, and zero-pump headroom.' },
         { icon: '📱', title: 'Mobile Equalizer Screen-Fit Fix', desc: 'Equalizer header, 10-band sliders & presets now fit cleanly inside phone screens without overflowing.' },

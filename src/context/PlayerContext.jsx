@@ -1,9 +1,10 @@
-import { createContext, useContext, useRef, useState, useCallback, useEffect } from 'react';
+import { createContext, useContext, useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { getAutoplaySongs, getSongStreamUrls } from '../services/saavnApi';
 import { dolbyEngine, PRESETS } from '../services/audioEngine';
 import { useMediaSession } from '../hooks/useMediaSession';
 
 const PlayerContext = createContext(null);
+const PlayerProgressContext = createContext({ progress: 0, duration: 0 });
 
 const RECENT_KEY = 'soundwave_recently_played';
 const PROFILE_KEY = 'soundwave_listening_profile';
@@ -628,12 +629,19 @@ export function PlayerProvider({ children }) {
             if (engineInitRef.current) dolbyEngine.setPlaybackActive(false);
         };
 
+        let lastUiTick = 0;
         const onTimeUpdate = () => {
-            lastProgressRef.current = audio.currentTime;
-            setProgress(audio.currentTime);
+            const now = audio.currentTime;
+            lastProgressRef.current = now;
             // Self-heal if <audio> advances silently while AudioContext was suspended by OS
             if (!audio.paused && engineInitRef.current && dolbyEngine.ctx && dolbyEngine.ctx.state !== 'running') {
                 dolbyEngine.resume();
+            }
+            // Save battery: pause React progress ticks in background and cap UI updates to ~1Hz
+            if (document.visibilityState === 'hidden') return;
+            if (Math.abs(now - lastUiTick) >= 0.9 || now === 0) {
+                lastUiTick = now;
+                setProgress(now);
             }
         };
 
@@ -667,6 +675,7 @@ export function PlayerProvider({ children }) {
         const handleAppResume = () => {
             if (document.visibilityState === 'hidden') return;
             setPlaybackAudioSession();
+            setProgress(audio.currentTime || 0);
             if (engineInitRef.current && (!audio.paused || isPlayingRef.current)) {
                 dolbyEngine.setPlaybackActive(true);
                 dolbyEngine.resume();
@@ -714,21 +723,39 @@ export function PlayerProvider({ children }) {
         onSeek: seek,
     });
 
+    const playerContextValue = useMemo(() => ({
+        currentSong, isPlaying, volume, queue, queueIndex,
+        playSong, togglePlayPause, playNext, playPrev, seek, changeVolume,
+        addToQueue, playNextQueue, removeFromQueue, clearQueue, toastMessage,
+        currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby,
+        shuffle, toggleShuffle, repeatMode, cycleRepeat, sleepMinutes, setSleepTimer,
+        isIos, recentlyPlayed, listeningProfile,
+    }), [
+        currentSong, isPlaying, volume, queue, queueIndex,
+        playSong, togglePlayPause, playNext, playPrev, seek, changeVolume,
+        addToQueue, playNextQueue, removeFromQueue, clearQueue, toastMessage,
+        currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby,
+        shuffle, toggleShuffle, repeatMode, cycleRepeat, sleepMinutes, setSleepTimer,
+        isIos, recentlyPlayed, listeningProfile,
+    ]);
+
+    const progressContextValue = useMemo(() => ({
+        progress, duration,
+    }), [progress, duration]);
+
     return (
-        <PlayerContext.Provider value={{
-            currentSong, isPlaying, progress, duration, volume, queue, queueIndex,
-            playSong, togglePlayPause, playNext, playPrev, seek, changeVolume,
-            addToQueue, playNextQueue, removeFromQueue, clearQueue, toastMessage,
-            currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby,
-            shuffle, toggleShuffle, repeatMode, cycleRepeat, sleepMinutes, setSleepTimer,
-            isIos, recentlyPlayed, listeningProfile,
-        }}>
-            {/* Mounted DOM audio element with CORS enabled up-front so Web Audio EQ never taints mid-song */}
-            <audio ref={audioRef} crossOrigin="anonymous" playsInline preload="auto" style={{ display: 'none' }} />
-            {children}
+        <PlayerContext.Provider value={playerContextValue}>
+            <PlayerProgressContext.Provider value={progressContextValue}>
+                {/* Mounted DOM audio element with CORS enabled up-front so Web Audio EQ never taints mid-song */}
+                <audio ref={audioRef} crossOrigin="anonymous" playsInline preload="auto" style={{ display: 'none' }} />
+                {children}
+            </PlayerProgressContext.Provider>
         </PlayerContext.Provider>
     );
 }
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function usePlayer() { return useContext(PlayerContext); }
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function usePlayerProgress() { return useContext(PlayerProgressContext); }

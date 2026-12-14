@@ -6,7 +6,11 @@ export default function SpatialAudioController({ onClose }) {
     const [isOrbiting, setIsOrbiting] = useState(false);
     const [pos, setPos] = useState({ x: 0, y: 0 }); // -1 to 1 range
     const padRef = useRef(null);
-    const orbitRef = useRef(null);
+    const posRef = useRef(pos);
+
+    useEffect(() => {
+        posRef.current = pos;
+    }, [pos]);
 
     // Apply the orientation to the engine whenever pos changes
     useEffect(() => {
@@ -18,19 +22,24 @@ export default function SpatialAudioController({ onClose }) {
         dolbyEngine.setListenerOrientation(yaw, pitch);
     }, [pos]);
 
-    // Auto-orbit animation loop
+    // Auto-orbit animation loop (capped ~24fps & paused when tab is hidden)
     useEffect(() => {
         let animationFrame;
+        let lastTick = 0;
         if (isOrbiting) {
-            let angle = Math.atan2(pos.y, pos.x) || 0;
-            const radius = Math.max(0.5, Math.sqrt(pos.x * pos.x + pos.y * pos.y)); // Maintain current distance or default to 0.5
+            const startPos = posRef.current;
+            let angle = Math.atan2(startPos.y, startPos.x) || 0;
+            const radius = Math.max(0.5, Math.sqrt(startPos.x * startPos.x + startPos.y * startPos.y));
 
-            const animate = () => {
-                angle += 0.02; // Speed of rotation
-                setPos({
-                    x: Math.cos(angle) * radius,
-                    y: Math.sin(angle) * radius
-                });
+            const animate = (now) => {
+                if (!document.hidden && now - lastTick >= 42) {
+                    lastTick = now;
+                    angle += 0.05;
+                    setPos({
+                        x: Math.cos(angle) * radius,
+                        y: Math.sin(angle) * radius
+                    });
+                }
                 animationFrame = requestAnimationFrame(animate);
             };
             animationFrame = requestAnimationFrame(animate);
