@@ -274,22 +274,36 @@
     color: #71717a;
 }
 
-/* 2. Numbered Top Songs Chart Grid */
+/* 2. Numbered Top Songs 4+4 Side-by-Side Columns (Apple Music Style) */
 .hub-charts-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    grid-auto-columns: calc(50% - 8px);
     gap: 8px 16px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+}
+
+.hub-charts-grid::-webkit-scrollbar {
+    display: none;
 }
 
 .hub-chart-row {
     display: flex;
     align-items: center;
     gap: 12px;
+    min-width: 0;
+    box-sizing: border-box;
     padding: 8px 10px;
     border-radius: 12px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 255, 255, 0.06);
     cursor: pointer;
+    scroll-snap-align: start;
     transition: background 0.15s;
 }
 
@@ -304,8 +318,9 @@
 }
 
 .hub-chart-rank {
-    width: 20px;
+    width: 18px;
     text-align: center;
+    font-variant-numeric: tabular-nums;
     font-size: 13px;
     font-weight: 800;
     color: #71717a;
@@ -395,7 +410,7 @@
 
 .hub-songs-scroll > * {
     flex-shrink: 0;
-    width: 158px;
+    width: 156px;
 }
 
 .hub-album-card,
@@ -479,6 +494,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: flex-start;
     text-align: center;
     padding: 14px 10px;
     border-radius: 14px;
@@ -689,7 +705,13 @@
 
 @media (max-width: 768px) {
     .lang-header {
-        padding: 22px 16px 16px;
+        padding: 20px 14px 16px;
+    }
+
+    .lang-header-inner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 14px;
     }
 
     .lang-tabs-bar {
@@ -701,23 +723,34 @@
         gap: 24px;
     }
 
+    .hub-editorial-card {
+        flex: 0 0 min(320px, 84%);
+        padding: 14px;
+    }
+
+    .hub-editorial-art {
+        width: 82px;
+        height: 82px;
+    }
+
     .hub-charts-grid {
-        grid-template-columns: 1fr;
+        grid-auto-columns: min(300px, 82%);
+        gap: 8px 12px;
     }
 
     .hub-songs-scroll > * {
-        width: 140px;
+        width: 140px !important;
     }
 
     .hub-album-card,
     .hub-mood-card {
-        flex: 0 0 138px;
+        flex: 0 0 140px;
     }
 
     .hub-album-art,
     .hub-mood-art {
-        width: 138px;
-        height: 138px;
+        width: 140px;
+        height: 140px;
     }
 
     .language-categories-section,

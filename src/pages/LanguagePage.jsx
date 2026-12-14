@@ -428,7 +428,7 @@ export default function LanguagePage() {
                                             See All <ChevronRight size={16} />
                                         </button>
                                     </div>
-                                    <div className="hub-songs-scroll">
+                                    <div className="songs-scroll hub-songs-scroll">
                                         {latestSongs.slice(0, 12).map((s, idx) => (
                                             <SongCard key={`lat-${s.id}-${idx}`} song={s} queue={latestSongs} index={idx} />
                                         ))}
