@@ -100,7 +100,12 @@ export default function Home() {
 
     return (
         <div className="home-page">
-            {/* Editorial Split Hero Card (Spotify × JioSaavn Flagship) */}
+            <header className="apple-listen-header">
+                <span className="apple-listen-eyebrow">{greeting} · DOLBY ATMOS &amp; DTS:X</span>
+                <h1 className="apple-listen-title">Listen Now</h1>
+            </header>
+
+            {/* Editorial Split Spotlight Card (Apple Music Listen Now) */}
             {featured && (
                 <div className="hero-spotlight-wrap">
                     <div className="hero-banner" style={{ '--hero-bg': `url(${featuredBg})` }}>
@@ -166,11 +171,11 @@ export default function Home() {
                     ))}
                 </div>
 
-                {/* Spotify Signature Time Greeting + Quick Picks Grid */}
+                {/* Apple Music Top Picks Grid */}
                 {quickPicks.length > 0 && (
                     <section className="quick-picks-section">
                         <h2 className="greeting-heading">
-                            {greeting}{userFirstName ? `, ${userFirstName}` : ''}
+                            {userFirstName ? `Top Picks for ${userFirstName}` : 'Top Picks'}
                         </h2>
                         <div className="quick-picks-grid">
                             {quickPicks.map((s, idx) => {

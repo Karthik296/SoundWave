@@ -24,7 +24,7 @@
 
 .search-box:focus-within {
     background: rgba(255, 255, 255, 0.12);
-    border-color: #1ed760;
+    border-color: #fa243c;
 }
 
 .search-icon {
@@ -72,7 +72,7 @@
 }
 
 .search-sec-icon {
-    color: #1ed760;
+    color: #fa243c;
     flex-shrink: 0;
 }
 
@@ -100,9 +100,9 @@
 }
 
 .star-chip:hover {
-    background: rgba(29, 185, 84, 0.2);
-    border-color: #1db954;
-    color: #1ed760;
+    background: rgba(250, 36, 60, 0.18);
+    border-color: #fa243c;
+    color: #ff375f;
 }
 
 @media (max-width: 768px) {
@@ -120,7 +120,7 @@
 .browse-card {
     height: 112px;
     border-radius: 14px;
-    background: linear-gradient(135deg, var(--card-bg, #1db954) 0%, #111116 125%);
+    background: linear-gradient(135deg, var(--card-bg, #fa243c) 0%, #111116 125%);
     border: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
     flex-direction: column;
@@ -264,8 +264,8 @@
 .loader {
     width: 36px;
     height: 36px;
-    border: 3px solid rgba(29, 185, 84, 0.2);
-    border-top-color: #1db954;
+    border: 3px solid rgba(250, 36, 60, 0.22);
+    border-top-color: #fa243c;
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
 }

@@ -1,19 +1,19 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Home, Search, Library, Heart, Power } from 'lucide-react';
+import { Home, LayoutGrid, Library, Heart, Power } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './Sidebar.css';
 
 const LANGUAGES = [
-    { id: 'telugu', label: 'Telugu', code: 'TE', color: '#f59e0b' },
-    { id: 'hindi', label: 'Hindi', code: 'HI', color: '#fb7185' },
-    { id: 'tamil', label: 'Tamil', code: 'TA', color: '#ef4444' },
-    { id: 'kannada', label: 'Kannada', code: 'KN', color: '#14b8a6' },
-    { id: 'malayalam', label: 'Malayalam', code: 'ML', color: '#10b981' },
-    { id: 'punjabi', label: 'Punjabi', code: 'PA', color: '#eab308' },
-    { id: 'english', label: 'English', code: 'EN', color: '#8b5cf6' },
-    { id: 'bengali', label: 'Bengali', code: 'BN', color: '#f97316' },
-    { id: 'marathi', label: 'Marathi', code: 'MR', color: '#06b6d4' },
-    { id: 'bhojpuri', label: 'Bhojpuri', code: 'BH', color: '#ec4899' },
+    { id: 'telugu', label: 'Telugu', code: 'TE', color: '#fa243c' },
+    { id: 'hindi', label: 'Hindi', code: 'HI', color: '#ff375f' },
+    { id: 'tamil', label: 'Tamil', code: 'TA', color: '#ff453a' },
+    { id: 'kannada', label: 'Kannada', code: 'KN', color: '#ff9f0a' },
+    { id: 'malayalam', label: 'Malayalam', code: 'ML', color: '#30d158' },
+    { id: 'punjabi', label: 'Punjabi', code: 'PA', color: '#ffd60a' },
+    { id: 'english', label: 'English', code: 'EN', color: '#bf5af2' },
+    { id: 'bengali', label: 'Bengali', code: 'BN', color: '#ff6482' },
+    { id: 'marathi', label: 'Marathi', code: 'MR', color: '#64d2ff' },
+    { id: 'bhojpuri', label: 'Bhojpuri', code: 'BH', color: '#ff375f' },
 ];
 
 export default function Sidebar() {
@@ -24,41 +24,38 @@ export default function Sidebar() {
         <aside className="sidebar">
             <div className="sidebar-top-panel">
                 <div className="sidebar-logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-                    <img src="/soundwave-logo.png" alt="SoundWave" style={{ width: '32px', height: '32px', borderRadius: '8px' }} />
-                    <span className="logo-text">SoundWave</span>
-                    <span className="sidebar-hd-pill">ATMOS</span>
+                    <img src="/soundwave-logo.png" alt="SoundWave" className="sidebar-brand-icon" />
+                    <span className="logo-text">Music</span>
+                    <span className="sidebar-hd-pill">SPATIAL</span>
                 </div>
                 <nav className="sidebar-nav">
                     <NavLink to="/" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                        <Home size={19} strokeWidth={2.2} className="nav-icon-svg" />
-                        <span className="nav-label">Home</span>
+                        <Home size={18} strokeWidth={2.2} className="nav-icon-svg" />
+                        <span className="nav-label">Listen Now</span>
                     </NavLink>
                     <NavLink to="/search" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                        <Search size={19} strokeWidth={2.2} className="nav-icon-svg" />
-                        <span className="nav-label">Search</span>
+                        <LayoutGrid size={18} strokeWidth={2.2} className="nav-icon-svg" />
+                        <span className="nav-label">Browse</span>
+                    </NavLink>
+                    <NavLink to="/library" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+                        <Library size={18} strokeWidth={2.2} className="nav-icon-svg" />
+                        <span className="nav-label">Library</span>
                     </NavLink>
                 </nav>
             </div>
 
             <div className="sidebar-bottom-panel">
-                <nav className="sidebar-nav lib-nav">
-                    <NavLink to="/library" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                        <Library size={19} strokeWidth={2.2} className="nav-icon-svg" />
-                        <span className="nav-label">Your Library</span>
-                    </NavLink>
-                </nav>
-
                 <div className="sidebar-liked-tile" onClick={() => navigate('/library')}>
                     <div className="sidebar-liked-badge">
-                        <Heart size={16} fill="currentColor" strokeWidth={2} />
+                        <Heart size={15} fill="currentColor" strokeWidth={2} />
                     </div>
                     <div className="sidebar-liked-meta">
-                        <div className="sidebar-liked-title">Liked Songs</div>
-                        <div className="sidebar-liked-sub">Saved Collection</div>
+                        <div className="sidebar-liked-title">Favorite Songs</div>
+                        <div className="sidebar-liked-sub">Your Collection</div>
                     </div>
                 </div>
 
-                <div className="sidebar-section-title">Browse Languages</div>
+                <div className="sidebar-section-title">Stations &amp; Regions</div>
                 <div className="language-list">
                     {LANGUAGES.map(lang => (
                         <NavLink
@@ -91,21 +88,21 @@ export default function Sidebar() {
                         </div>
                     ) : (
                         <button className="login-btn" onClick={() => navigate('/login')}>
-                            Log In
+                            Sign In
                         </button>
                     )}
                 </div>
             </div>
 
-            {/* Mobile Bottom Navigation Bar */}
+            {/* iOS Apple Music Bottom Tab Bar */}
             <nav className="mobile-nav">
                 <NavLink to="/" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
                     <Home size={21} strokeWidth={2.1} />
                     <span>Home</span>
                 </NavLink>
                 <NavLink to="/search" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                    <Search size={21} strokeWidth={2.1} />
-                    <span>Search</span>
+                    <LayoutGrid size={21} strokeWidth={2.1} />
+                    <span>Browse</span>
                 </NavLink>
                 <NavLink to="/library" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
                     <Library size={21} strokeWidth={2.1} />

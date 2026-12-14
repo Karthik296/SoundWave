@@ -20,9 +20,9 @@ export default function Equalizer({ onClose }) {
 
             const barW = W / data.length * 2.5;
             const grad = ctx.createLinearGradient(0, H, 0, 0);
-            grad.addColorStop(0, '#1db954');
-            grad.addColorStop(0.55, '#06b6d4');
-            grad.addColorStop(1, '#38bdf8');
+            grad.addColorStop(0, '#fa243c');
+            grad.addColorStop(0.55, '#ff375f');
+            grad.addColorStop(1, '#ff7a90');
 
             for (let i = 0; i < data.length; i++) {
                 const bh = (data[i] / 255) * H;
@@ -45,7 +45,7 @@ export default function Equalizer({ onClose }) {
             <div className="eq-panel" onClick={e => e.stopPropagation()}>
                 <div className="eq-header">
                     <div className="eq-title">
-                        <SlidersHorizontal size={18} color="#1ed760" />
+                        <SlidersHorizontal size={18} color="#ff375f" />
                         <span>SoundWave Studio DSP</span>
                     </div>
                     <div className="eq-header-right">

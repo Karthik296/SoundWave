@@ -225,7 +225,7 @@
     width: 36px;
     height: 36px;
     border: 3px solid rgba(255, 255, 255, 0.1);
-    border-top-color: #1db954;
+    border-top-color: #fa243c;
     border-radius: 50%;
     animation: spin 0.8s linear infinite;
 }
@@ -289,9 +289,9 @@
 }
 
 .lang-tab-btn.active {
-    background: #1db954;
-    border-color: #1db954;
-    color: #000;
+    background: #fa243c;
+    border-color: #fa243c;
+    color: #fff;
 }
 
 .talent-grid {
@@ -315,7 +315,7 @@
 .talent-card:hover {
     transform: translateY(-2px);
     background: rgba(255, 255, 255, 0.11);
-    border-color: rgba(29, 185, 84, 0.45);
+    border-color: rgba(250, 36, 60, 0.45);
 }
 
 .talent-avatar {

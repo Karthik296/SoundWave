@@ -2,10 +2,15 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.5.0';
+export const APP_VERSION = '2.6.0';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.6.0': [
+        { icon: '🍎', title: 'Apple Music Crimson & Glass UI', desc: 'Redesigned with Apple Music crimson (#fa243c) accents, frosted vibrancy panels, and squircle artwork.' },
+        { icon: '📱', title: 'iOS Floating Mini-Player Pill', desc: 'Translucent floating pill mini-player above a frosted iOS-style bottom navigation bar.' },
+        { icon: '🎧', title: 'Fullscreen Credits & Autoplay ∞', desc: 'Cover scale animation, negative remaining time, Credits sheet & endless Playing Next Autoplay.' },
+    ],
     '2.5.0': [
         { icon: '🎨', title: 'Flagship Vector UI & Split Hero Card', desc: 'Replaced all emojis with crisp Lucide vector icons, Plus Jakarta Sans headings & blurred split spotlight Hero.' },
         { icon: '💿', title: 'Studio DSP Console & In-Player Queue', desc: 'Matte Studio Equalizer with Dolby Atmos & DTS:X badges + switch between Album Art & Up Next inside fullscreen player.' },

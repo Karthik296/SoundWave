@@ -2,6 +2,31 @@
     padding-bottom: 30px;
 }
 
+.apple-listen-header {
+    padding: 20px 28px 12px;
+    margin-bottom: 4px;
+    border-bottom: 0.5px solid rgba(255, 255, 255, 0.1);
+}
+
+.apple-listen-eyebrow {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #ff375f;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+}
+
+.apple-listen-title {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 36px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    color: #fff;
+    line-height: 1.08;
+}
+
 .loading-screen {
     display: flex;
     flex-direction: column;
@@ -15,8 +40,8 @@
 .loader {
     width: 48px;
     height: 48px;
-    border: 3px solid rgba(29, 185, 84, 0.2);
-    border-top-color: #1db954;
+    border: 3px solid rgba(250, 36, 60, 0.22);
+    border-top-color: #fa243c;
     border-radius: 50%;
     animation: spin 0.7s linear infinite;
 }
@@ -116,20 +141,20 @@
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 12px 26px;
-    background: #1db954;
+    padding: 11px 24px;
+    background: linear-gradient(135deg, #fa243c 0%, #ff375f 100%);
     border: none;
-    border-radius: 50px;
-    color: #000;
+    border-radius: 999px;
+    color: #fff;
     font-size: 14.5px;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.2s;
-    box-shadow: 0 10px 26px rgba(29, 185, 84, 0.35);
+    box-shadow: 0 10px 26px rgba(250, 36, 60, 0.36);
 }
 
 .hero-play-btn:hover {
-    background: #1ed760;
+    background: linear-gradient(135deg, #ff375f 0%, #fa243c 100%);
     transform: scale(1.04);
 }
 
@@ -137,11 +162,12 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    padding: 12px 20px;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(12px);
+    padding: 11px 20px;
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: saturate(180%) blur(16px);
+    -webkit-backdrop-filter: saturate(180%) blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 50px;
+    border-radius: 999px;
     color: #fff;
     font-size: 14px;
     font-weight: 600;
@@ -149,47 +175,42 @@
     transition: all 0.2s;
 }
 
-.hero-audio-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.4px;
-    color: #bae6fd;
-    background: rgba(14, 165, 233, 0.16);
-    border: 1px solid rgba(56, 189, 248, 0.32);
-    padding: 4px 10px;
-    border-radius: 999px;
+.hero-secondary-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.03);
 }
 
 .hero-badges-row {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 10px;
 }
 
 .hero-tag {
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 800;
-    letter-spacing: 1.4px;
+    letter-spacing: 1.2px;
     text-transform: uppercase;
-    color: #1ed760;
-    background: rgba(29, 185, 84, 0.18);
-    border: 1px solid rgba(29, 185, 84, 0.35);
+    color: #ff375f;
+    background: rgba(250, 36, 60, 0.16);
+    border: 1px solid rgba(255, 55, 95, 0.36);
     padding: 4px 10px;
     border-radius: 999px;
 }
 
 .hero-audio-badge {
-    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10.5px;
     font-weight: 700;
-    letter-spacing: 0.6px;
-    color: #bae6fd;
-    background: rgba(14, 165, 233, 0.16);
-    border: 1px solid rgba(56, 189, 248, 0.32);
+    letter-spacing: 0.5px;
+    color: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     padding: 4px 10px;
     border-radius: 999px;
 }
@@ -201,35 +222,17 @@
     flex-wrap: wrap;
 }
 
-.hero-secondary-btn {
-    padding: 13px 24px;
-    background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 50px;
-    color: #fff;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.hero-secondary-btn:hover {
-    background: rgba(255, 255, 255, 0.22);
-    transform: scale(1.03);
-}
-
-/* Spotify Quick Picks Compact Grid */
+/* Apple Music Top Picks Compact Grid */
 .quick-picks-section {
-    margin-bottom: 28px;
+    margin-bottom: 30px;
 }
 
 .greeting-heading {
-    font-size: 26px;
-    font-weight: 900;
+    font-size: 30px;
+    font-weight: 800;
     color: #fff;
     margin: 0 0 14px;
-    letter-spacing: -0.4px;
+    letter-spacing: -0.03em;
 }
 
 .quick-picks-grid {
@@ -260,7 +263,7 @@
 }
 
 .quick-pick-card.active .quick-pick-title {
-    color: #1ed760;
+    color: #ff375f;
 }
 
 .quick-pick-card img {
@@ -298,8 +301,8 @@
     height: 34px;
     border-radius: 50%;
     border: none;
-    background: #1db954;
-    color: #000;
+    background: #fa243c;
+    color: #fff;
     font-size: 13px;
     cursor: pointer;
     display: flex;
@@ -309,7 +312,7 @@
     transform: scale(0.88);
     transition: opacity 0.2s, transform 0.2s;
     flex-shrink: 0;
-    box-shadow: 0 6px 14px rgba(29, 185, 84, 0.4);
+    box-shadow: 0 6px 14px rgba(250, 36, 60, 0.42);
 }
 
 .quick-pick-card:hover .quick-pick-play,
@@ -353,39 +356,6 @@
     }
 }
 
-.hero-title {
-    font-size: 42px;
-    font-weight: 900;
-    color: #fff;
-    line-height: 1.1;
-    margin: 0 0 8px;
-    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
-}
-
-.hero-artist {
-    font-size: 16px;
-    color: rgba(255, 255, 255, 0.7);
-    margin: 0 0 24px;
-}
-
-.hero-play-btn {
-    padding: 14px 36px;
-    background: #1db954;
-    border: none;
-    border-radius: 50px;
-    color: #000;
-    font-size: 16px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: 0 8px 24px rgba(29, 185, 84, 0.35);
-}
-
-.hero-play-btn:hover {
-    background: #1ed760;
-    transform: scale(1.04);
-}
-
 .home-sections {
     padding: 24px 32px 0;
 }
@@ -423,10 +393,11 @@
 }
 
 .lang-filter-chip.active {
-    background: #1db954;
-    border-color: #1db954;
-    color: #000;
+    background: #fa243c;
+    border-color: #fa243c;
+    color: #fff;
     font-weight: 700;
+    box-shadow: 0 4px 14px rgba(250, 36, 60, 0.35);
 }
 
 .music-section {
@@ -452,7 +423,7 @@
 }
 
 .section-icon-accent {
-    color: #1ed760;
+    color: #ff375f;
     flex-shrink: 0;
 }
 
@@ -462,9 +433,9 @@
     letter-spacing: 0.06em;
     padding: 3px 7px;
     border-radius: 6px;
-    background: rgba(29, 185, 84, 0.16);
-    border: 1px solid rgba(29, 185, 84, 0.35);
-    color: #1ed760;
+    background: rgba(250, 36, 60, 0.16);
+    border: 1px solid rgba(255, 55, 95, 0.35);
+    color: #ff375f;
 }
 
 .section-more-btn {
@@ -475,7 +446,7 @@
     border: none;
     color: #a1a1aa;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
     padding: 5px 10px;
     border-radius: 999px;
@@ -484,32 +455,15 @@
 }
 
 .section-more-btn:hover {
-    color: #1ed760;
+    color: #ff375f;
     background: rgba(255, 255, 255, 0.06);
 }
 
 .section-subtitle {
     margin: 4px 0 0;
     font-size: 13px;
-    color: #1db954;
+    color: #ff375f;
     font-weight: 500;
-}
-
-.section-more-btn {
-    background: transparent;
-    border: none;
-    color: #b3b3b3;
-    font-size: 13px;
-    font-weight: 700;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 12px;
-    transition: color 0.15s;
-    flex-shrink: 0;
-}
-
-.section-more-btn:hover {
-    color: #1db954;
 }
 
 .talent-home-section {
@@ -571,16 +525,16 @@
 }
 
 .talent-pill-btn:hover {
-    background: rgba(29, 185, 84, 0.18);
-    border-color: #1db954;
+    background: rgba(250, 36, 60, 0.16);
+    border-color: #ff375f;
 }
 
 .talent-pill-avatar {
     width: 26px;
     height: 26px;
     border-radius: 50%;
-    background: #1db954;
-    color: #000;
+    background: linear-gradient(135deg, #fa243c, #ff375f);
+    color: #fff;
     font-weight: 800;
     font-size: 12px;
     display: flex;
@@ -674,6 +628,10 @@
 }
 
 @media (max-width: 768px) {
+    .apple-listen-header {
+        padding: 14px 14px 10px;
+    }
+
     .hero-spotlight-wrap {
         padding: 12px 14px 4px;
     }

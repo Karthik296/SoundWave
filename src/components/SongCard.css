@@ -1,39 +1,38 @@
 .song-card {
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding: 13px;
+    gap: 8px;
+    padding: 6px;
     border-radius: 12px;
-    background: #141419;
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    background: transparent;
+    border: none;
     cursor: pointer;
-    transition: background 0.22s ease, transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    transition: transform 0.2s ease, background 0.2s ease;
     min-width: 0;
     position: relative;
 }
 
 .song-card:hover,
 .song-card.active {
-    background: #1e1e26;
-    border-color: rgba(255, 255, 255, 0.11);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    background: rgba(255, 255, 255, 0.06);
 }
 
 .song-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
 }
 
 .song-card.active .song-card-name {
-    color: #1db954;
+    color: #ff375f;
 }
 
 .song-card-img {
     position: relative;
     width: 100%;
     aspect-ratio: 1;
-    border-radius: 8px;
+    border-radius: 10px;
     overflow: hidden;
-    background: #282828;
+    background: #1c1c1e;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
 .song-card-img img {
@@ -72,23 +71,24 @@
 }
 
 .song-play-btn {
-    width: 46px;
-    height: 46px;
-    background: #1db954;
+    width: 40px;
+    height: 40px;
+    background: rgba(250, 36, 60, 0.94);
+    backdrop-filter: blur(10px);
     border: none;
     border-radius: 50%;
-    color: #000;
-    font-size: 16px;
+    color: #fff;
+    font-size: 15px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 10px 24px rgba(29, 185, 84, 0.45), 0 4px 12px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 8px 20px rgba(250, 36, 60, 0.45);
     transition: transform 0.15s, background 0.15s;
 }
 
 .song-play-btn:hover {
-    background: #1ed760;
+    background: #ff375f;
     transform: scale(1.08);
 }
 
@@ -120,8 +120,8 @@
 
 .song-year-badge {
     font-size: 10px;
-    background: rgba(29, 185, 84, 0.15);
-    color: #1db954;
+    background: rgba(250, 36, 60, 0.16);
+    color: #ff375f;
     padding: 2px 6px;
     border-radius: 4px;
     font-weight: 700;

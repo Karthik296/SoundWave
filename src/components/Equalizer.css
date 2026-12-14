@@ -29,7 +29,7 @@
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 22px;
     padding: 24px;
-    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(29, 185, 84, 0.12);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(250, 36, 60, 0.16);
     animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -97,9 +97,9 @@
 }
 
 .dolby-toggle.on {
-    background: rgba(29, 185, 84, 0.15);
-    border-color: #1db954;
-    color: #1db954;
+    background: rgba(250, 36, 60, 0.16);
+    border-color: #fa243c;
+    color: #ff375f;
 }
 
 .dolby-toggle.off {
@@ -190,14 +190,14 @@
 }
 
 .preset-btn:hover {
-    border-color: rgba(29, 185, 84, 0.4);
+    border-color: rgba(250, 36, 60, 0.45);
     color: #fff;
 }
 
 .preset-btn.active {
-    background: rgba(29, 185, 84, 0.18);
-    border-color: #1db954;
-    color: #1db954;
+    background: rgba(250, 36, 60, 0.18);
+    border-color: #fa243c;
+    color: #ff375f;
 }
 
 /* EQ Sliders */
@@ -222,7 +222,7 @@
 .band-gain {
     font-size: 10px;
     font-weight: 700;
-    color: #1db954;
+    color: #ff375f;
     min-width: 24px;
     text-align: center;
 }
@@ -233,8 +233,8 @@
     width: 24px;
     height: 95px;
     cursor: pointer;
-    accent-color: #1db954;
-    background: linear-gradient(to top, #1db954 var(--level, 50%), rgba(255, 255, 255, 0.1) var(--level, 50%));
+    accent-color: #fa243c;
+    background: linear-gradient(to top, #fa243c var(--level, 50%), rgba(255, 255, 255, 0.1) var(--level, 50%));
     border-radius: 4px;
     outline: none;
     touch-action: none;

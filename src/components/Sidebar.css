@@ -1,6 +1,6 @@
 .sidebar {
-  width: 280px;
-  min-width: 280px;
+  width: 252px;
+  min-width: 252px;
   background: transparent;
   display: flex;
   flex-direction: column;
@@ -11,15 +11,24 @@
 
 .sidebar-top-panel,
 .sidebar-bottom-panel {
-  background: #0d0d11;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
+  background: rgba(28, 28, 30, 0.72);
+  backdrop-filter: saturate(180%) blur(24px);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
   display: flex;
   flex-direction: column;
 }
 
+.sidebar-brand-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(250, 36, 60, 0.28);
+}
+
 .sidebar-top-panel {
-  padding: 8px 10px 12px;
+  padding: 6px 10px 12px;
 }
 
 .sidebar-bottom-panel {
@@ -36,40 +45,40 @@
   letter-spacing: 0.1em;
   padding: 2px 7px;
   border-radius: 999px;
-  background: rgba(29, 185, 84, 0.16);
-  border: 1px solid rgba(29, 185, 84, 0.45);
-  color: #1ed760;
+  background: rgba(250, 36, 60, 0.16);
+  border: 1px solid rgba(250, 36, 60, 0.45);
+  color: #ff375f;
 }
 
 .sidebar-liked-tile {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 8px 12px 4px;
+  gap: 11px;
+  margin: 6px 10px 4px;
   padding: 9px 10px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.035);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   cursor: pointer;
-  transition: background 0.18s ease, transform 0.18s ease;
+  transition: background 0.18s ease;
 }
 
 .sidebar-liked-tile:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.09);
 }
 
 .sidebar-liked-badge {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #4f46e5 0%, #1db954 100%);
+  background: linear-gradient(135deg, #fa243c 0%, #ff375f 100%);
   color: #ffffff;
-  font-size: 16px;
+  font-size: 15px;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 4px 14px rgba(250, 36, 60, 0.4);
 }
 
 .sidebar-liked-meta {
@@ -98,7 +107,7 @@
   padding: 20px 16px 16px;
   font-size: 20px;
   font-weight: 800;
-  color: #1db954;
+  color: #fa243c;
   letter-spacing: -0.5px;
   flex-wrap: wrap;
 }
@@ -108,10 +117,8 @@
 }
 
 .logo-text {
-  background: linear-gradient(135deg, #1db954, #17a146);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #ffffff;
+  font-weight: 800;
   flex: 1;
 }
 
@@ -150,8 +157,8 @@
 }
 
 .nav-item.active {
-  background: rgba(29, 185, 84, 0.15);
-  color: #1db954;
+  background: rgba(250, 36, 60, 0.16);
+  color: #ff375f;
 }
 
 .nav-icon {
@@ -222,8 +229,8 @@
 
 .lang-item.active .lang-code-pill,
 .lang-item:hover .lang-code-pill {
-  background: color-mix(in srgb, var(--lang-color, #1db954) 18%, transparent);
-  border-color: var(--lang-color, #1db954);
+  background: color-mix(in srgb, var(--lang-color, #fa243c) 18%, transparent);
+  border-color: var(--lang-color, #fa243c);
 }
 
 .sidebar-bottom {
@@ -242,7 +249,7 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #1db954, #17a146);
+  background: linear-gradient(135deg, #fa243c, #ff375f);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -285,10 +292,10 @@
 .login-btn {
   width: 100%;
   padding: 11px;
-  background: #1db954;
-  color: #000;
+  background: linear-gradient(135deg, #fa243c, #ff375f);
+  color: #fff;
   border: none;
-  border-radius: 24px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
@@ -296,11 +303,11 @@
 }
 
 .login-btn:hover {
-  background: #1ed760;
+  filter: brightness(1.08);
   transform: scale(1.02);
 }
 
-/* --- Mobile Bottom Navigation (Spotify Style) --- */
+/* --- iOS Apple Music Bottom Tab Bar --- */
 @media (max-width: 768px) {
   .sidebar {
     position: fixed;
@@ -308,13 +315,13 @@
     left: 0;
     width: 100%;
     min-width: 0;
-    height: calc(60px + env(safe-area-inset-bottom, 0px));
+    height: calc(58px + env(safe-area-inset-bottom, 0px));
     padding: 0 0 env(safe-area-inset-bottom, 0px) 0;
     flex-direction: row;
-    background: rgba(9, 9, 12, 0.94);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(24, 24, 26, 0.86);
+    backdrop-filter: saturate(180%) blur(28px);
+    -webkit-backdrop-filter: saturate(180%) blur(28px);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
     z-index: 9998;
     gap: 0;
   }
@@ -335,16 +342,17 @@
 
   .mobile-nav .nav-item {
     flex-direction: column;
-    gap: 4px;
+    gap: 3px;
     font-size: 10px;
+    font-weight: 600;
     padding: 6px 0;
     background: transparent !important;
-    color: #a7a7a7;
+    color: #8e8e93;
   }
 
   .mobile-nav .nav-item:hover,
   .mobile-nav .nav-item.active {
-    color: #fff;
+    color: #fa243c;
     background: transparent !important;
   }
 
