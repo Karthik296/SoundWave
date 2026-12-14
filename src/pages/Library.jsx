@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Heart, Play, Pause, Shuffle, Music2, BookOpen } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { db } from '../services/firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
@@ -29,7 +30,7 @@ export default function Library() {
     if (!user) return (
         <div className="library-page">
             <div className="library-empty">
-                <div className="library-empty-icon">📚</div>
+                <div className="library-empty-icon"><BookOpen size={52} /></div>
                 <h2>Your Library</h2>
                 <p>Log in to see your liked songs and personal collection</p>
                 <button className="login-cta" onClick={() => navigate('/login')}>Log In</button>
@@ -47,7 +48,9 @@ export default function Library() {
     return (
         <div className="library-page">
             <div className="library-hero">
-                <div className="library-hero-cover">♥</div>
+                <div className="library-hero-cover">
+                    <Heart size={58} fill="currentColor" strokeWidth={1.6} />
+                </div>
                 <div className="library-hero-meta">
                     <span className="library-hero-type">PLAYLIST</span>
                     <h1>Liked Songs</h1>
@@ -64,21 +67,21 @@ export default function Library() {
                         onClick={() => playSong(likedSongs[0], likedSongs, 0)}
                         title="Play Liked Songs"
                     >
-                        ▶
+                        <Play size={22} fill="currentColor" style={{ marginLeft: 2 }} />
                     </button>
                     <button
                         className="lib-shuffle-btn"
                         onClick={handleShufflePlay}
                         title="Shuffle Play"
                     >
-                        🔀 Shuffle
+                        <Shuffle size={15} /> Shuffle
                     </button>
                 </div>
             )}
 
             {likedSongs.length === 0 ? (
                 <div className="library-empty">
-                    <div className="library-empty-icon">♡</div>
+                    <div className="library-empty-icon"><Heart size={48} /></div>
                     <h2>Songs you like will appear here</h2>
                     <p>Save songs by pressing the heart icon while playing</p>
                 </div>
@@ -93,16 +96,16 @@ export default function Library() {
                                 onClick={() => playSong(song, likedSongs, i)}
                             >
                                 <div className="liked-num">
-                                    {isActive && isPlaying ? '🎵' : i + 1}
+                                    {isActive && isPlaying ? <Pause size={14} fill="currentColor" /> : i + 1}
                                 </div>
                                 <div className="liked-img">
-                                    {song.image ? <img src={song.image} alt={song.name} /> : <span>🎵</span>}
+                                    {song.image ? <img src={song.image} alt={song.name} /> : <Music2 size={18} />}
                                 </div>
                                 <div className="liked-info">
                                     <div className="liked-name">{song.name}</div>
                                     <div className="liked-artist">{song.artist}</div>
                                 </div>
-                                <div className="liked-heart">♥</div>
+                                <div className="liked-heart"><Heart size={16} fill="currentColor" /></div>
                             </div>
                         );
                     })}

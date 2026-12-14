@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { SlidersHorizontal, X, ShieldCheck, Volume2, Headphones, Sparkles } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 import { PRESETS, EQ_BANDS, dolbyEngine } from '../services/audioEngine';
 import './Equalizer.css';
@@ -8,7 +9,6 @@ export default function Equalizer({ onClose }) {
     const canvasRef = useRef(null);
     const animRef = useRef(null);
 
-    // Spectrum visualiser
     useEffect(() => {
         const drawSpectrum = () => {
             const canvas = canvasRef.current;
@@ -21,8 +21,8 @@ export default function Equalizer({ onClose }) {
             const barW = W / data.length * 2.5;
             const grad = ctx.createLinearGradient(0, H, 0, 0);
             grad.addColorStop(0, '#1db954');
-            grad.addColorStop(0.5, '#0af');
-            grad.addColorStop(1, '#a855f7');
+            grad.addColorStop(0.55, '#06b6d4');
+            grad.addColorStop(1, '#38bdf8');
 
             for (let i = 0; i < data.length; i++) {
                 const bh = (data[i] / 255) * H;
@@ -38,32 +38,36 @@ export default function Equalizer({ onClose }) {
         return () => cancelAnimationFrame(animRef.current);
     }, []);
 
+    const cleanPresetLabel = (label) => label.replace(/^[^\w\s]+/, '').trim();
+
     return (
         <div className="eq-overlay" onClick={onClose}>
             <div className="eq-panel" onClick={e => e.stopPropagation()}>
-                {/* Header */}
                 <div className="eq-header">
-                    <div className="eq-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <span style={{ color: '#1db954', fontSize: '18px', fontWeight: 'bold' }}>SoundWave HD Audio</span>
+                    <div className="eq-title">
+                        <SlidersHorizontal size={18} color="#1ed760" />
+                        <span>SoundWave Studio DSP</span>
                     </div>
                     <div className="eq-header-right">
+                        <img src="/dolby-atmos-badge.png" alt="Dolby Atmos" className="eq-brand-badge" />
+                        <img src="/dts-x-logo.png" alt="DTS:X" className="eq-brand-badge" />
                         <button
                             className={`dolby-toggle ${dolbyEnabled ? 'on' : 'off'}`}
                             onClick={toggleDolby}
                         >
-                            {dolbyEnabled ? '✓ ON' : 'OFF'}
+                            {dolbyEnabled ? 'ON' : 'OFF'}
                         </button>
-                        <button className="eq-close" onClick={onClose}>✕</button>
+                        <button className="eq-close" onClick={onClose} aria-label="Close Equalizer">
+                            <X size={15} />
+                        </button>
                     </div>
                 </div>
 
-                {/* Spectrum Visualiser */}
                 <div className="spectrum-wrap">
                     <canvas ref={canvasRef} className="spectrum-canvas" width={600} height={80} />
-                    <div className="spectrum-label">Live Spectrum Analyser</div>
+                    <div className="spectrum-label">Live Frequency Analyser</div>
                 </div>
 
-                {/* Presets */}
                 <div className="eq-presets">
                     {Object.entries(PRESETS).map(([key, preset]) => (
                         <button
@@ -71,12 +75,11 @@ export default function Equalizer({ onClose }) {
                             className={`preset-btn ${currentPreset === key ? 'active' : ''}`}
                             onClick={() => applyPreset(key)}
                         >
-                            {preset.label}
+                            {cleanPresetLabel(preset.label)}
                         </button>
                     ))}
                 </div>
 
-                {/* EQ Sliders */}
                 <div className="eq-sliders">
                     {EQ_BANDS.map((freq, i) => (
                         <div key={freq} className="eq-band">
@@ -99,16 +102,15 @@ export default function Equalizer({ onClose }) {
                     ))}
                 </div>
 
-                {/* Enhancement info */}
                 <div className="eq-info">
-                    <div className="info-chip">🔊 Multi-band Compression</div>
-                    <div className="info-chip">🌐 Clean M/S Stereo + 3D Surround</div>
-                    <div className="info-chip">🏛️ Studio-Filtered HRTF Reverb</div>
-                    <div className="info-chip">🛡 True Stereo Bypass when OFF</div>
+                    <div className="info-chip"><Volume2 size={12} /> 68Hz Beat Punch + Limiter</div>
+                    <div className="info-chip"><Headphones size={12} /> M/S Spatial Surround</div>
+                    <div className="info-chip"><Sparkles size={12} /> High-Output Makeup Gain</div>
+                    <div className="info-chip"><ShieldCheck size={12} /> Zero-Clip Headroom</div>
                 </div>
                 {isIos && dolbyEnabled && (
                     <p style={{ marginTop: 10, fontSize: 12, color: '#f59e0b', textAlign: 'center' }}>
-                        iPhone note: iOS Safari may pause Web Audio EQ when switching apps or locking screen. Keep OFF for uninterrupted background playback.
+                        iPhone note: iOS Safari may pause Web Audio EQ when switching apps. Keep OFF for lock-screen continuity.
                     </p>
                 )}
             </div>

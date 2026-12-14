@@ -1,10 +1,24 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Play, Pause, Plus, Sparkles, Clock, Disc3, Headphones, ArrowRight } from 'lucide-react';
 import { getSongsByCategory, getPersonalizedSuggestions, getSongImage, LANGUAGE_TALENT } from '../services/saavnApi';
 import SongCard from '../components/SongCard';
 import { usePlayer } from '../context/PlayerContext';
 import { useAuth } from '../context/AuthContext';
 import './Home.css';
+
+const LANGUAGES = [
+    { id: 'telugu', label: 'Telugu - Latest', chip: 'Telugu', code: 'TE' },
+    { id: 'hindi', label: 'Hindi - Latest', chip: 'Hindi', code: 'HI' },
+    { id: 'tamil', label: 'Tamil - Latest', chip: 'Tamil', code: 'TA' },
+    { id: 'kannada', label: 'Kannada - Latest', chip: 'Kannada', code: 'KN' },
+    { id: 'malayalam', label: 'Malayalam - Latest', chip: 'Malayalam', code: 'ML' },
+    { id: 'punjabi', label: 'Punjabi - Latest', chip: 'Punjabi', code: 'PA' },
+    { id: 'english', label: 'English - Latest', chip: 'English', code: 'EN' },
+    { id: 'bengali', label: 'Bengali - Latest', chip: 'Bengali', code: 'BN' },
+    { id: 'marathi', label: 'Marathi - Latest', chip: 'Marathi', code: 'MR' },
+    { id: 'bhojpuri', label: 'Bhojpuri - Latest', chip: 'Bhojpuri', code: 'BH' },
+];
 
 function getTimeGreeting() {
     const h = new Date().getHours();
@@ -13,19 +27,6 @@ function getTimeGreeting() {
     if (h >= 17 && h < 22) return 'Good Evening';
     return 'Late Night Vibes';
 }
-
-const LANGUAGES = [
-    { id: 'telugu', label: 'Telugu - Latest', chip: 'Telugu', icon: '🎵' },
-    { id: 'hindi', label: 'Hindi - Latest', chip: 'Hindi', icon: '🔥' },
-    { id: 'tamil', label: 'Tamil - Latest', chip: 'Tamil', icon: '🎶' },
-    { id: 'kannada', label: 'Kannada - Latest', chip: 'Kannada', icon: '🌸' },
-    { id: 'malayalam', label: 'Malayalam - Latest', chip: 'Malayalam', icon: '🌴' },
-    { id: 'punjabi', label: 'Punjabi - Latest', chip: 'Punjabi', icon: '🌟' },
-    { id: 'english', label: 'English - Latest', chip: 'English', icon: '🎸' },
-    { id: 'bengali', label: 'Bengali - Latest', chip: 'Bengali', icon: '🎺' },
-    { id: 'marathi', label: 'Marathi - Latest', chip: 'Marathi', icon: '🪘' },
-    { id: 'bhojpuri', label: 'Bhojpuri - Latest', chip: 'Bhojpuri', icon: '🎷' },
-];
 
 export default function Home() {
     const [rows, setRows] = useState({});
@@ -58,7 +59,6 @@ export default function Home() {
         load();
     }, []);
 
-    // Refresh personalized suggestions whenever listening history / taste profile updates
     useEffect(() => {
         let cancelled = false;
         getPersonalizedSuggestions({ recentlyPlayed, profile: listeningProfile, limit: 14 })
@@ -83,7 +83,7 @@ export default function Home() {
     const featuredBg = featured ? getSongImage(featured, 'high') : null;
     const featuredLang = activeLangs.find(l => (rows[l.id] || [])[0]?.id === featured?.id) || activeLangs[0];
 
-    if (loading) return <div className="loading-screen"><div className="loader" /><p>Loading latest songs...</p></div>;
+    if (loading) return <div className="loading-screen"><div className="loader" /><p>Loading SoundWave...</p></div>;
 
     const greeting = getTimeGreeting();
     const userFirstName = (user?.displayName || '').trim().split(/\s+/)[0];
@@ -96,37 +96,76 @@ export default function Home() {
         })
         .slice(0, 6);
 
+    const isFeaturedPlaying = currentSong?.id === featured?.id && isPlaying;
+
     return (
         <div className="home-page">
-            {/* Hero Banner */}
+            {/* Editorial Split Hero Card (Spotify × JioSaavn Flagship) */}
             {featured && (
-                <div
-                    className="hero-banner"
-                    style={{ '--hero-bg': `url(${featuredBg})` }}
-                >
-                    <div className="hero-overlay" />
-                    <div className="hero-content">
-                        <div className="hero-badges-row">
-                            <span className="hero-tag">🆕 {featuredLang?.label || 'Latest Release'}</span>
-                            <span className="hero-audio-badge">🎧 Dolby Atmos • DTS:X • 3D</span>
-                        </div>
-                        <h1 className="hero-title">{featured.name}</h1>
-                        <p className="hero-artist">
-                            {featured.artists?.primary?.map(a => a.name).join(', ')}
-                        </p>
-                        <div className="hero-actions-row">
-                            <button className="hero-play-btn" onClick={() => playSong(featured, featuredList, 0)}>
-                                ▶ Play Now
-                            </button>
-                            <button className="hero-secondary-btn" onClick={() => addToQueue(featured)}>
-                                ➕ Queue
-                            </button>
+                <div className="hero-spotlight-wrap">
+                    <div className="hero-banner" style={{ '--hero-bg': `url(${featuredBg})` }}>
+                        <div className="hero-backdrop-blur" />
+                        <div className="hero-overlay" />
+
+                        <div className="hero-split">
+                            <div className="hero-content">
+                                <div className="hero-badges-row">
+                                    <span className="hero-tag">{featuredLang?.label || 'Featured Release'}</span>
+                                    <span className="hero-audio-badge">
+                                        <Headphones size={12} /> Dolby Atmos · DTS:X · 3D
+                                    </span>
+                                </div>
+                                <h1 className="hero-title">{featured.name}</h1>
+                                <p className="hero-artist">
+                                    {featured.artists?.primary?.map(a => a.name).join(', ')}
+                                    {featured.album?.name ? ` · ${featured.album.name}` : ''}
+                                </p>
+                                <div className="hero-actions-row">
+                                    <button
+                                        className="hero-play-btn"
+                                        onClick={() => playSong(featured, featuredList, 0)}
+                                    >
+                                        {isFeaturedPlaying
+                                            ? <><Pause size={17} fill="currentColor" /> Pause</>
+                                            : <><Play size={17} fill="currentColor" /> Play Now</>
+                                        }
+                                    </button>
+                                    <button className="hero-secondary-btn" onClick={() => addToQueue(featured)}>
+                                        <Plus size={16} /> Add to Queue
+                                    </button>
+                                </div>
+                            </div>
+
+                            {featuredBg && (
+                                <div className="hero-art-card" onClick={() => playSong(featured, featuredList, 0)}>
+                                    <img src={featuredBg} alt={featured.name} />
+                                </div>
+                            )}
                         </div>
                     </div>
                 </div>
             )}
 
             <div className="home-sections">
+                {/* Language Filter Pills */}
+                <div className="lang-filter-bar" role="tablist" aria-label="Filter by language">
+                    <button
+                        className={`lang-filter-chip ${selectedLang === 'all' ? 'active' : ''}`}
+                        onClick={() => setSelectedLang('all')}
+                    >
+                        All Languages
+                    </button>
+                    {LANGUAGES.map(l => (
+                        <button
+                            key={l.id}
+                            className={`lang-filter-chip ${selectedLang === l.id ? 'active' : ''}`}
+                            onClick={() => setSelectedLang(l.id)}
+                        >
+                            {l.chip}
+                        </button>
+                    ))}
+                </div>
+
                 {/* Spotify Signature Time Greeting + Quick Picks Grid */}
                 {quickPicks.length > 0 && (
                     <section className="quick-picks-section">
@@ -157,7 +196,10 @@ export default function Home() {
                                                 playSong(s, quickPicks, idx);
                                             }}
                                         >
-                                            {isActive && isPlaying ? '⏸' : '▶'}
+                                            {isActive && isPlaying
+                                                ? <Pause size={15} fill="currentColor" />
+                                                : <Play size={15} fill="currentColor" style={{ marginLeft: 1 }} />
+                                            }
                                         </button>
                                     </div>
                                 );
@@ -165,25 +207,6 @@ export default function Home() {
                         </div>
                     </section>
                 )}
-
-                {/* Language Filter Pills */}
-                <div className="lang-filter-bar" role="tablist" aria-label="Filter by language">
-                    <button
-                        className={`lang-filter-chip ${selectedLang === 'all' ? 'active' : ''}`}
-                        onClick={() => setSelectedLang('all')}
-                    >
-                        All Languages
-                    </button>
-                    {LANGUAGES.map(l => (
-                        <button
-                            key={l.id}
-                            className={`lang-filter-chip ${selectedLang === l.id ? 'active' : ''}`}
-                            onClick={() => setSelectedLang(l.id)}
-                        >
-                            {l.icon} {l.chip}
-                        </button>
-                    ))}
-                </div>
 
                 {/* Heroes / Heroines / Music Directors Quick Section */}
                 {(() => {
@@ -194,12 +217,15 @@ export default function Home() {
                     return (
                         <section className="music-section talent-home-section">
                             <div className="section-header">
-                                <h2 className="section-title">🎭 {targetMeta.chip} Stars &amp; Composers</h2>
+                                <h2 className="section-title">
+                                    <Disc3 size={20} className="section-icon-accent" />
+                                    {targetMeta.chip} Stars &amp; Composers
+                                </h2>
                                 <button
                                     className="section-more-btn"
                                     onClick={() => navigate(`/language/${targetLang}?tab=${talentRole}`)}
                                 >
-                                    View All →
+                                    View All <ArrowRight size={14} />
                                 </button>
                             </div>
                             <div className="talent-role-tabs">
@@ -207,19 +233,19 @@ export default function Home() {
                                     className={`talent-role-tab ${talentRole === 'heroes' ? 'active' : ''}`}
                                     onClick={() => setTalentRole('heroes')}
                                 >
-                                    🕺 Heroes
+                                    Heroes
                                 </button>
                                 <button
                                     className={`talent-role-tab ${talentRole === 'heroines' ? 'active' : ''}`}
                                     onClick={() => setTalentRole('heroines')}
                                 >
-                                    💃 Heroines
+                                    Heroines
                                 </button>
                                 <button
                                     className={`talent-role-tab ${talentRole === 'directors' ? 'active' : ''}`}
                                     onClick={() => setTalentRole('directors')}
                                 >
-                                    🎼 Music Directors
+                                    Music Directors
                                 </button>
                             </div>
                             <div className="talent-pills-scroll">
@@ -242,7 +268,10 @@ export default function Home() {
                 {recentlyPlayed.length > 0 && (
                     <section className="music-section">
                         <div className="section-header">
-                            <h2 className="section-title">🕒 Recently Played</h2>
+                            <h2 className="section-title">
+                                <Clock size={19} className="section-icon-accent" />
+                                Recently Played
+                            </h2>
                         </div>
                         <div className="songs-scroll">
                             {recentlyPlayed.map((s, i) => (
@@ -257,7 +286,10 @@ export default function Home() {
                     <section className="music-section">
                         <div className="section-header">
                             <div>
-                                <h2 className="section-title">✨ Suggestions For You</h2>
+                                <h2 className="section-title">
+                                    <Sparkles size={19} className="section-icon-accent" />
+                                    Made For You
+                                </h2>
                                 {suggestionReason && <p className="section-subtitle">{suggestionReason}</p>}
                             </div>
                         </div>
@@ -269,19 +301,22 @@ export default function Home() {
                     </section>
                 )}
 
-                {/* Language - Latest Song Rows (Date-wise newest first) */}
+                {/* Language - Latest Song Rows */}
                 {activeLangs.map(lang => {
                     const songs = rows[lang.id] || [];
                     if (songs.length === 0) return null;
                     return (
                         <section key={lang.id} className="music-section">
                             <div className="section-header">
-                                <h2 className="section-title">{lang.icon} {lang.label}</h2>
+                                <h2 className="section-title">
+                                    <span className="section-lang-badge">{lang.code}</span>
+                                    {lang.label}
+                                </h2>
                                 <button
                                     className="section-more-btn"
                                     onClick={() => navigate(`/language/${lang.id}`)}
                                 >
-                                    Explore →
+                                    Explore <ArrowRight size={14} />
                                 </button>
                             </div>
                             <div className={selectedLang === 'all' ? 'songs-scroll' : 'songs-grid'}>

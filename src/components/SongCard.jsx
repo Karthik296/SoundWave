@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
+import { Play, Pause, MoreVertical, Music2, ListStart, ListPlus, Disc3, User } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 import { getSongImage } from '../services/saavnApi';
 import './SongCard.css';
@@ -28,12 +29,12 @@ export default function SongCard({ song, queue = [], index = 0 }) {
         }
         if (btnRef.current) {
             const rect = btnRef.current.getBoundingClientRect();
-            const menuWidth = 190;
+            const menuWidth = 196;
             const left = Math.min(
                 Math.max(12, rect.right - menuWidth),
                 window.innerWidth - menuWidth - 12
             );
-            const top = Math.min(rect.bottom + 6, window.innerHeight - 220);
+            const top = Math.min(rect.bottom + 6, window.innerHeight - 230);
             setMenuPos({ top, left });
         }
         setShowMenu(true);
@@ -50,10 +51,16 @@ export default function SongCard({ song, queue = [], index = 0 }) {
         <>
             <div className={`song-card ${isActive ? 'active' : ''}`} onClick={handlePlay}>
                 <div className="song-card-img">
-                    {image ? <img src={image} alt={song.name} loading="lazy" /> : <div className="song-img-placeholder">🎵</div>}
+                    {image
+                        ? <img src={image} alt={song.name} loading="lazy" />
+                        : <div className="song-img-placeholder"><Music2 size={32} /></div>
+                    }
                     <div className="song-overlay">
-                        <button className="song-play-btn" aria-label="Play">
-                            {isActive && isPlaying ? '⏸' : '▶'}
+                        <button className="song-play-btn" aria-label={isActive && isPlaying ? 'Pause' : 'Play'}>
+                            {isActive && isPlaying
+                                ? <Pause size={18} fill="currentColor" strokeWidth={2} />
+                                : <Play size={18} fill="currentColor" strokeWidth={2} style={{ marginLeft: 2 }} />
+                            }
                         </button>
                     </div>
                     <button
@@ -64,14 +71,14 @@ export default function SongCard({ song, queue = [], index = 0 }) {
                         title="More Options"
                         aria-label="More Options"
                     >
-                        ⋮
+                        <MoreVertical size={15} />
                     </button>
                 </div>
                 <div className="song-card-info">
                     <div className="song-card-name" title={song.name}>{song.name}</div>
                     <div className="song-card-artist" title={artistName}>
                         {artistName}
-                        {song.year && <span className="song-year-badge">• {song.year}</span>}
+                        {song.year && <span className="song-year-badge">{song.year}</span>}
                     </div>
                 </div>
                 <button
@@ -81,7 +88,7 @@ export default function SongCard({ song, queue = [], index = 0 }) {
                     title="More Options"
                     aria-label="More Options"
                 >
-                    ⋮
+                    <MoreVertical size={17} />
                 </button>
             </div>
 
@@ -100,22 +107,22 @@ export default function SongCard({ song, queue = [], index = 0 }) {
                             </div>
                         </div>
                         <button onClick={() => { handlePlay(); setShowMenu(false); }}>
-                            ▶ Play Now
+                            <Play size={15} /> Play Now
                         </button>
                         <button onClick={() => { playNextQueue(song); setShowMenu(false); }}>
-                            ⏭ Play Next
+                            <ListStart size={15} /> Play Next
                         </button>
                         <button onClick={() => { addToQueue(song); setShowMenu(false); }}>
-                            ➕ Add to Queue
+                            <ListPlus size={15} /> Add to Queue
                         </button>
                         {albumId && (
                             <button onClick={() => { navigate(`/album/${albumId}`); setShowMenu(false); }}>
-                                💿 Go to Album
+                                <Disc3 size={15} /> Go to Album
                             </button>
                         )}
                         {primaryArtistId && (
                             <button onClick={() => { navigate(`/artist/${primaryArtistId}`); setShowMenu(false); }}>
-                                🎤 Go to Artist
+                                <User size={15} /> Go to Artist
                             </button>
                         )}
                     </div>

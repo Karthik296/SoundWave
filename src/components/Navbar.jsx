@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Search, Bell, Download, Sparkles, User, LogOut, ChevronDown } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { APP_VERSION } from './PWAUpdatePrompt';
 import './Navbar.css';
@@ -28,6 +29,17 @@ export default function Navbar() {
     }, []);
 
     useEffect(() => {
+        const onKey = (e) => {
+            if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                navigate('/search');
+            }
+        };
+        window.addEventListener('keydown', onKey);
+        return () => window.removeEventListener('keydown', onKey);
+    }, [navigate]);
+
+    useEffect(() => {
         const mq = window.matchMedia('(display-mode: standalone)');
         const onChange = () => setIsStandalone(mq.matches || window.navigator.standalone === true);
         mq.addEventListener?.('change', onChange);
@@ -44,7 +56,6 @@ export default function Navbar() {
                 setShowDropdown(false);
             }
         };
-        // Use mousedown instead of click to prevent conflict with React's synthetic click events bubbling
         document.addEventListener('mousedown', handleClickOutside);
         return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
@@ -62,16 +73,20 @@ export default function Navbar() {
     return (
         <header className="navbar">
             <div className="navbar-left">
-                <button className="nav-arrow" onClick={() => navigate(-1)} aria-label="Back">◀</button>
-                <button className="nav-arrow" onClick={() => navigate(1)} aria-label="Forward">▶</button>
+                <button className="nav-arrow" onClick={() => navigate(-1)} aria-label="Back">
+                    <ChevronLeft size={18} />
+                </button>
+                <button className="nav-arrow" onClick={() => navigate(1)} aria-label="Forward">
+                    <ChevronRight size={18} />
+                </button>
                 <button
                     className="navbar-search-pill"
                     onClick={() => navigate('/search')}
                     title="Search songs, movies, genres, artists"
                 >
-                    <span>🔍</span>
+                    <Search size={15} strokeWidth={2.2} />
                     <span className="navbar-search-text">What do you want to play?</span>
-                    <span className="navbar-search-kbd">⌘K</span>
+                    <span className="navbar-search-kbd">Ctrl K</span>
                 </button>
             </div>
             <div className="navbar-right">
@@ -81,17 +96,17 @@ export default function Navbar() {
                     title="What's New in SoundWave"
                     aria-label="What's New"
                 >
-                    <span>🔔</span>
+                    <Bell size={16} />
                     {hasUnreadUpdate && <span className="whatsnew-dot" />}
                 </button>
                 {!isStandalone && (
                     <button
                         className="install-nav-btn"
                         onClick={() => window.dispatchEvent(new Event('soundwave-open-install'))}
-                        title="Install SoundWave on Phone"
+                        title="Install SoundWave"
                     >
-                        <span>📲</span>
-                        <span className="install-nav-label">Install App</span>
+                        <Download size={14} />
+                        <span className="install-nav-label">Install</span>
                     </button>
                 )}
                 {user ? (
@@ -107,11 +122,11 @@ export default function Navbar() {
                             <div className="nav-avatar">
                                 {user.photoURL
                                     ? <img src={user.photoURL} alt="" />
-                                    : <span>{(user.displayName || 'U')[0]}</span>
+                                    : <span>{(user.displayName || user.email || 'U')[0].toUpperCase()}</span>
                                 }
                             </div>
                             <span className="nav-username">{user.displayName || user.email}</span>
-                            <span className="nav-dropdown-icon">{showDropdown ? '▲' : '▼'}</span>
+                            <ChevronDown size={14} className="nav-dropdown-icon" />
                         </div>
 
                         {showDropdown && (
@@ -120,16 +135,16 @@ export default function Navbar() {
                                     setShowDropdown(false);
                                     openWelcomeNote?.();
                                 }}>
-                                    ✨ Welcome Note
+                                    <Sparkles size={14} /> Welcome Note
                                 </button>
                                 <button className="dropdown-item" onClick={() => {
                                     setShowDropdown(false);
                                     navigate('/account');
                                 }}>
-                                    Account Settings
+                                    <User size={14} /> Account Settings
                                 </button>
                                 <button className="dropdown-item" onClick={handleLogout}>
-                                    Log out
+                                    <LogOut size={14} /> Log out
                                 </button>
                             </div>
                         )}

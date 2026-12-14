@@ -1,18 +1,19 @@
 import { NavLink, useNavigate } from 'react-router-dom';
+import { Home, Search, Library, Heart, Power } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import './Sidebar.css';
 
 const LANGUAGES = [
-    { id: 'hindi', label: 'Hindi', flag: '🇮🇳', color: '#ff6b35' },
-    { id: 'telugu', label: 'Telugu', flag: '🎵', color: '#f7c59f' },
-    { id: 'tamil', label: 'Tamil', flag: '🎶', color: '#e84855' },
-    { id: 'kannada', label: 'Kannada', flag: '🌸', color: '#3bceac' },
-    { id: 'malayalam', label: 'Malayalam', flag: '🌴', color: '#0ead69' },
-    { id: 'punjabi', label: 'Punjabi', flag: '🌟', color: '#ffbe0b' },
-    { id: 'english', label: 'English', flag: '🎸', color: '#8338ec' },
-    { id: 'bengali', label: 'Bengali', flag: '🎺', color: '#fb5607' },
-    { id: 'marathi', label: 'Marathi', flag: '🪘', color: '#06d6a0' },
-    { id: 'bhojpuri', label: 'Bhojpuri', flag: '🎷', color: '#ef476f' },
+    { id: 'telugu', label: 'Telugu', code: 'TE', color: '#f59e0b' },
+    { id: 'hindi', label: 'Hindi', code: 'HI', color: '#fb7185' },
+    { id: 'tamil', label: 'Tamil', code: 'TA', color: '#ef4444' },
+    { id: 'kannada', label: 'Kannada', code: 'KN', color: '#14b8a6' },
+    { id: 'malayalam', label: 'Malayalam', code: 'ML', color: '#10b981' },
+    { id: 'punjabi', label: 'Punjabi', code: 'PA', color: '#eab308' },
+    { id: 'english', label: 'English', code: 'EN', color: '#8b5cf6' },
+    { id: 'bengali', label: 'Bengali', code: 'BN', color: '#f97316' },
+    { id: 'marathi', label: 'Marathi', code: 'MR', color: '#06b6d4' },
+    { id: 'bhojpuri', label: 'Bhojpuri', code: 'BH', color: '#ec4899' },
 ];
 
 export default function Sidebar() {
@@ -23,16 +24,18 @@ export default function Sidebar() {
         <aside className="sidebar">
             <div className="sidebar-top-panel">
                 <div className="sidebar-logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
-                    <img src="/soundwave-logo.png" alt="SoundWave Logo" style={{ width: '34px', height: '34px', borderRadius: '9px' }} />
+                    <img src="/soundwave-logo.png" alt="SoundWave" style={{ width: '32px', height: '32px', borderRadius: '8px' }} />
                     <span className="logo-text">SoundWave</span>
-                    <span className="sidebar-hd-pill">HD</span>
+                    <span className="sidebar-hd-pill">ATMOS</span>
                 </div>
                 <nav className="sidebar-nav">
                     <NavLink to="/" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                        <span className="nav-icon">🏠</span> <span className="nav-label">Home</span>
+                        <Home size={19} strokeWidth={2.2} className="nav-icon-svg" />
+                        <span className="nav-label">Home</span>
                     </NavLink>
                     <NavLink to="/search" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                        <span className="nav-icon">🔍</span> <span className="nav-label">Search</span>
+                        <Search size={19} strokeWidth={2.2} className="nav-icon-svg" />
+                        <span className="nav-label">Search</span>
                     </NavLink>
                 </nav>
             </div>
@@ -40,19 +43,22 @@ export default function Sidebar() {
             <div className="sidebar-bottom-panel">
                 <nav className="sidebar-nav lib-nav">
                     <NavLink to="/library" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                        <span className="nav-icon">📚</span> <span className="nav-label">Your Library</span>
+                        <Library size={19} strokeWidth={2.2} className="nav-icon-svg" />
+                        <span className="nav-label">Your Library</span>
                     </NavLink>
                 </nav>
 
                 <div className="sidebar-liked-tile" onClick={() => navigate('/library')}>
-                    <div className="sidebar-liked-badge">♥</div>
+                    <div className="sidebar-liked-badge">
+                        <Heart size={16} fill="currentColor" strokeWidth={2} />
+                    </div>
                     <div className="sidebar-liked-meta">
                         <div className="sidebar-liked-title">Liked Songs</div>
-                        <div className="sidebar-liked-sub">Your Saved Collection</div>
+                        <div className="sidebar-liked-sub">Saved Collection</div>
                     </div>
                 </div>
 
-                <div className="sidebar-section-title">Languages</div>
+                <div className="sidebar-section-title">Browse Languages</div>
                 <div className="language-list">
                     {LANGUAGES.map(lang => (
                         <NavLink
@@ -61,7 +67,7 @@ export default function Sidebar() {
                             className={({ isActive }) => `lang-item ${isActive ? 'active' : ''}`}
                             style={{ '--lang-color': lang.color }}
                         >
-                            <span className="lang-flag">{lang.flag}</span>
+                            <span className="lang-code-pill">{lang.code}</span>
                             <span>{lang.label}</span>
                         </NavLink>
                     ))}
@@ -70,14 +76,18 @@ export default function Sidebar() {
                 <div className="sidebar-bottom">
                     {user ? (
                         <div className="user-info">
-                            <div className="user-avatar">
+                            <div className="user-avatar" onClick={() => navigate('/account')} style={{ cursor: 'pointer' }}>
                                 {user.photoURL
                                     ? <img src={user.photoURL} alt="avatar" />
                                     : <span>{(user.displayName || user.email || 'U')[0].toUpperCase()}</span>
                                 }
                             </div>
-                            <div className="user-name">{user.displayName || user.email}</div>
-                            <button className="logout-btn" onClick={logout} title="Logout">⏻</button>
+                            <div className="user-name" onClick={() => navigate('/account')} style={{ cursor: 'pointer' }}>
+                                {user.displayName || user.email}
+                            </div>
+                            <button className="logout-btn" onClick={logout} title="Logout">
+                                <Power size={16} />
+                            </button>
                         </div>
                     ) : (
                         <button className="login-btn" onClick={() => navigate('/login')}>
@@ -87,16 +97,19 @@ export default function Sidebar() {
                 </div>
             </div>
 
-            {/* Mobile Bottom Navigation Bar ONLY */}
+            {/* Mobile Bottom Navigation Bar */}
             <nav className="mobile-nav">
                 <NavLink to="/" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                    <span className="nav-icon">🏠</span> <span>Home</span>
+                    <Home size={21} strokeWidth={2.1} />
+                    <span>Home</span>
                 </NavLink>
                 <NavLink to="/search" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                    <span className="nav-icon">🔍</span> <span>Search</span>
+                    <Search size={21} strokeWidth={2.1} />
+                    <span>Search</span>
                 </NavLink>
                 <NavLink to="/library" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
-                    <span className="nav-icon">📚</span> <span>Library</span>
+                    <Library size={21} strokeWidth={2.1} />
+                    <span>Library</span>
                 </NavLink>
             </nav>
         </aside>

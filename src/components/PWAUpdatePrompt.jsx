@@ -2,10 +2,15 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.4.0';
+export const APP_VERSION = '2.5.0';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.5.0': [
+        { icon: '🎨', title: 'Flagship Vector UI & Split Hero Card', desc: 'Replaced all emojis with crisp Lucide vector icons, Plus Jakarta Sans headings & blurred split spotlight Hero.' },
+        { icon: '💿', title: 'Studio DSP Console & In-Player Queue', desc: 'Matte Studio Equalizer with Dolby Atmos & DTS:X badges + switch between Album Art & Up Next inside fullscreen player.' },
+        { icon: '🔀', title: 'Spotify Controls & Library Hero', desc: 'Shuffle, Repeat, Sleep Timer, Quick Picks tiles & gradient Liked Songs header.' },
+    ],
     '2.4.0': [
         { icon: '✨', title: 'Luxury Spotify × JioSaavn Redesign', desc: 'Frosted obsidian glass UI, Time Greeting + Quick Picks tiles, floating Play FABs & Spotify Liked Songs hero.' },
         { icon: '🔀', title: 'Shuffle, Repeat & Sleep Timer', desc: 'Full 5-button Spotify transport bar, Repeat One/Queue, Sleep Timer (15m/30m/60m), Share & live Dolby/DTS pill.' },

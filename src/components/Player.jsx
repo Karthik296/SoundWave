@@ -1,12 +1,17 @@
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import {
+    Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1,
+    Heart, ListMusic, SlidersHorizontal, Headphones, Timer, Share2,
+    Volume2, Volume1, VolumeX, ChevronDown, Music2, X,
+} from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 import { useAuth } from '../context/AuthContext';
 import { db } from '../services/firebase';
 import { doc, updateDoc, arrayUnion, setDoc, getDoc } from 'firebase/firestore';
 import { getSongImage } from '../services/saavnApi';
 import { PRESETS } from '../services/audioEngine';
-import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
 import Equalizer from './Equalizer';
 import SpatialAudioController from './SpatialAudioController';
 import './Player.css';
@@ -33,6 +38,7 @@ export default function Player() {
     const [showQueue, setShowQueue] = useState(false);
     const [showSpatial, setShowSpatial] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
+    const [expandedView, setExpandedView] = useState('cover'); // 'cover' | 'queue'
 
     useEffect(() => {
         if (!user || !currentSong) return;
@@ -84,7 +90,7 @@ export default function Player() {
 
     const handleShare = async () => {
         if (!currentSong) return;
-        const shareText = `🎧 Listening to "${currentSong.name}" on SoundWave`;
+        const shareText = `Listening to "${currentSong.name}" on SoundWave`;
         if (navigator.share) {
             try {
                 await navigator.share({ title: currentSong.name, text: shareText, url: window.location.href });
@@ -100,9 +106,16 @@ export default function Player() {
         }
     };
 
+    const renderVolumeIcon = () => {
+        if (volume === 0) return <VolumeX size={17} />;
+        if (volume < 0.5) return <Volume1 size={17} />;
+        return <Volume2 size={17} />;
+    };
+
     if (!currentSong) return (
         <div className="player player--empty">
-            <span>🎵 Select a song to start playing in Dolby Atmos &amp; DTS:X</span>
+            <Headphones size={16} style={{ marginRight: 8, color: '#1db954' }} />
+            <span>Select any track to stream in Dolby Atmos &amp; DTS:X</span>
         </div>
     );
 
@@ -111,9 +124,8 @@ export default function Player() {
     const primaryArtistId = currentSong.artists?.primary?.[0]?.id;
     const albumId = currentSong.album?.id;
     const pct = duration ? Math.min(100, (progress / duration) * 100) : 0;
-    const activePresetLabel = dolbyEnabled
-        ? (PRESETS[currentPreset]?.label || '🎧 Dolby Atmos')
-        : 'Audio Bypass';
+    const rawPreset = PRESETS[currentPreset]?.label || 'Dolby Atmos';
+    const activePresetText = dolbyEnabled ? rawPreset.replace(/^[^\w\s]+/, '').trim() : 'Bypass';
 
     return (
         <>
@@ -133,7 +145,9 @@ export default function Player() {
                             {queue.length > 1 && (
                                 <button className="queue-clear-btn" onClick={clearQueue}>Clear</button>
                             )}
-                            <button className="queue-close-btn" onClick={() => setShowQueue(false)}>×</button>
+                            <button className="queue-close-btn" onClick={() => setShowQueue(false)} aria-label="Close queue">
+                                <X size={16} />
+                            </button>
                         </div>
                     </div>
                     <div className="queue-list">
@@ -149,14 +163,14 @@ export default function Player() {
                                     <div className="queue-item-artist">{s.artists?.primary?.map(a => a.name).join(', ')}</div>
                                 </div>
                                 {idx === queueIndex ? (
-                                    <div className="queue-playing-icon">🎵</div>
+                                    <div className="queue-playing-icon"><Music2 size={16} /></div>
                                 ) : (
                                     <button
                                         className="queue-remove-btn"
                                         onClick={(e) => { e.stopPropagation(); removeFromQueue(idx); }}
                                         title="Remove from queue"
                                     >
-                                        ×
+                                        <X size={14} />
                                     </button>
                                 )}
                             </div>
@@ -187,7 +201,10 @@ export default function Player() {
                                     className="minimize-btn"
                                     onClick={() => setIsExpanded(false)}
                                     title="Minimize"
-                                >▼</button>
+                                    aria-label="Minimize player"
+                                >
+                                    <ChevronDown size={20} />
+                                </button>
                                 <div className="expanded-topbar-center">
                                     <span className="expanded-topbar-label">Now Playing</span>
                                     {currentSong.album?.name && (
@@ -199,20 +216,64 @@ export default function Player() {
                                     onClick={() => setShowEq(true)}
                                     title="Open Equalizer & Audio Engine"
                                 >
-                                    {activePresetLabel}
+                                    <SlidersHorizontal size={11} />
+                                    <span>{activePresetText}</span>
                                 </button>
                             </div>
 
-                            <div className="expanded-cover-wrap">
-                                {image
-                                    ? <img
-                                        src={getSongImage(currentSong, 'high')}
-                                        alt={currentSong.name}
-                                        className={`expanded-cover-img ${isPlaying ? 'playing' : ''}`}
-                                      />
-                                    : <div className="expanded-cover-placeholder">🎵</div>
-                                }
+                            <div className="expanded-view-switch">
+                                <button
+                                    className={`exp-tab-btn ${expandedView === 'cover' ? 'active' : ''}`}
+                                    onClick={() => setExpandedView('cover')}
+                                >
+                                    Album Art
+                                </button>
+                                <button
+                                    className={`exp-tab-btn ${expandedView === 'queue' ? 'active' : ''}`}
+                                    onClick={() => setExpandedView('queue')}
+                                >
+                                    Up Next ({queue.length})
+                                </button>
                             </div>
+
+                            {expandedView === 'cover' ? (
+                                <div className="expanded-cover-wrap">
+                                    {image
+                                        ? <img
+                                            src={getSongImage(currentSong, 'high')}
+                                            alt={currentSong.name}
+                                            className={`expanded-cover-img ${isPlaying ? 'playing' : ''}`}
+                                          />
+                                        : <div className="expanded-cover-placeholder"><Music2 size={64} /></div>
+                                    }
+                                </div>
+                            ) : (
+                                <div className="expanded-queue-card">
+                                    {queue.map((s, idx) => (
+                                        <div
+                                            key={`exp-q-${s.id}-${idx}`}
+                                            className={`queue-item ${idx === queueIndex ? 'playing' : ''}`}
+                                            onClick={() => playSong(s, queue, idx)}
+                                        >
+                                            <img src={getSongImage(s, 'small')} alt="" />
+                                            <div className="queue-item-info">
+                                                <div className="queue-item-name">{s.name}</div>
+                                                <div className="queue-item-artist">{s.artists?.primary?.map(a => a.name).join(', ')}</div>
+                                            </div>
+                                            {idx === queueIndex ? (
+                                                <div className="queue-playing-icon"><Music2 size={15} /></div>
+                                            ) : (
+                                                <button
+                                                    className="queue-remove-btn"
+                                                    onClick={(e) => { e.stopPropagation(); removeFromQueue(idx); }}
+                                                >
+                                                    <X size={14} />
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
 
                             <div className="expanded-song-info">
                                 <div className="expanded-song-text">
@@ -245,7 +306,9 @@ export default function Player() {
                                     className={`like-btn exp-like ${effectiveLiked ? 'liked' : ''}`}
                                     onClick={toggleLike}
                                     title={effectiveLiked ? 'Unlike' : 'Like'}
-                                >{effectiveLiked ? '♥' : '♡'}</button>
+                                >
+                                    <Heart size={24} fill={effectiveLiked ? 'currentColor' : 'none'} />
+                                </button>
                             </div>
 
                             <div className="expanded-progress">
@@ -268,56 +331,76 @@ export default function Player() {
                                     className={`ctrl-btn ctrl-btn--mode ${shuffle ? 'active' : ''}`}
                                     onClick={toggleShuffle}
                                     title="Shuffle"
-                                >🔀</button>
-                                <button className="ctrl-btn" onClick={playPrev} title="Previous">⏮</button>
-                                <button className="ctrl-btn play-btn" onClick={togglePlayPause}>
-                                    {isPlaying ? '⏸' : '▶'}
+                                >
+                                    <Shuffle size={20} />
                                 </button>
-                                <button className="ctrl-btn" onClick={playNext} title="Next">⏭</button>
+                                <button className="ctrl-btn" onClick={playPrev} title="Previous">
+                                    <SkipBack size={24} fill="currentColor" />
+                                </button>
+                                <button className="ctrl-btn play-btn" onClick={togglePlayPause}>
+                                    {isPlaying
+                                        ? <Pause size={26} fill="currentColor" />
+                                        : <Play size={26} fill="currentColor" style={{ marginLeft: 3 }} />
+                                    }
+                                </button>
+                                <button className="ctrl-btn" onClick={playNext} title="Next">
+                                    <SkipForward size={24} fill="currentColor" />
+                                </button>
                                 <button
                                     className={`ctrl-btn ctrl-btn--mode ${repeatMode !== 'off' ? 'active' : ''}`}
                                     onClick={cycleRepeat}
                                     title="Repeat"
-                                >{repeatMode === 'one' ? '🔂' : '🔁'}</button>
+                                >
+                                    {repeatMode === 'one' ? <Repeat1 size={20} /> : <Repeat size={20} />}
+                                </button>
                             </div>
 
                             <div className="expanded-accessories">
                                 <button
                                     className={`queue-toggle-btn ${showQueue ? 'active' : ''}`}
-                                    onClick={() => setShowQueue(!showQueue)}
-                                    title="Queue"
-                                >☰</button>
+                                    onClick={() => setExpandedView(v => (v === 'queue' ? 'cover' : 'queue'))}
+                                    title="Toggle Queue"
+                                >
+                                    <ListMusic size={19} />
+                                </button>
 
                                 <button
                                     className={`dolby-btn ${dolbyEnabled ? 'active' : ''}`}
                                     onClick={() => setShowEq(true)}
-                                    title="SoundWave HD Audio Enhancer"
-                                    style={{ background: 'none', border: 'none', color: dolbyEnabled ? '#1db954' : '#b3b3b3', fontSize: '1.15rem', cursor: 'pointer', padding: '0 6px' }}
-                                >🎛️</button>
+                                    title="SoundWave HD Audio Equalizer"
+                                    style={{ color: dolbyEnabled ? '#1ed760' : '#a1a1aa' }}
+                                >
+                                    <SlidersHorizontal size={18} />
+                                </button>
 
                                 <button
                                     className="spatial-toggle-btn"
                                     onClick={() => setShowSpatial(true)}
                                     title="3D Spatial Audio"
-                                    style={{ background: 'none', border: 'none', color: '#00bfff', fontSize: '1.05rem', fontWeight: 700, cursor: 'pointer', padding: '0 6px', textShadow: '0 0 6px rgba(0,191,255,0.5)' }}
-                                >🎧 3D</button>
+                                >
+                                    <Headphones size={18} />
+                                    <span>3D</span>
+                                </button>
 
                                 <button
                                     className={`sleep-timer-btn ${sleepMinutes ? 'active' : ''}`}
                                     onClick={cycleSleepTimer}
                                     title="Sleep Timer"
                                 >
-                                    ⏱️{sleepMinutes ? `${sleepMinutes}m` : ''}
+                                    <Timer size={18} />
+                                    {sleepMinutes ? <span>{sleepMinutes}m</span> : null}
                                 </button>
 
                                 <button
                                     className="share-song-btn"
                                     onClick={handleShare}
                                     title="Share Song"
-                                >📤</button>
+                                >
+                                    <Share2 size={17} />
+                                </button>
 
                                 <div className="expanded-volume">
-                                    <span className="vol-icon">{volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}</span>
+                                    <span className="vol-icon">{renderVolumeIcon()}</span>
                                     <input
                                         type="range" min="0" max="1" step="0.01"
                                         value={volume}
@@ -342,7 +425,7 @@ export default function Player() {
                     >
                         <div className="player-info">
                             <div className="player-img">
-                                {image ? <img src={image} alt={currentSong.name} /> : <div className="player-img-placeholder">🎵</div>}
+                                {image ? <img src={image} alt={currentSong.name} /> : <div className="player-img-placeholder"><Music2 size={20} /></div>}
                             </div>
                             <div className="player-meta">
                                 <div className="player-song-name">{currentSong.name}</div>
@@ -352,7 +435,9 @@ export default function Player() {
                                 className={`like-btn ${effectiveLiked ? 'liked' : ''}`}
                                 onClick={(e) => { e.stopPropagation(); toggleLike(); }}
                                 title={effectiveLiked ? 'Unlike' : 'Like'}
-                            >{effectiveLiked ? '♥' : '♡'}</button>
+                            >
+                                <Heart size={18} fill={effectiveLiked ? 'currentColor' : 'none'} />
+                            </button>
                         </div>
 
                         <div className="player-center">
@@ -361,17 +446,28 @@ export default function Player() {
                                     className={`ctrl-btn ctrl-btn--extra ${shuffle ? 'active' : ''}`}
                                     onClick={(e) => { e.stopPropagation(); toggleShuffle(); }}
                                     title="Shuffle"
-                                >🔀</button>
-                                <button className="ctrl-btn" onClick={playPrev} title="Previous">⏮</button>
-                                <button className="ctrl-btn play-btn" onClick={(e) => { e.stopPropagation(); togglePlayPause(); }}>
-                                    {isPlaying ? '⏸' : '▶'}
+                                >
+                                    <Shuffle size={16} />
                                 </button>
-                                <button className="ctrl-btn" onClick={playNext} title="Next">⏭</button>
+                                <button className="ctrl-btn" onClick={playPrev} title="Previous">
+                                    <SkipBack size={18} fill="currentColor" />
+                                </button>
+                                <button className="ctrl-btn play-btn" onClick={(e) => { e.stopPropagation(); togglePlayPause(); }}>
+                                    {isPlaying
+                                        ? <Pause size={17} fill="currentColor" />
+                                        : <Play size={17} fill="currentColor" style={{ marginLeft: 2 }} />
+                                    }
+                                </button>
+                                <button className="ctrl-btn" onClick={playNext} title="Next">
+                                    <SkipForward size={18} fill="currentColor" />
+                                </button>
                                 <button
                                     className={`ctrl-btn ctrl-btn--extra ${repeatMode !== 'off' ? 'active' : ''}`}
                                     onClick={(e) => { e.stopPropagation(); cycleRepeat(); }}
                                     title="Repeat"
-                                >{repeatMode === 'one' ? '🔂' : '🔁'}</button>
+                                >
+                                    {repeatMode === 'one' ? <Repeat1 size={16} /> : <Repeat size={16} />}
+                                </button>
                             </div>
                             <div className="player-progress">
                                 <span className="time-label">{formatTime(progress)}</span>
@@ -396,24 +492,29 @@ export default function Player() {
                                 onClick={(e) => { e.stopPropagation(); setShowEq(true); }}
                                 title="Audio Engine & Equalizer"
                             >
-                                {activePresetLabel}
+                                <SlidersHorizontal size={12} />
+                                <span>{activePresetText}</span>
                             </button>
 
                             <button
                                 className={`queue-toggle-btn ${showQueue ? 'active' : ''}`}
                                 onClick={(e) => { e.stopPropagation(); setShowQueue(!showQueue); }}
                                 title="Queue"
-                            >☰</button>
+                            >
+                                <ListMusic size={18} />
+                            </button>
 
                             <button
                                 className="spatial-toggle-btn"
                                 onClick={(e) => { e.stopPropagation(); setShowSpatial(true); }}
                                 title="Interactive 3D Spatial Audio Controller"
-                                style={{ background: 'none', border: 'none', color: '#00bfff', fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer', padding: '0 6px', textShadow: '0 0 6px rgba(0,191,255,0.45)' }}
-                            >🎧 3D</button>
+                            >
+                                <Headphones size={17} />
+                                <span>3D</span>
+                            </button>
 
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <span className="vol-icon">{volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}</span>
+                                <span className="vol-icon">{renderVolumeIcon()}</span>
                                 <input
                                     type="range" min="0" max="1" step="0.01"
                                     value={volume}

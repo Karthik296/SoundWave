@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { BadgeCheck, Mic2 } from 'lucide-react';
 import { getArtist, getArtistSongs } from '../services/saavnApi';
 import SongCard from '../components/SongCard';
 import './ArtistPage.css';
@@ -30,10 +31,12 @@ export default function ArtistPage() {
                 <div className="artist-header-overlay" />
                 <div className="artist-header-content">
                     <div className="artist-avatar">
-                        {cover ? <img src={cover} alt={artist.name} /> : <span>🎤</span>}
+                        {cover ? <img src={cover} alt={artist.name} /> : <Mic2 size={44} />}
                     </div>
                     <div>
-                        <div className="artist-verified">✓ Verified Artist</div>
+                        <div className="artist-verified" style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                            <BadgeCheck size={16} color="#38bdf8" /> Verified Artist
+                        </div>
                         <h1 className="artist-name">{artist.name}</h1>
                         {artist.followerCount && <p className="artist-followers">{Number(artist.followerCount).toLocaleString()} followers</p>}
                     </div>

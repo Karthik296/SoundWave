@@ -204,8 +204,26 @@
   border-left-color: var(--lang-color);
 }
 
-.lang-flag {
-  font-size: 18px;
+.lang-code-pill {
+  width: 26px;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--lang-color, #a1a1aa);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lang-item.active .lang-code-pill,
+.lang-item:hover .lang-code-pill {
+  background: color-mix(in srgb, var(--lang-color, #1db954) 18%, transparent);
+  border-color: var(--lang-color, #1db954);
 }
 
 .sidebar-bottom {

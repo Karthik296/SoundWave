@@ -23,12 +23,21 @@
 
 .eq-panel {
     width: min(700px, 96vw);
-    background: linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
-    border: 1px solid rgba(29, 185, 84, 0.2);
-    border-radius: 20px;
+    background: rgba(13, 13, 18, 0.96);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 22px;
     padding: 24px;
-    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05);
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(29, 185, 84, 0.12);
     animation: slideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.eq-brand-badge {
+    height: 24px;
+    width: auto;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 @keyframes slideUp {
@@ -103,11 +112,13 @@
     background: rgba(255, 255, 255, 0.08);
     border: none;
     border-radius: 50%;
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     color: #b3b3b3;
     cursor: pointer;
-    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: all 0.15s;
 }
 
@@ -244,6 +255,9 @@
 }
 
 .info-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     padding: 5px 12px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.08);
