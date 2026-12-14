@@ -1,5 +1,6 @@
 import { createContext, useContext, useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { getAutoplaySongs, getSongStreamUrls } from '../services/saavnApi';
+import { downloadSongFile } from '../services/downloadSong';
 import { dolbyEngine, PRESETS } from '../services/audioEngine';
 import { useMediaSession } from '../hooks/useMediaSession';
 
@@ -75,6 +76,8 @@ export function PlayerProvider({ children }) {
     );
     const [toastMessage, setToastMessage] = useState('');
     const toastTimerRef = useRef(null);
+    const [downloadingIds, setDownloadingIds] = useState([]);
+    const downloadingRef = useRef(new Set());
     const [shuffle, setShuffle] = useState(false);
     const [repeatMode, setRepeatMode] = useState('off'); // 'off' | 'all' | 'one'
     const [sleepMinutes, setSleepMinutes] = useState(null);
@@ -599,6 +602,28 @@ export function PlayerProvider({ children }) {
         showToast('Queue cleared');
     }, [currentSong, showToast]);
 
+    const downloadSong = useCallback(async (song) => {
+        if (!song) return;
+        const songKey = song.id || song.name;
+        if (downloadingRef.current.has(songKey)) {
+            showToast(`Already downloading: ${song.name}`);
+            return;
+        }
+        downloadingRef.current.add(songKey);
+        setDownloadingIds(prev => (prev.includes(songKey) ? prev : [...prev, songKey]));
+        showToast(`Downloading "${song.name}"...`);
+        try {
+            const { quality } = await downloadSongFile(song);
+            showToast(`Saved "${song.name}" (${quality})`);
+        } catch (err) {
+            console.warn('Download failed:', err);
+            showToast(err?.message || 'Download failed for this track');
+        } finally {
+            downloadingRef.current.delete(songKey);
+            setDownloadingIds(prev => prev.filter(id => id !== songKey));
+        }
+    }, [showToast]);
+
     // Sync React state with native <audio> events & keep AudioContext awake across app switches
     useEffect(() => {
         const audio = audioRef.current;
@@ -729,14 +754,14 @@ export function PlayerProvider({ children }) {
         addToQueue, playNextQueue, removeFromQueue, clearQueue, toastMessage,
         currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby,
         shuffle, toggleShuffle, repeatMode, cycleRepeat, sleepMinutes, setSleepTimer,
-        isIos, recentlyPlayed, listeningProfile,
+        isIos, recentlyPlayed, listeningProfile, downloadSong, downloadingIds,
     }), [
         currentSong, isPlaying, volume, queue, queueIndex,
         playSong, togglePlayPause, playNext, playPrev, seek, changeVolume,
         addToQueue, playNextQueue, removeFromQueue, clearQueue, toastMessage,
         currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby,
         shuffle, toggleShuffle, repeatMode, cycleRepeat, sleepMinutes, setSleepTimer,
-        isIos, recentlyPlayed, listeningProfile,
+        isIos, recentlyPlayed, listeningProfile, downloadSong, downloadingIds,
     ]);
 
     const progressContextValue = useMemo(() => ({

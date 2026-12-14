@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Heart, Play, Pause, Shuffle, Music2, BookOpen } from 'lucide-react';
+import { Heart, Play, Pause, Shuffle, Music2, BookOpen, Download } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { db } from '../services/firebase';
 import { doc, onSnapshot } from 'firebase/firestore';
@@ -9,7 +9,7 @@ import './Library.css';
 
 export default function Library() {
     const { user } = useAuth();
-    const { playSong, currentSong, isPlaying, toggleShuffle } = usePlayer();
+    const { playSong, currentSong, isPlaying, toggleShuffle, downloadSong, downloadingIds } = usePlayer();
     const [likedSongs, setLikedSongs] = useState([]);
     const navigate = useNavigate();
 
@@ -105,6 +105,15 @@ export default function Library() {
                                     <div className="liked-name">{song.name}</div>
                                     <div className="liked-artist">{song.artist}</div>
                                 </div>
+                                <button
+                                    type="button"
+                                    className={`liked-download-btn ${downloadingIds.includes(song.id || song.name) ? 'downloading' : ''}`}
+                                    onClick={(e) => { e.stopPropagation(); downloadSong(song); }}
+                                    title="Download Track (320kbps)"
+                                    aria-label={`Download ${song.name}`}
+                                >
+                                    <Download size={16} />
+                                </button>
                                 <div className="liked-heart"><Heart size={16} fill="currentColor" /></div>
                             </div>
                         );

@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import {
     Play, Pause, SkipBack, SkipForward, Shuffle, Repeat, Repeat1,
     Heart, ListMusic, SlidersHorizontal, Headphones, Timer, Share2,
-    Volume2, Volume1, VolumeX, ChevronDown, Music2, X,
+    Volume2, Volume1, VolumeX, ChevronDown, Music2, X, Download,
 } from 'lucide-react';
 import { usePlayer, usePlayerProgress } from '../context/PlayerContext';
 import { useAuth } from '../context/AuthContext';
@@ -29,8 +29,9 @@ export default function Player() {
         togglePlayPause, playNext, playPrev, seek, changeVolume, playSong,
         dolbyEnabled, removeFromQueue, clearQueue, toastMessage,
         currentPreset, shuffle, toggleShuffle, repeatMode, cycleRepeat,
-        sleepMinutes, setSleepTimer,
+        sleepMinutes, setSleepTimer, downloadSong, downloadingIds,
     } = usePlayer();
+    const isDownloading = currentSong ? downloadingIds.includes(currentSong.id || currentSong.name) : false;
     const { progress, duration } = usePlayerProgress();
     const { user } = useAuth();
     const navigate = useNavigate();
@@ -65,6 +66,7 @@ export default function Player() {
                 name: currentSong.name,
                 image: getSongImage(currentSong, 'medium'),
                 artist: currentSong.artists?.primary?.[0]?.name || '',
+                downloadUrl: currentSong.downloadUrl || [],
             };
             if (effectiveLiked) {
                 const snap = await getDoc(ref);
@@ -393,6 +395,15 @@ export default function Player() {
                                 </button>
 
                                 <button
+                                    className={`download-song-btn ${isDownloading ? 'downloading' : ''}`}
+                                    onClick={() => downloadSong(currentSong)}
+                                    title="Download Track (320kbps)"
+                                    aria-label="Download song"
+                                >
+                                    <Download size={17} />
+                                </button>
+
+                                <button
                                     className="share-song-btn"
                                     onClick={handleShare}
                                     title="Share Song"
@@ -495,6 +506,15 @@ export default function Player() {
                             >
                                 <SlidersHorizontal size={12} />
                                 <span>{activePresetText}</span>
+                            </button>
+
+                            <button
+                                className={`download-song-btn ${isDownloading ? 'downloading' : ''}`}
+                                onClick={(e) => { e.stopPropagation(); downloadSong(currentSong); }}
+                                title="Download Track (320kbps)"
+                                aria-label="Download song"
+                            >
+                                <Download size={17} />
                             </button>
 
                             <button

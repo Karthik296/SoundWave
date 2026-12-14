@@ -169,7 +169,8 @@
 }
 
 .sleep-timer-btn,
-.share-song-btn {
+.share-song-btn,
+.download-song-btn {
     background: none;
     border: none;
     color: #b3b3b3;
@@ -179,6 +180,18 @@
     display: inline-flex;
     align-items: center;
     gap: 3px;
+    transition: color 0.15s, transform 0.15s;
+}
+
+.download-song-btn:hover,
+.share-song-btn:hover {
+    color: #fff;
+}
+
+.download-song-btn.downloading {
+    color: #1ed760;
+    opacity: 0.75;
+    cursor: wait;
 }
 
 .sleep-timer-btn.active {

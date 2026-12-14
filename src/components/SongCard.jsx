@@ -1,13 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Play, Pause, MoreVertical, Music2, ListStart, ListPlus, Disc3, User } from 'lucide-react';
+import { Play, Pause, MoreVertical, Music2, ListStart, ListPlus, Disc3, User, Download } from 'lucide-react';
 import { usePlayer } from '../context/PlayerContext';
 import { getSongImage } from '../services/saavnApi';
 import './SongCard.css';
 
 export default function SongCard({ song, queue = [], index = 0 }) {
-    const { playSong, currentSong, isPlaying, addToQueue, playNextQueue } = usePlayer();
+    const { playSong, currentSong, isPlaying, addToQueue, playNextQueue, downloadSong, downloadingIds } = usePlayer();
+    const isDownloading = downloadingIds.includes(song?.id || song?.name);
     const [showMenu, setShowMenu] = useState(false);
     const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
     const btnRef = useRef(null);
@@ -34,7 +35,7 @@ export default function SongCard({ song, queue = [], index = 0 }) {
                 Math.max(12, rect.right - menuWidth),
                 window.innerWidth - menuWidth - 12
             );
-            const top = Math.min(rect.bottom + 6, window.innerHeight - 230);
+            const top = Math.min(rect.bottom + 6, window.innerHeight - 270);
             setMenuPos({ top, left });
         }
         setShowMenu(true);
@@ -114,6 +115,12 @@ export default function SongCard({ song, queue = [], index = 0 }) {
                         </button>
                         <button onClick={() => { addToQueue(song); setShowMenu(false); }}>
                             <ListPlus size={15} /> Add to Queue
+                        </button>
+                        <button
+                            onClick={() => { downloadSong(song); setShowMenu(false); }}
+                            disabled={isDownloading}
+                        >
+                            <Download size={15} /> {isDownloading ? 'Downloading...' : 'Download (320kbps)'}
                         </button>
                         {albumId && (
                             <button onClick={() => { navigate(`/album/${albumId}`); setShowMenu(false); }}>

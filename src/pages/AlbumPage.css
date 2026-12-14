@@ -102,7 +102,7 @@
 
 .song-row-header {
     display: grid;
-    grid-template-columns: 40px 1fr 80px;
+    grid-template-columns: 40px 1fr 70px 38px;
     font-size: 12px;
     font-weight: 700;
     color: #535353;
@@ -115,7 +115,7 @@
 
 .song-row {
     display: grid;
-    grid-template-columns: 40px 1fr 80px;
+    grid-template-columns: 40px 1fr 70px 38px;
     align-items: center;
     padding: 10px 16px;
     border-radius: 6px;
@@ -155,4 +155,30 @@
     font-size: 13px;
     color: #b3b3b3;
     text-align: right;
+}
+
+.row-download-btn {
+    background: transparent;
+    border: none;
+    color: #a1a1aa;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: end;
+    transition: color 0.15s, background 0.15s;
+}
+
+.row-download-btn:hover {
+    color: #1ed760;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.row-download-btn.downloading {
+    color: #1ed760;
+    opacity: 0.7;
+    cursor: wait;
 }

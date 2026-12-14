@@ -563,6 +563,20 @@ export async function searchArtists(query, page = 0, limit = 20) {
     } catch (e) { console.error('searchArtists error:', e); return []; }
 }
 
+export async function getSongById(id) {
+    if (!id) return null;
+    try {
+        const data = await callSaavn({
+            __call: 'song.getDetails',
+            pids: id,
+        });
+        const raw = Array.isArray(data?.songs)
+            ? data.songs[0]
+            : (data?.[id] || (data && typeof data === 'object' ? Object.values(data).find(v => v?.id || v?.song) : null));
+        return raw ? normaliseSong(raw) : null;
+    } catch (e) { console.error('getSongById error:', e); return null; }
+}
+
 export async function getAlbum(id) {
     try {
         const data = await callSaavn({

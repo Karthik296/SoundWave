@@ -2,10 +2,14 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.5.3';
+export const APP_VERSION = '2.5.4';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.5.4': [
+        { icon: '⬇️', title: 'Direct 320kbps Song Downloads', desc: 'Download songs straight to your device from the player bar, 3-dot card menu, Album rows & Liked Songs.' },
+        { icon: '🔋', title: 'Battery Saver Engine', desc: 'Eliminated full-app playback re-renders, idle AudioContext wakeups & heavy GPU blurs.' },
+    ],
     '2.5.3': [
         { icon: '🔋', title: 'Battery Saver Engine & Zero Re-Render Playback', desc: 'Split progress context so home cards stop re-rendering every second, auto-sleeps AudioContext on pause, caps canvas FPS & removes heavy GPU blur loops.' },
         { icon: '🎧', title: 'Studio-Grade Dolby Atmos & DTS:X', desc: 'Clean headroom & phase-coherent spatial sound with mobile-fit Equalizer.' },
