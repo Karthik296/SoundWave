@@ -2,10 +2,13 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.5.7';
+export const APP_VERSION = '2.5.8';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.5.8': [
+        { icon: '📱', title: 'iPhone Safari & PWA Full-Screen Fix', desc: 'Enabled native document scroll on mobile so iPhone Safari hides the address bar when scrolling, prevented tap-to-zoom on search inputs & edge-to-edge notch fit.' },
+    ],
     '2.5.7': [
         { icon: '📲', title: 'Adaptive Full-Screen Fit (All Phone Models)', desc: 'Edge-to-edge 100dvh root layout, notch/punch-hole safe areas & fluid clamp sizing from compact SE to flagship Ultra phones.' },
         { icon: '💊', title: 'Floating Capsule Dock', desc: 'Sleek 4-tab floating capsule navigation with Home, Search, Library & Profile Avatar.' },

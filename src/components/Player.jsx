@@ -43,6 +43,15 @@ export default function Player() {
     const [expandedView, setExpandedView] = useState('cover'); // 'cover' | 'queue'
 
     useEffect(() => {
+        if (!isExpanded) return;
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = prev;
+        };
+    }, [isExpanded]);
+
+    useEffect(() => {
         if (!user || !currentSong) return;
         getDoc(doc(db, 'users', user.uid))
             .then(snap => {
