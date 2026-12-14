@@ -182,3 +182,43 @@
     opacity: 0.7;
     cursor: wait;
 }
+
+@media (max-width: 768px) {
+    .album-header {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 24px 16px 20px;
+        gap: 16px;
+    }
+
+    .album-cover {
+        width: 156px;
+        height: 156px;
+    }
+
+    .album-name {
+        font-size: 26px;
+    }
+
+    .album-info {
+        font-size: 13px;
+        margin-bottom: 16px;
+    }
+
+    .album-play-btn {
+        padding: 11px 28px;
+        font-size: 14.5px;
+    }
+
+    .album-songs {
+        padding: 14px 10px;
+    }
+
+    .song-row-header,
+    .song-row {
+        grid-template-columns: 26px 1fr 46px 34px;
+        padding: 8px 8px;
+        gap: 6px;
+    }
+}

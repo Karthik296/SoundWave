@@ -2,10 +2,14 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.5.4';
+export const APP_VERSION = '2.5.5';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.5.5': [
+        { icon: '📱', title: 'Full Mobile Screen-Fit Audit', desc: 'Fixed responsive layouts on Album, Artist, Account, Category, Login & 3D Spatial views with zero horizontal overflow.' },
+        { icon: '🔋', title: 'Battery Saver + Full 320kbps Quality', desc: 'Eliminated background/idle re-renders and GPU blur loops while preserving full native-rate Dolby Atmos, DTS:X & 320kbps downloads.' },
+    ],
     '2.5.4': [
         { icon: '⬇️', title: 'Direct 320kbps Song Downloads', desc: 'Download songs straight to your device from the player bar, 3-dot card menu, Album rows & Liked Songs.' },
         { icon: '🔋', title: 'Battery Saver Engine', desc: 'Eliminated full-app playback re-renders, idle AudioContext wakeups & heavy GPU blurs.' },

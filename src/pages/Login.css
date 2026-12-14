@@ -3,7 +3,8 @@
     align-items: center;
     justify-content: center;
     min-height: 100vh;
-    padding: 20px;
+    min-height: 100dvh;
+    padding: 16px;
     background: linear-gradient(135deg, #0c0c0c 0%, #1a1a2e 100%);
 }
 
@@ -185,4 +186,15 @@
 
 .login-switch button:hover {
     text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 26px 18px;
+    }
+
+    .login-title {
+        font-size: 21px;
+        margin-bottom: 24px;
+    }
 }

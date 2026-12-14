@@ -125,3 +125,27 @@
     background: rgba(255, 255, 255, 0.08);
     border-color: rgba(255, 255, 255, 0.3);
 }
+
+@media (max-width: 768px) {
+    .category-header {
+        padding: 24px 16px 18px;
+        min-height: 150px;
+        gap: 14px;
+    }
+
+    .category-icon {
+        font-size: 48px;
+    }
+
+    .category-title {
+        font-size: 30px;
+    }
+
+    .category-desc {
+        font-size: 13px;
+    }
+
+    .category-content {
+        padding: 16px 14px;
+    }
+}

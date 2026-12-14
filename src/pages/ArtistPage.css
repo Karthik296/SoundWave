@@ -106,3 +106,31 @@
     grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 16px;
 }
+
+@media (max-width: 768px) {
+    .artist-header {
+        height: auto;
+        min-height: 190px;
+    }
+
+    .artist-header-content {
+        padding: 22px 16px;
+        gap: 14px;
+        align-items: center;
+        width: 100%;
+    }
+
+    .artist-avatar {
+        width: 82px;
+        height: 82px;
+    }
+
+    .artist-name {
+        font-size: 26px;
+        line-height: 1.15;
+    }
+
+    .artist-content {
+        padding: 18px 14px;
+    }
+}

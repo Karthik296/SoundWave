@@ -684,9 +684,13 @@
         border-radius: 16px;
     }
 
+    .hero-split {
+        gap: 14px;
+    }
+
     .hero-art-card {
-        width: 104px;
-        height: 104px;
+        width: 100px;
+        height: 100px;
         border-radius: 12px;
     }
 

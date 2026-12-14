@@ -66,6 +66,7 @@ h1, h2, h3 {
 .page-content {
   flex: 1;
   overflow-y: auto;
+  overflow-x: hidden;
   padding-bottom: 30px; /* Reduced since height restricts to player */
   scrollbar-width: thin;
   scrollbar-color: #535353 transparent;
