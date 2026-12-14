@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useState } from 'react';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { PlayerProvider } from './context/PlayerContext';
 import Sidebar from './components/Sidebar';
 import Player from './components/Player';
@@ -25,34 +26,36 @@ export default function App() {
   return (
     <BrowserRouter>
       {showIntro && <IntroScreen onComplete={() => setShowIntro(false)} />}
-      <AuthProvider>
-        <PlayerProvider>
-          <div className="app-layout" style={{ display: showIntro ? 'none' : 'flex' }}>
-            <Sidebar />
-            <div className="main-area">
-              <Navbar />
-              <div className="page-content">
-                <Routes>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/search" element={<Search />} />
-                  <Route path="/language/:lang" element={<LanguagePage />} />
-                  <Route path="/category/:id" element={<CategoryPage />} />
-                  <Route path="/library" element={<Library />} />
-                  <Route path="/album/:id" element={<AlbumPage />} />
-                  <Route path="/artist/:id" element={<ArtistPage />} />
-                  <Route path="/login" element={<Login />} />
-                  <Route path="/account" element={<Account />} />
-                  <Route path="*" element={<Navigate to="/" />} />
-                </Routes>
+      <ThemeProvider>
+        <AuthProvider>
+          <PlayerProvider>
+            <div className="app-layout" style={{ display: showIntro ? 'none' : 'flex' }}>
+              <Sidebar />
+              <div className="main-area">
+                <Navbar />
+                <div className="page-content">
+                  <Routes>
+                    <Route path="/" element={<Home />} />
+                    <Route path="/search" element={<Search />} />
+                    <Route path="/language/:lang" element={<LanguagePage />} />
+                    <Route path="/category/:id" element={<CategoryPage />} />
+                    <Route path="/library" element={<Library />} />
+                    <Route path="/album/:id" element={<AlbumPage />} />
+                    <Route path="/artist/:id" element={<ArtistPage />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/account" element={<Account />} />
+                    <Route path="*" element={<Navigate to="/" />} />
+                  </Routes>
+                </div>
               </div>
+              <Player />
+              <InstallPrompt />
+              <PWAUpdatePrompt />
+              <WelcomeNote />
             </div>
-            <Player />
-            <InstallPrompt />
-            <PWAUpdatePrompt />
-            <WelcomeNote />
-          </div>
-        </PlayerProvider>
-      </AuthProvider>
+          </PlayerProvider>
+        </AuthProvider>
+      </ThemeProvider>
     </BrowserRouter>
   );
 }

@@ -2,10 +2,14 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.5.8';
+export const APP_VERSION = '2.5.9';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.5.9': [
+        { icon: '☀️', title: 'White & Dark Theme Switcher', desc: 'Switch anytime between crisp White Mode and Dark Mode from the top bar Sun/Moon button or Account Settings.' },
+        { icon: '📱', title: 'iPhone Full-Screen Polish', desc: 'Native scroll bar collapse in Safari & zero tap-to-zoom on mobile search inputs.' },
+    ],
     '2.5.8': [
         { icon: '📱', title: 'iPhone Safari & PWA Full-Screen Fix', desc: 'Enabled native document scroll on mobile so iPhone Safari hides the address bar when scrolling, prevented tap-to-zoom on search inputs & edge-to-edge notch fit.' },
     ],

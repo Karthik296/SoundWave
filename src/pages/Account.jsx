@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
+import { Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { db, storage } from '../services/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
@@ -8,6 +10,7 @@ import './Account.css';
 
 export default function Account() {
     const { user, logout, updateUserProfile, openWelcomeNote } = useAuth();
+    const { theme, setTheme } = useTheme();
     const navigate = useNavigate();
 
     const [stats, setStats] = useState({ likedSongs: 0 });
@@ -220,6 +223,28 @@ export default function Account() {
                         )}
                         <p className="subtext">Songs you've saved to your personal library.</p>
                         <button className="outline-btn" onClick={() => navigate('/library')}>Go to Library</button>
+                    </div>
+
+                    <div className="account-card">
+                        <h3>Appearance</h3>
+                        <p className="highlight">{theme === 'light' ? 'White Theme' : 'Dark Theme'}</p>
+                        <p className="subtext">Switch anytime between Dark Mode and White Mode.</p>
+                        <div className="theme-choice-group">
+                            <button
+                                type="button"
+                                className={`theme-choice-btn ${theme === 'dark' ? 'active' : ''}`}
+                                onClick={() => setTheme('dark')}
+                            >
+                                <Moon size={15} /> Dark
+                            </button>
+                            <button
+                                type="button"
+                                className={`theme-choice-btn ${theme === 'light' ? 'active' : ''}`}
+                                onClick={() => setTheme('light')}
+                            >
+                                <Sun size={15} /> White
+                            </button>
+                        </div>
                     </div>
                 </div>
 

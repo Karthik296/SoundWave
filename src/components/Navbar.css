@@ -289,7 +289,8 @@
     transform: scale(1.02);
 }
 
-.whatsnew-nav-btn {
+.whatsnew-nav-btn,
+.theme-nav-btn {
     position: relative;
     width: 36px;
     height: 36px;
@@ -306,7 +307,8 @@
     transition: background 0.15s, transform 0.15s;
 }
 
-.whatsnew-nav-btn:hover {
+.whatsnew-nav-btn:hover,
+.theme-nav-btn:hover {
     background: rgba(255, 255, 255, 0.16);
     transform: scale(1.05);
 }
@@ -336,7 +338,7 @@
     }
 
     .navbar-right {
-        gap: 8px;
+        gap: 6px;
     }
 
     .nav-arrow {
@@ -351,6 +353,7 @@
     .navbar-search-pill {
         width: auto;
         flex: 1;
+        min-width: 90px;
         height: 34px;
         margin-left: 0;
         padding: 0 11px;
@@ -369,7 +372,8 @@
         font-size: 16px;
     }
 
-    .whatsnew-nav-btn {
+    .whatsnew-nav-btn,
+    .theme-nav-btn {
         width: 34px;
         height: 34px;
     }

@@ -1,0 +1,743 @@
+/* ── SoundWave Crisp White / Light Theme ───────────────────────────────────── */
+
+[data-theme="light"] {
+    --green: #16a34a;
+    --green-light: #1db954;
+    --bg: #f1f3f6;
+    --bg-elevated: #ffffff;
+    --bg-card: #ffffff;
+    --bg-highlight: #eef1f5;
+    --border-subtle: rgba(15, 23, 42, 0.09);
+    --text: #0f172a;
+    --text-sub: #475569;
+    --text-muted: #64748b;
+}
+
+[data-theme="light"] html,
+html[data-theme="light"],
+[data-theme="light"] body,
+[data-theme="light"] .app-layout {
+    background: #f1f3f6;
+    color: #0f172a;
+}
+
+[data-theme="light"] .main-area {
+    background: radial-gradient(circle at 20% 0%, rgba(22, 163, 74, 0.08) 0%, transparent 45%), #ffffff;
+    border-color: rgba(15, 23, 42, 0.09);
+}
+
+/* ── Sidebar & Mobile Floating Capsule Dock ────────────────────────────────── */
+[data-theme="light"] .sidebar-top-panel,
+[data-theme="light"] .sidebar-bottom-panel {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.09);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme="light"] .logo-text,
+[data-theme="light"] .user-name,
+[data-theme="light"] .sidebar-liked-title {
+    color: #0f172a;
+}
+
+[data-theme="light"] .sidebar-hd-pill {
+    background: rgba(22, 163, 74, 0.12);
+    color: #15803d;
+    border-color: rgba(22, 163, 74, 0.3);
+}
+
+[data-theme="light"] .nav-item,
+[data-theme="light"] .lang-item,
+[data-theme="light"] .sidebar-section-title,
+[data-theme="light"] .sidebar-liked-sub {
+    color: #475569;
+}
+
+[data-theme="light"] .nav-item:hover,
+[data-theme="light"] .lang-item:hover {
+    color: #0f172a;
+    background: rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="light"] .nav-item.active,
+[data-theme="light"] .lang-item.active {
+    color: #15803d;
+    background: rgba(22, 163, 74, 0.12);
+}
+
+[data-theme="light"] .sidebar-liked-row {
+    background: rgba(15, 23, 42, 0.03);
+    border-color: rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .sidebar-liked-row:hover {
+    background: rgba(22, 163, 74, 0.09);
+}
+
+[data-theme="light"] .lang-code-pill {
+    background: rgba(15, 23, 42, 0.06);
+    border-color: rgba(15, 23, 42, 0.1);
+    color: #334155;
+}
+
+[data-theme="light"] .sidebar-bottom {
+    border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+@media (max-width: 768px) {
+    [data-theme="light"] .main-area {
+        background: #f8fafc;
+    }
+
+    [data-theme="light"] .sidebar {
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    [data-theme="light"] .mobile-nav .nav-item {
+        color: #475569;
+    }
+
+    [data-theme="light"] .mobile-nav .nav-item:hover {
+        color: #0f172a;
+    }
+
+    [data-theme="light"] .mobile-nav .nav-item.active {
+        color: #15803d;
+        background: rgba(22, 163, 74, 0.14);
+        box-shadow: inset 0 0 0 1px rgba(22, 163, 74, 0.25);
+    }
+
+    [data-theme="light"] .mobile-nav-avatar {
+        border-color: rgba(15, 23, 42, 0.2);
+    }
+}
+
+/* ── Top Navbar ────────────────────────────────────────────────────────────── */
+[data-theme="light"] .navbar {
+    background: rgba(255, 255, 255, 0.92);
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+
+@media (max-width: 768px) {
+    [data-theme="light"] .navbar {
+        background: rgba(255, 255, 255, 0.96);
+    }
+}
+
+[data-theme="light"] .nav-arrow,
+[data-theme="light"] .whatsnew-nav-btn,
+[data-theme="light"] .theme-nav-btn {
+    background: rgba(15, 23, 42, 0.06);
+    border-color: rgba(15, 23, 42, 0.1);
+    color: #0f172a;
+}
+
+[data-theme="light"] .nav-arrow:hover,
+[data-theme="light"] .whatsnew-nav-btn:hover,
+[data-theme="light"] .theme-nav-btn:hover {
+    background: rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="light"] .navbar-search-pill {
+    background: rgba(15, 23, 42, 0.06);
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #475569;
+}
+
+[data-theme="light"] .navbar-search-pill:focus-within {
+    background: #ffffff;
+    border-color: #16a34a;
+}
+
+[data-theme="light"] .navbar-search-input {
+    color: #0f172a;
+}
+
+[data-theme="light"] .navbar-search-input::placeholder,
+[data-theme="light"] .navbar-search-ico {
+    color: #64748b;
+}
+
+[data-theme="light"] .navbar-search-clear {
+    background: rgba(15, 23, 42, 0.12);
+    color: #0f172a;
+}
+
+[data-theme="light"] .navbar-search-kbd {
+    background: rgba(15, 23, 42, 0.08);
+    color: #475569;
+}
+
+[data-theme="light"] .install-nav-btn {
+    background: rgba(22, 163, 74, 0.12);
+    border-color: rgba(22, 163, 74, 0.4);
+    color: #15803d;
+}
+
+[data-theme="light"] .nav-user {
+    background: rgba(15, 23, 42, 0.06);
+    border-color: rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="light"] .nav-user:hover {
+    background: rgba(15, 23, 42, 0.11);
+}
+
+[data-theme="light"] .nav-username {
+    color: #0f172a;
+}
+
+[data-theme="light"] .nav-dropdown-icon {
+    color: #64748b;
+}
+
+[data-theme="light"] .nav-dropdown-menu {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.15);
+}
+
+[data-theme="light"] .dropdown-item {
+    color: #1e293b;
+}
+
+[data-theme="light"] .dropdown-item:hover {
+    background: rgba(15, 23, 42, 0.06);
+    color: #0f172a;
+}
+
+[data-theme="light"] .btn-outline {
+    border-color: rgba(15, 23, 42, 0.25);
+    color: #0f172a;
+}
+
+[data-theme="light"] .btn-filled {
+    background: #0f172a;
+    color: #ffffff;
+}
+
+/* ── Home, Hero, Quick Picks, SongCards ────────────────────────────────────── */
+[data-theme="light"] .greeting-heading,
+[data-theme="light"] .section-title,
+[data-theme="light"] .quick-pick-title,
+[data-theme="light"] .song-card-name {
+    color: #0f172a;
+}
+
+[data-theme="light"] .quick-pick-sub,
+[data-theme="light"] .song-card-artist,
+[data-theme="light"] .section-more-btn {
+    color: #475569;
+}
+
+[data-theme="light"] .quick-pick-card {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme="light"] .quick-pick-card:hover,
+[data-theme="light"] .quick-pick-card.active {
+    background: #f1f5f9;
+    border-color: rgba(22, 163, 74, 0.35);
+}
+
+[data-theme="light"] .quick-pick-card.active .quick-pick-title,
+[data-theme="light"] .song-card.active .song-card-name {
+    color: #15803d;
+}
+
+[data-theme="light"] .song-card {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme="light"] .song-card:hover {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.15);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .song-img-placeholder {
+    background: #e2e8f0;
+    color: #64748b;
+}
+
+[data-theme="light"] .song-options-btn--row {
+    color: #475569;
+}
+
+[data-theme="light"] .song-options-menu {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+}
+
+[data-theme="light"] .song-menu-title {
+    color: #0f172a;
+}
+
+[data-theme="light"] .song-menu-sub {
+    color: #64748b;
+}
+
+[data-theme="light"] .song-menu-header {
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .song-options-menu button {
+    color: #1e293b;
+}
+
+[data-theme="light"] .song-options-menu button:hover {
+    background: rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="light"] .lang-filter-chip,
+[data-theme="light"] .talent-role-tab,
+[data-theme="light"] .talent-pill-btn {
+    background: rgba(15, 23, 42, 0.05);
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #334155;
+}
+
+[data-theme="light"] .lang-filter-chip:hover,
+[data-theme="light"] .talent-pill-btn:hover {
+    background: rgba(22, 163, 74, 0.12);
+    color: #0f172a;
+}
+
+[data-theme="light"] .lang-filter-chip.active {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+}
+
+[data-theme="light"] .talent-role-tab.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #ffffff;
+}
+
+[data-theme="light"] .section-icon-accent,
+[data-theme="light"] .section-subtitle,
+[data-theme="light"] .search-sec-icon,
+[data-theme="light"] .search-see-all {
+    color: #15803d;
+}
+
+[data-theme="light"] .section-lang-badge {
+    color: #15803d;
+    background: rgba(22, 163, 74, 0.12);
+    border-color: rgba(22, 163, 74, 0.3);
+}
+
+/* Keep Hero Spotlight bright white text inside dark blurred cover overlay */
+[data-theme="light"] .hero-banner .hero-title,
+[data-theme="light"] .hero-banner .hero-secondary-btn,
+[data-theme="light"] .cat-feature-label,
+[data-theme="light"] .browse-label {
+    color: #ffffff;
+}
+
+[data-theme="light"] .hero-banner .hero-artist {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* ── Search, Album, Artist, Language, Category, Library, Account, Login ───── */
+[data-theme="light"] .search-heading,
+[data-theme="light"] .search-browse h2,
+[data-theme="light"] .search-group-head h3,
+[data-theme="light"] .album-card-name,
+[data-theme="light"] .artist-card-name,
+[data-theme="light"] .talent-name,
+[data-theme="light"] .row-name,
+[data-theme="light"] .liked-name,
+[data-theme="light"] .library-hero-meta h1,
+[data-theme="light"] .library-empty h2,
+[data-theme="light"] .login-title {
+    color: #0f172a;
+}
+
+[data-theme="light"] .search-box {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.14);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="light"] .search-input {
+    color: #0f172a;
+}
+
+[data-theme="light"] .search-clear {
+    background: rgba(15, 23, 42, 0.1);
+    color: #0f172a;
+}
+
+[data-theme="light"] .star-chip,
+[data-theme="light"] .recent-chip-wrap,
+[data-theme="light"] .tab-btn,
+[data-theme="light"] .lang-tab-btn,
+[data-theme="light"] .talent-card,
+[data-theme="light"] .load-more-btn {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #1e293b;
+}
+
+[data-theme="light"] .tab-btn.active,
+[data-theme="light"] .lang-tab-btn.active {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+}
+
+[data-theme="light"] .tab-btn.active .tab-count {
+    background: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+
+[data-theme="light"] .tab-count {
+    background: rgba(15, 23, 42, 0.08);
+    color: #475569;
+}
+
+[data-theme="light"] .album-card:hover,
+[data-theme="light"] .artist-card:hover,
+[data-theme="light"] .song-row:hover,
+[data-theme="light"] .liked-row:hover,
+[data-theme="light"] .talent-card:hover {
+    background: rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="light"] .album-card-year,
+[data-theme="light"] .artist-card-type,
+[data-theme="light"] .row-artist,
+[data-theme="light"] .row-dur,
+[data-theme="light"] .row-num,
+[data-theme="light"] .liked-artist,
+[data-theme="light"] .liked-num,
+[data-theme="light"] .talent-role,
+[data-theme="light"] .library-empty p {
+    color: #475569;
+}
+
+[data-theme="light"] .album-header {
+    background: linear-gradient(180deg, #e2e8f0 0%, #ffffff 100%);
+}
+
+[data-theme="light"] .album-name,
+[data-theme="light"] .album-type,
+[data-theme="light"] .album-info {
+    color: #0f172a;
+}
+
+[data-theme="light"] .lang-page,
+[data-theme="light"] .category-page,
+[data-theme="light"] .account-page {
+    background: #f8fafc;
+}
+
+[data-theme="light"] .lang-title,
+[data-theme="light"] .lang-type,
+[data-theme="light"] .lang-desc,
+[data-theme="light"] .category-title,
+[data-theme="light"] .category-type,
+[data-theme="light"] .category-desc {
+    color: #0f172a;
+    text-shadow: none;
+}
+
+[data-theme="light"] .library-hero {
+    background: linear-gradient(180deg, rgba(22, 163, 74, 0.16) 0%, #ffffff 100%);
+}
+
+[data-theme="light"] .library-hero-type {
+    color: #15803d;
+}
+
+[data-theme="light"] .library-hero-meta p {
+    color: #475569;
+}
+
+[data-theme="light"] .library-hero-meta strong {
+    color: #0f172a;
+}
+
+[data-theme="light"] .lib-shuffle-btn {
+    border-color: rgba(15, 23, 42, 0.2);
+    color: #0f172a;
+}
+
+[data-theme="light"] .account-header-bg {
+    background: linear-gradient(135deg, #cbd5e1 0%, #f8fafc 100%);
+}
+
+[data-theme="light"] .account-name,
+[data-theme="light"] .account-label,
+[data-theme="light"] .account-email {
+    color: #0f172a;
+    text-shadow: none;
+}
+
+[data-theme="light"] .account-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="light"] .account-card:hover {
+    background: #ffffff;
+}
+
+[data-theme="light"] .account-card h3,
+[data-theme="light"] .highlight,
+[data-theme="light"] .stat-label {
+    color: #0f172a;
+}
+
+[data-theme="light"] .subtext {
+    color: #475569;
+}
+
+[data-theme="light"] .edit-profile-btn,
+[data-theme="light"] .outline-btn,
+[data-theme="light"] .cancel-btn {
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.25);
+}
+
+[data-theme="light"] .edit-input {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.18);
+    color: #0f172a;
+}
+
+[data-theme="light"] .login-page {
+    background: linear-gradient(135deg, #eef2f6 0%, #e2e8f0 100%);
+}
+
+[data-theme="light"] .login-card {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.1);
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="light"] .guest-btn,
+[data-theme="light"] .form-group label {
+    color: #0f172a;
+    border-color: rgba(15, 23, 42, 0.2);
+}
+
+[data-theme="light"] .form-group input {
+    background: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.15);
+    color: #0f172a;
+}
+
+/* ── Mini Player, Queue & Modals (Keep Expanded Player Dark Blurry Canvas) ─ */
+[data-theme="light"] .player:not(.player--expanded) {
+    background: rgba(255, 255, 255, 0.96);
+    border-top: 1px solid rgba(15, 23, 42, 0.1);
+    box-shadow: 0 8px 28px rgba(15, 23, 42, 0.12);
+}
+
+@media (max-width: 768px) {
+    [data-theme="light"] .player:not(.player--expanded) {
+        background: rgba(255, 255, 255, 0.97);
+        border: 1px solid rgba(15, 23, 42, 0.1);
+        box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+    }
+
+    [data-theme="light"] .player:not(.player--expanded) .play-btn {
+        color: #0f172a !important;
+    }
+
+    [data-theme="light"] .player:not(.player--expanded) .progress-track {
+        background: rgba(15, 23, 42, 0.12);
+    }
+
+    [data-theme="light"] .player:not(.player--expanded) .progress-fill {
+        background: #16a34a;
+    }
+}
+
+[data-theme="light"] .player--empty {
+    color: #475569;
+}
+
+[data-theme="light"] .player:not(.player--expanded) .player-song-name {
+    color: #0f172a;
+}
+
+[data-theme="light"] .player:not(.player--expanded) .player-artist,
+[data-theme="light"] .player:not(.player--expanded) .time-label,
+[data-theme="light"] .player:not(.player--expanded) .ctrl-btn,
+[data-theme="light"] .player:not(.player--expanded) .queue-toggle-btn,
+[data-theme="light"] .player:not(.player--expanded) .download-song-btn,
+[data-theme="light"] .player:not(.player--expanded) .spatial-toggle-btn {
+    color: #475569;
+}
+
+[data-theme="light"] .player:not(.player--expanded) .play-btn {
+    background: #0f172a;
+    color: #ffffff !important;
+}
+
+[data-theme="light"] .player:not(.player--expanded) .mini-preset-pill {
+    background: rgba(15, 23, 42, 0.06);
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #1e293b;
+}
+
+[data-theme="light"] .player:not(.player--expanded) .mini-preset-pill.active {
+    background: rgba(22, 163, 74, 0.14);
+    border-color: rgba(22, 163, 74, 0.4);
+    color: #15803d;
+}
+
+[data-theme="light"] .player:not(.player--expanded) .progress-track,
+[data-theme="light"] .player:not(.player--expanded) .vol-slider {
+    background: rgba(15, 23, 42, 0.16);
+}
+
+[data-theme="light"] .queue-panel {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+}
+
+[data-theme="light"] .queue-header {
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+}
+
+[data-theme="light"] .queue-item-name {
+    color: #0f172a;
+}
+
+[data-theme="light"] .queue-item-artist,
+[data-theme="light"] .queue-empty {
+    color: #64748b;
+}
+
+[data-theme="light"] .queue-item:hover {
+    background: rgba(15, 23, 42, 0.05);
+}
+
+/* Equalizer, Welcome Note, Install & Update Prompts */
+[data-theme="light"] .eq-panel,
+[data-theme="light"] .welcome-modal,
+[data-theme="light"] .pwa-toast,
+[data-theme="light"] .install-prompt-banner,
+[data-theme="light"] .spatial-panel {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.12);
+    color: #0f172a;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+}
+
+[data-theme="light"] .eq-title,
+[data-theme="light"] .welcome-heading,
+[data-theme="light"] .welcome-feature-title,
+[data-theme="light"] .pwa-message,
+[data-theme="light"] .pwa-feature-title,
+[data-theme="light"] .install-text h4,
+[data-theme="light"] .spatial-header h2 {
+    color: #0f172a;
+}
+
+[data-theme="light"] .welcome-tagline,
+[data-theme="light"] .welcome-account-email,
+[data-theme="light"] .welcome-feature-desc,
+[data-theme="light"] .pwa-desc,
+[data-theme="light"] .pwa-feature-desc,
+[data-theme="light"] .install-text p,
+[data-theme="light"] .spatial-desc,
+[data-theme="light"] .band-freq {
+    color: #475569;
+}
+
+[data-theme="light"] .preset-btn,
+[data-theme="light"] .info-chip,
+[data-theme="light"] .welcome-feature-card,
+[data-theme="light"] .pwa-features-list,
+[data-theme="light"] .spatial-btn {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.1);
+    color: #334155;
+}
+
+[data-theme="light"] .preset-btn.active {
+    background: rgba(22, 163, 74, 0.14);
+    border-color: #16a34a;
+    color: #15803d;
+}
+
+[data-theme="light"] .eq-close,
+[data-theme="light"] .welcome-close-btn {
+    background: rgba(15, 23, 42, 0.08);
+    color: #0f172a;
+}
+
+[data-theme="light"] .welcome-logos-section {
+    background: #f1f5f9;
+    border-color: rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="light"] .welcome-mail-status {
+    background: rgba(22, 163, 74, 0.12);
+    color: #14532d;
+}
+
+[data-theme="light"] .dismiss-btn,
+[data-theme="light"] .pwa-close {
+    color: #475569;
+    border-color: rgba(15, 23, 42, 0.2);
+}
+
+/* ── Theme Toggle Segmented Control (Account Page) ─────────────────────────── */
+.theme-choice-group {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.theme-choice-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #d4d4d8;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.theme-choice-btn.active {
+    background: #1db954;
+    border-color: #1db954;
+    color: #000000;
+}
+
+[data-theme="light"] .theme-choice-btn {
+    border-color: rgba(15, 23, 42, 0.14);
+    background: #f1f5f9;
+    color: #334155;
+}
+
+[data-theme="light"] .theme-choice-btn.active {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+}

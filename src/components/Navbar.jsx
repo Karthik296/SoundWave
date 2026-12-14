@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Search, Bell, Download, Sparkles, User, LogOut, ChevronDown, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, Bell, Download, Sparkles, User, LogOut, ChevronDown, X, Sun, Moon } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import { APP_VERSION } from './PWAUpdatePrompt';
 import './Navbar.css';
 
@@ -23,6 +24,7 @@ export default function Navbar() {
     const dropdownRef = useRef(null);
     const searchInputRef = useRef(null);
     const { user, logout, openWelcomeNote } = useAuth();
+    const { theme, toggleTheme } = useTheme();
     const navSearchQuery = location.pathname === '/search'
         ? (new URLSearchParams(location.search).get('q') || '')
         : '';
@@ -133,6 +135,14 @@ export default function Navbar() {
             </div>
             <div className="navbar-right">
                 <button
+                    className="theme-nav-btn"
+                    onClick={toggleTheme}
+                    title={theme === 'light' ? 'Switch to Dark Theme' : 'Switch to White Theme'}
+                    aria-label={theme === 'light' ? 'Switch to Dark Theme' : 'Switch to White Theme'}
+                >
+                    {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+                </button>
+                <button
                     className="whatsnew-nav-btn"
                     onClick={() => window.dispatchEvent(new Event('soundwave-open-whatsnew'))}
                     title="What's New in SoundWave"
@@ -173,6 +183,13 @@ export default function Navbar() {
 
                         {showDropdown && (
                             <div className="nav-dropdown-menu">
+                                <button className="dropdown-item" onClick={() => {
+                                    setShowDropdown(false);
+                                    toggleTheme();
+                                }}>
+                                    {theme === 'light' ? <Moon size={14} /> : <Sun size={14} />}
+                                    {theme === 'light' ? 'Dark Theme' : 'White Theme'}
+                                </button>
                                 <button className="dropdown-item" onClick={() => {
                                     setShowDropdown(false);
                                     openWelcomeNote?.();
