@@ -305,8 +305,8 @@
   .sidebar {
     position: fixed;
     bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    left: 14px;
-    right: 14px;
+    left: max(14px, env(safe-area-inset-left, 14px));
+    right: max(14px, env(safe-area-inset-right, 14px));
     width: auto;
     min-width: 0;
     height: 58px;

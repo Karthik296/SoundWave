@@ -729,3 +729,27 @@
         width: 140px;
     }
 }
+
+@media (max-width: 400px) {
+    .hero-spotlight-wrap {
+        padding: 10px 10px 4px;
+    }
+
+    .hero-banner {
+        min-height: 168px;
+        padding: 14px 12px;
+    }
+
+    .hero-art-card {
+        width: 82px;
+        height: 82px;
+    }
+
+    .hero-title {
+        font-size: 17.5px;
+    }
+
+    .home-sections {
+        padding: 14px 12px 0;
+    }
+}

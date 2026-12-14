@@ -668,8 +668,8 @@
 .player.player--expanded {
     position: fixed;
     inset: 0;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     height: 100dvh;
     padding: 0;
     background: #121212;
@@ -1058,8 +1058,8 @@
 
   .player:not(.player--expanded) {
     bottom: calc(76px + env(safe-area-inset-bottom, 0px)); /* Float cleanly above capsule dock */
-    left: 14px;
-    right: 14px;
+    left: max(14px, env(safe-area-inset-left, 14px));
+    right: max(14px, env(safe-area-inset-right, 14px));
     width: auto;
     height: 56px;
     padding: 0 12px;
@@ -1524,23 +1524,25 @@
   }
 
   .player-expanded-layout {
-    padding: max(12px, env(safe-area-inset-top, 12px)) 20px max(24px, env(safe-area-inset-bottom, 24px)) 20px;
+    padding: max(10px, env(safe-area-inset-top, 10px)) max(16px, env(safe-area-inset-right, 16px)) max(16px, env(safe-area-inset-bottom, 16px)) max(16px, env(safe-area-inset-left, 16px));
     height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
     justify-content: space-between;
   }
 
   .expanded-topbar {
-    padding-top: 8px;
+    padding-top: 6px;
     padding-bottom: 4px;
     margin-bottom: 0;
   }
 
-  /* Make Cover perfectly responsive like Spotify */
+  /* Make Cover perfectly responsive across compact SE & tall Pro Max phones */
   .expanded-cover-wrap {
-    flex: 1; /* Takes all remaining vertical space safely */
+    flex: 1;
     min-height: 0;
     width: 100%;
-    margin: 8px 0;
+    margin: 6px 0;
     padding: 4px 0;
     display: flex;
     align-items: center;
@@ -1548,48 +1550,48 @@
   }
   
   .expanded-cover-img, .expanded-cover-placeholder {
-    width: min(76vw, 38dvh, 320px) !important;
-    height: min(76vw, 38dvh, 320px) !important;
+    width: min(74vw, 35dvh, 320px) !important;
+    height: min(74vw, 35dvh, 320px) !important;
     max-width: 100% !important;
     aspect-ratio: 1 / 1;
     object-fit: cover;
     border-radius: 14px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-    animation: none; /* disable hover scale */
+    animation: none;
   }
 
   .expanded-cover-img:hover, .expanded-cover-img.playing {
-    transform: none; /* disable hover scale on mobile */
+    transform: none;
     animation: none;
   }
 
   .expanded-song-info {
-    margin-bottom: 20px;
+    margin-bottom: clamp(10px, 2dvh, 18px);
     padding-bottom: 0;
     animation: none;
   }
 
   .expanded-song-name {
-    font-size: 22px;
+    font-size: clamp(18px, 5vw, 22px);
     font-weight: 700;
   }
 
   .expanded-song-artist {
-    font-size: 16px;
+    font-size: clamp(13.5px, 3.8vw, 16px);
     color: #b3b3b3;
     margin-top: 4px;
   }
 
   .exp-like {
-    font-size: 28px;
+    font-size: 26px;
     opacity: 1;
   }
 
-  /* Progress Bar Tweaks: Time labels below the bar just like Spotify */
+  /* Progress Bar Tweaks */
   .expanded-progress {
-    margin-bottom: 24px;
+    margin-bottom: clamp(12px, 2.2dvh, 22px);
     position: relative;
-    padding-bottom: 20px;
+    padding-bottom: 18px;
     animation: none;
   }
 
@@ -1618,13 +1620,13 @@
   .expanded-controls {
     justify-content: space-between;
     padding: 0;
-    margin-bottom: 32px;
+    margin-bottom: clamp(12px, 2.6dvh, 26px);
     animation: none;
   }
 
   .expanded-controls .play-btn {
-    width: 64px;
-    height: 64px;
+    width: clamp(54px, 7.5dvh, 64px);
+    height: clamp(54px, 7.5dvh, 64px);
     font-size: 24px;
   }
 

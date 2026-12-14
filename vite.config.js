@@ -68,10 +68,11 @@ export default defineConfig({
         description: 'Global Music Application with 3D Spatial Audio',
         start_url: '/',
         scope: '/',
-        theme_color: '#000000',
-        background_color: '#000000',
+        theme_color: '#050507',
+        background_color: '#050507',
         display: 'standalone',
-        orientation: 'portrait-primary',
+        display_override: ['standalone', 'fullscreen'],
+        orientation: 'any',
         categories: ['music', 'entertainment'],
         icons: [
           {

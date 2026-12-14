@@ -2,10 +2,14 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.5.6';
+export const APP_VERSION = '2.5.7';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.5.7': [
+        { icon: '📲', title: 'Adaptive Full-Screen Fit (All Phone Models)', desc: 'Edge-to-edge 100dvh root layout, notch/punch-hole safe areas & fluid clamp sizing from compact SE to flagship Ultra phones.' },
+        { icon: '💊', title: 'Floating Capsule Dock', desc: 'Sleek 4-tab floating capsule navigation with Home, Search, Library & Profile Avatar.' },
+    ],
     '2.5.6': [
         { icon: '💊', title: 'Floating Capsule Bottom Dock', desc: 'Sleek floating pill navigation bar with Home, Search, Library & Profile Avatar tabs + matching floating mini-player.' },
         { icon: '🧭', title: 'Navbar & WelcomeNote Polish', desc: 'Fixed top search/bell alignment and full-screen WelcomeNote mobile fit.' },

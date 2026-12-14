@@ -324,7 +324,7 @@
 
 @media (max-width: 768px) {
     .navbar {
-        padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 10px 12px;
+        padding: max(10px, env(safe-area-inset-top, 10px)) max(12px, env(safe-area-inset-right, 12px)) 10px max(12px, env(safe-area-inset-left, 12px));
         gap: 8px;
         background: rgba(13, 13, 17, 0.96);
         backdrop-filter: none;
