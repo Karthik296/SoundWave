@@ -1,5 +1,5 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import { AuthProvider } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { PlayerProvider } from './context/PlayerContext';
@@ -20,11 +20,23 @@ import InstallPrompt from './components/InstallPrompt';
 import PWAUpdatePrompt from './components/PWAUpdatePrompt';
 import WelcomeNote from './components/WelcomeNote';
 
+function ScrollToTop() {
+  const { pathname, search } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    document.querySelector('.page-content')?.scrollTo({ top: 0, left: 0 });
+  }, [pathname, search]);
+  return null;
+}
+
 export default function App() {
   const [showIntro, setShowIntro] = useState(true);
 
   return (
     <BrowserRouter>
+      <ScrollToTop />
       {showIntro && <IntroScreen onComplete={() => setShowIntro(false)} />}
       <ThemeProvider>
         <AuthProvider>

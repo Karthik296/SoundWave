@@ -2,10 +2,14 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.5.9';
+export const APP_VERSION = '2.6.0';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.6.0': [
+        { icon: '🌏', title: 'Apple Music-Style Language Hubs', desc: 'Opening Telugu, Hindi, Tamil or any language now starts at the top with Editorial Spotlights, Top Songs Charts, New Releases & Curated Moods.' },
+        { icon: '☀️', title: 'White & Dark Theme Switcher', desc: 'Switch between White Mode & Dark Mode anytime from the Navbar or Account page.' },
+    ],
     '2.5.9': [
         { icon: '☀️', title: 'White & Dark Theme Switcher', desc: 'Switch anytime between crisp White Mode and Dark Mode from the top bar Sun/Moon button or Account Settings.' },
         { icon: '📱', title: 'iPhone Full-Screen Polish', desc: 'Native scroll bar collapse in Safari & zero tap-to-zoom on mobile search inputs.' },

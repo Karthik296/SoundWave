@@ -1,349 +1,558 @@
-import { useEffect, useState, useCallback } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
+import {
+    Play, Shuffle, ChevronRight, Download, Disc3, ArrowLeft, Music2, Sparkles, User,
+} from 'lucide-react';
 import {
     getSongsByLanguage,
     getSongsByCategory,
     getSongsByPerson,
+    searchAlbums,
+    getSongImage,
     CATEGORIES,
     LANGUAGE_TALENT,
 } from '../services/saavnApi';
+import { usePlayer } from '../context/PlayerContext';
 import SongCard from '../components/SongCard';
 import './LanguagePage.css';
 
 const LANG_META = {
-    hindi: { label: 'Hindi', flag: '🇮🇳', color: '#ff6b35', desc: 'Bollywood hits, folk & more' },
-    telugu: { label: 'Telugu', flag: '🎵', color: '#f7931e', desc: 'Tollywood beats & classics' },
-    tamil: { label: 'Tamil', flag: '🎶', color: '#e84855', desc: 'Kollywood & Carnatic melodies' },
-    kannada: { label: 'Kannada', flag: '🌸', color: '#3bceac', desc: 'Sandalwood & folk rhythms' },
-    malayalam: { label: 'Malayalam', flag: '🌴', color: '#0ead69', desc: 'Mollywood & devotional songs' },
-    punjabi: { label: 'Punjabi', flag: '🌟', color: '#ffbe0b', desc: 'Bhangra, pop & folk' },
-    english: { label: 'English', flag: '🎸', color: '#8338ec', desc: 'International pop & rock' },
-    bengali: { label: 'Bengali', flag: '🎺', color: '#fb5607', desc: 'Rabindra sangit & modern' },
-    marathi: { label: 'Marathi', flag: '🪘', color: '#06d6a0', desc: 'Lavani, natyasangeet & pop' },
-    bhojpuri: { label: 'Bhojpuri', flag: '🎷', color: '#ef476f', desc: 'Folk, dance & celebration' },
-};
-// Map realistic hero images to the categories (Global Fallbacks)
-const defaultHeroImages = {
-    'latest': 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=500&auto=format&fit=crop&q=60',
-    'top': 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=500&auto=format&fit=crop&q=60',
-    'party': 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=500&auto=format&fit=crop&q=60',
-    'love': 'https://images.unsplash.com/photo-1518621736915-f3b1c41bfd00?w=500&auto=format&fit=crop&q=60',
-    'devotional': 'https://images.unsplash.com/photo-1507676184212-d0330a156f97?w=500&auto=format&fit=crop&q=60',
-    'mass': 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=500&auto=format&fit=crop&q=60',
-    'sad': 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=500&auto=format&fit=crop&q=60',
-    'folk': 'https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=500&auto=format&fit=crop&q=60',
-    'melody': 'https://images.unsplash.com/photo-1445985543470-41fbf5c50402?w=500&auto=format&fit=crop&q=60',
-    'peppy': 'https://images.unsplash.com/photo-1525362081669-2b476bb628c3?w=500&auto=format&fit=crop&q=60',
+    hindi: { label: 'Hindi', color: '#e11d48', desc: 'Bollywood hits, Indie pop & spatial mixes' },
+    telugu: { label: 'Telugu', color: '#f59e0b', desc: 'Tollywood chartbusters, latest soundtracks & mass beats' },
+    tamil: { label: 'Tamil', color: '#ef4444', desc: 'Kollywood hits, Anirudh anthems & melodies' },
+    kannada: { label: 'Kannada', color: '#14b8a6', desc: 'Sandalwood hits, folk & acoustic gems' },
+    malayalam: { label: 'Malayalam', color: '#10b981', desc: 'Mollywood indie, soulful melodies & film scores' },
+    punjabi: { label: 'Punjabi', color: '#eab308', desc: 'Bhangra bangers, global pop & hip-hop' },
+    english: { label: 'English', color: '#8b5cf6', desc: 'Global Top 50, Spatial Pop & R&B' },
+    bengali: { label: 'Bengali', color: '#f97316', desc: 'Modern Bengali hits, indie & classics' },
+    marathi: { label: 'Marathi', color: '#06b6d4', desc: 'Marathi film hits, DJ beats & classics' },
+    bhojpuri: { label: 'Bhojpuri', color: '#ec4899', desc: 'Trending dance, folk & festive hits' },
 };
 
-// Language specific imagery overrides
-const langHeroImages = {
-    'hindi': {
-        'party': 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=500&auto=format&fit=crop&q=60',
-        'love': 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=500&auto=format&fit=crop&q=60',
-        'devotional': 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=500&auto=format&fit=crop&q=60',
-        'folk': 'https://images.unsplash.com/photo-1528645602411-ed0059b02fcb?w=500&auto=format&fit=crop&q=60',
-        'mass': 'https://images.unsplash.com/photo-1533174000223-b6d3e8e12b7f?w=500&auto=format&fit=crop&q=60',
-    },
-    'telugu': {
-        'party': 'https://images.unsplash.com/photo-1533174000223-b6d3e8e12b7f?w=500&auto=format&fit=crop&q=60',
-        'love': 'https://images.unsplash.com/photo-1474552226712-ac0f0961a954?w=500&auto=format&fit=crop&q=60',
-        'devotional': 'https://images.unsplash.com/photo-1600080352277-2e118ba8b6ef?w=500&auto=format&fit=crop&q=60',
-        'mass': 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=500&auto=format&fit=crop&q=60',
-        'melody': 'https://images.unsplash.com/photo-1445985543470-41fbf5c50402?w=500&auto=format&fit=crop&q=60',
-    },
-    'tamil': {
-        'devotional': 'https://images.unsplash.com/photo-1590050720468-21d15d6c8e54?w=500&auto=format&fit=crop&q=60',
-        'party': 'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=500&auto=format&fit=crop&q=60',
-        'mass': 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=500&auto=format&fit=crop&q=60',
-    },
-    'kannada': {
-        'devotional': 'https://images.unsplash.com/photo-1588666309990-d68f08e3d4a6?w=500&auto=format&fit=crop&q=60',
-        'party': 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=500&auto=format&fit=crop&q=60',
-    },
-    'malayalam': {
-        'sad': 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?w=500&auto=format&fit=crop&q=60',
-        'devotional': 'https://images.unsplash.com/photo-1544971587-b842c27f8e14?w=500&auto=format&fit=crop&q=60',
-        'love': 'https://images.unsplash.com/photo-1550983377-ce62e73fbf5e?w=500&auto=format&fit=crop&q=60',
-    },
-    'punjabi': {
-        'party': 'https://images.unsplash.com/photo-1533215160875-1a84f509e4de?w=500&auto=format&fit=crop&q=60',
-        'folk': 'https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=500&auto=format&fit=crop&q=60',
-        'peppy': 'https://images.unsplash.com/photo-1525362081669-2b476bb628c3?w=500&auto=format&fit=crop&q=60',
-    },
-    'english': {
-        'party': 'https://images.unsplash.com/photo-1470229722913-7c090bf8c0d1?w=500&auto=format&fit=crop&q=60',
-        'sad': 'https://images.unsplash.com/photo-1493225457124-a1a2a5f5f9e4?w=500&auto=format&fit=crop&q=60'
-    },
-    'bengali': {
-        'folk': 'https://images.unsplash.com/photo-1460723237483-7a6dc9d0b212?w=500&auto=format&fit=crop&q=60',
-        'devotional': 'https://images.unsplash.com/photo-1557053910-d021f1d16ff6?w=500&auto=format&fit=crop&q=60'
-    },
-    'marathi': {
-        'party': 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=500&auto=format&fit=crop&q=60',
-        'devotional': 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?w=500&auto=format&fit=crop&q=60'
-    },
-    'bhojpuri': {
-        'party': 'https://images.unsplash.com/photo-1543791998-3507df0a7164?w=500&auto=format&fit=crop&q=60',
-        'mass': 'https://images.unsplash.com/photo-1533174000223-b6d3e8e12b7f?w=500&auto=format&fit=crop&q=60',
-    }
-};
+const CURATED_MOODS = [
+    { id: 'latest', title: 'Latest Releases', subtitle: 'Freshly dropped soundtracks', accent: '#1db954' },
+    { id: 'top', title: 'Top Charts', subtitle: 'Most played tracks right now', accent: '#3b82f6' },
+    { id: 'love', title: 'Love & Romance', subtitle: 'Heartfelt acoustic & film ballads', accent: '#ec4899' },
+    { id: 'mass', title: 'Mass & Dance', subtitle: 'High-energy beats & theatre anthems', accent: '#f97316' },
+    { id: 'melody', title: 'Pure Melodies', subtitle: 'Soothing late-night listening', accent: '#8b5cf6' },
+    { id: 'party', title: 'Party Anthems', subtitle: 'Club & weekend bangers', accent: '#eab308' },
+    { id: 'devotional', title: 'Devotional', subtitle: 'Peaceful spiritual & classical', accent: '#14b8a6' },
+    { id: 'sad', title: 'Heartbreak & Soul', subtitle: 'Deep emotional tracks', accent: '#64748b' },
+];
 
 export default function LanguagePage() {
     const { lang } = useParams();
     const [searchParams, setSearchParams] = useSearchParams();
-    const meta = LANG_META[lang] || { label: lang, flag: '🎵', color: '#1db954', desc: 'Music' };
-    const talent = LANGUAGE_TALENT[lang] || { heroes: [], heroines: [], directors: [] };
+    const navigate = useNavigate();
+    const { playSong, currentSong, downloadSong, downloadingIds, toggleShuffle } = usePlayer();
 
-    const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') || 'categories');
-    const [activeCategory, setActiveCategory] = useState(null);
-    const [activePerson, setActivePerson] = useState(null); // { name, role }
-    const [songs, setSongs] = useState([]);
-    const [loading, setLoading] = useState(false);
-    const [page, setPage] = useState(0);
-    const [hasMore, setHasMore] = useState(true);
-
-    const loadSongs = useCallback(async (cat, p, reset = false) => {
-        setLoading(true);
-        try {
-            const results = cat === 'all'
-                ? await getSongsByLanguage(lang, p, 30)
-                : await getSongsByCategory(lang, cat, p, 30);
-            setSongs(prev => reset ? results : [...prev, ...results]);
-            setHasMore(results.length === 30);
-        } catch (e) {
-            console.error(e);
-        } finally {
-            setLoading(false);
-        }
-    }, [lang]);
-
-    const loadPersonSongs = useCallback(async (personName, role, p, reset = false) => {
-        setLoading(true);
-        try {
-            const results = await getSongsByPerson(personName, role, lang, p, 30);
-            setSongs(prev => reset ? results : [...prev, ...results]);
-            setHasMore(results.length === 30);
-        } catch (e) {
-            console.error(e);
-        } finally {
-            setLoading(false);
-        }
-    }, [lang]);
-
-    // Sync when language or URL query params change (e.g. /language/telugu?tab=heroes&star=Prabhas)
-    useEffect(() => {
-        const paramTab = searchParams.get('tab') || 'categories';
-        const paramStar = searchParams.get('star');
-
-        setActiveTab(paramTab);
-        setActiveCategory(null);
-        setSongs([]);
-        setPage(0);
-        setHasMore(true);
-
-        if (paramStar && (paramTab === 'heroes' || paramTab === 'heroines' || paramTab === 'directors')) {
-            setActivePerson({ name: paramStar, role: paramTab });
-            loadPersonSongs(paramStar, paramTab, 0, true);
-        } else {
-            setActivePerson(null);
-        }
-    }, [lang, searchParams, loadPersonSongs]);
-
-    const handleCategoryClick = (catId) => {
-        setActivePerson(null);
-        setActiveCategory(catId);
-        setSongs([]);
-        setPage(0);
-        setHasMore(true);
-        loadSongs(catId, 0, true);
-    };
-
-    const handlePersonClick = (name, role) => {
-        setActiveCategory(null);
-        setActivePerson({ name, role });
-        setSongs([]);
-        setPage(0);
-        setHasMore(true);
-        setSearchParams({ tab: role, star: name });
-    };
-
-    const handleTabChange = (tabId) => {
-        setActiveTab(tabId);
-        setActiveCategory(null);
-        setActivePerson(null);
-        setSongs([]);
-        setSearchParams(tabId === 'categories' ? {} : { tab: tabId });
-    };
-
-    const loadMore = () => {
-        const next = page + 1;
-        setPage(next);
-        if (activePerson) {
-            loadPersonSongs(activePerson.name, activePerson.role, next, false);
-        } else {
-            loadSongs(activeCategory, next, false);
-        }
-    };
-
-    const activeCat = CATEGORIES.find(c => c.id === activeCategory);
-    const roleMeta = {
-        heroes: { label: 'Heroes', icon: '🕺' },
-        heroines: { label: 'Heroines', icon: '💃' },
-        directors: { label: 'Music Directors', icon: '🎼' },
-    };
-
-    const renderTalentGrid = (list, role) => (
-        <div className="talent-grid">
-            {list.map((name, idx) => (
-                <div
-                    key={name}
-                    className="talent-card"
-                    style={{ '--talent-hue': `${(idx * 37) % 360}deg` }}
-                    onClick={() => handlePersonClick(name, role)}
-                >
-                    <div className="talent-avatar">{name[0]}</div>
-                    <div className="talent-info">
-                        <div className="talent-name">{name}</div>
-                        <div className="talent-role">{roleMeta[role].icon} {meta.label}</div>
-                    </div>
-                </div>
-            ))}
-        </div>
+    const meta = LANG_META[lang] || { label: lang, color: '#1db954', desc: 'Regional Music Hub' };
+    const talent = useMemo(
+        () => LANGUAGE_TALENT[lang] || { heroes: [], heroines: [], directors: [] },
+        [lang]
     );
 
-    const showingSongs = activeCategory !== null || activePerson !== null;
+    const rawTab = searchParams.get('tab') || 'explore';
+    const activeTab = rawTab === 'categories' ? 'explore' : rawTab;
+    const paramStar = searchParams.get('star');
+    const activePerson = useMemo(() => (
+        paramStar && (activeTab === 'heroes' || activeTab === 'heroines' || activeTab === 'directors')
+            ? { name: paramStar, role: activeTab }
+            : null
+    ), [paramStar, activeTab]);
+
+    const isCategoryView = CATEGORIES.some(c => c.id === activeTab);
+    const isTalentListView = (activeTab === 'heroes' || activeTab === 'heroines' || activeTab === 'directors') && !activePerson;
+    const isSongsView = isCategoryView || Boolean(activePerson);
+    const activeCat = CATEGORIES.find(c => c.id === activeTab);
+    const viewKey = `${lang}:${activeTab}:${paramStar || ''}`;
+
+    const [hubState, setHubState] = useState({
+        lang: '',
+        topCharts: [],
+        latestSongs: [],
+        newAlbums: [],
+        moodCovers: {},
+    });
+
+    const [songsState, setSongsState] = useState({
+        key: '',
+        songs: [],
+        page: 0,
+        hasMore: true,
+        loadingMore: false,
+    });
+
+    const hubLoading = hubState.lang !== lang;
+    const topCharts = useMemo(() => (hubState.lang === lang ? hubState.topCharts : []), [hubState, lang]);
+    const latestSongs = useMemo(() => (hubState.lang === lang ? hubState.latestSongs : []), [hubState, lang]);
+    const newAlbums = useMemo(() => (hubState.lang === lang ? hubState.newAlbums : []), [hubState, lang]);
+    const moodCovers = hubState.lang === lang ? hubState.moodCovers : {};
+
+    const initialSongsLoading = isSongsView && songsState.key !== viewKey;
+    const songs = songsState.key === viewKey ? songsState.songs : [];
+    const hasMore = songsState.key === viewKey ? songsState.hasMore : false;
+    const loadingMore = songsState.key === viewKey && songsState.loadingMore;
+
+    // Fetch Apple Music-style Explore Hub for selected language
+    useEffect(() => {
+        let cancelled = false;
+        const year = new Date().getFullYear();
+
+        Promise.all([
+            getSongsByCategory(lang, 'top', 0, 16).catch(() => []),
+            getSongsByCategory(lang, 'latest', 0, 18).catch(() => []),
+            searchAlbums(`${meta.label} ${year}`, 0, 14).catch(() => []),
+            getSongsByCategory(lang, 'love', 0, 4).catch(() => []),
+            getSongsByCategory(lang, 'mass', 0, 4).catch(() => []),
+        ]).then(([topList, latestList, albumsList, loveList, massList]) => {
+            if (cancelled) return;
+            setHubState({
+                lang,
+                topCharts: topList,
+                latestSongs: latestList,
+                newAlbums: albumsList.filter(a => a?.id && a?.image?.length),
+                moodCovers: {
+                    latest: getSongImage(latestList[0], 'high'),
+                    top: getSongImage(topList[0], 'high'),
+                    love: getSongImage(loveList[0] || topList[2], 'high'),
+                    mass: getSongImage(massList[0] || topList[3], 'high'),
+                    melody: getSongImage(loveList[1] || latestList[2], 'high'),
+                    party: getSongImage(massList[1] || topList[4], 'high'),
+                    devotional: getSongImage(topList[5] || latestList[4], 'high'),
+                    sad: getSongImage(loveList[2] || topList[6], 'high'),
+                },
+            });
+        });
+
+        return () => { cancelled = true; };
+    }, [lang, meta.label]);
+
+    // Fetch filtered Category or Artist tracklist when selected
+    useEffect(() => {
+        window.scrollTo(0, 0);
+        document.querySelector('.page-content')?.scrollTo({ top: 0, left: 0 });
+
+        if (!isSongsView) return;
+        let cancelled = false;
+
+        const fetcher = activePerson
+            ? getSongsByPerson(activePerson.name, activePerson.role, lang, 0, 30)
+            : (activeTab === 'all' ? getSongsByLanguage(lang, 0, 30) : getSongsByCategory(lang, activeTab, 0, 30));
+
+        fetcher
+            .then((results) => {
+                if (cancelled) return;
+                setSongsState({
+                    key: viewKey,
+                    songs: results,
+                    page: 0,
+                    hasMore: results.length === 30,
+                    loadingMore: false,
+                });
+            })
+            .catch((e) => {
+                console.error(e);
+                if (!cancelled) {
+                    setSongsState({
+                        key: viewKey,
+                        songs: [],
+                        page: 0,
+                        hasMore: false,
+                        loadingMore: false,
+                    });
+                }
+            });
+
+        return () => { cancelled = true; };
+    }, [lang, activeTab, activePerson, isSongsView, viewKey]);
+
+    const handleTabSelect = useCallback((tabId) => {
+        if (tabId === 'explore') {
+            setSearchParams({});
+        } else {
+            setSearchParams({ tab: tabId });
+        }
+    }, [setSearchParams]);
+
+    const handlePersonClick = useCallback((name, role) => {
+        setSearchParams({ tab: role, star: name });
+    }, [setSearchParams]);
+
+    const loadMore = async () => {
+        const next = songsState.page + 1;
+        setSongsState(prev => ({ ...prev, loadingMore: true }));
+        try {
+            const results = activePerson
+                ? await getSongsByPerson(activePerson.name, activePerson.role, lang, next, 30)
+                : (activeTab === 'all' ? await getSongsByLanguage(lang, next, 30) : await getSongsByCategory(lang, activeTab, next, 30));
+            setSongsState(prev => (
+                prev.key === viewKey
+                    ? {
+                        key: viewKey,
+                        songs: [...prev.songs, ...results],
+                        page: next,
+                        hasMore: results.length === 30,
+                        loadingMore: false,
+                    }
+                    : prev
+            ));
+        } catch (e) {
+            console.error(e);
+            setSongsState(prev => ({ ...prev, loadingMore: false }));
+        }
+    };
+
+    const roleMeta = {
+        heroes: 'Heroes',
+        heroines: 'Heroines',
+        directors: 'Music Directors',
+    };
+
+    const spotlightItems = useMemo(() => {
+        const items = [];
+        if (latestSongs[0]) {
+            items.push({
+                id: `spot-latest-${latestSongs[0].id}`,
+                eyebrow: `LATEST IN ${meta.label.toUpperCase()}`,
+                title: latestSongs[0].album?.name || latestSongs[0].name,
+                subtitle: latestSongs[0].artists?.primary?.map(a => a.name).join(', ') || `${meta.label} Fresh Release`,
+                image: getSongImage(latestSongs[0], 'high'),
+                onClick: () => playSong(latestSongs[0], latestSongs, 0),
+            });
+        }
+        if (topCharts[0]) {
+            items.push({
+                id: `spot-top-${topCharts[0].id}`,
+                eyebrow: `${meta.label.toUpperCase()} ESSENTIALS`,
+                title: `${meta.label} Top Hits`,
+                subtitle: `Featuring ${topCharts.slice(0, 3).map(s => s.name).join(', ')}`,
+                image: getSongImage(topCharts[0], 'high'),
+                onClick: () => playSong(topCharts[0], topCharts, 0),
+            });
+        }
+        if (newAlbums[0]) {
+            items.push({
+                id: `spot-album-${newAlbums[0].id}`,
+                eyebrow: 'FEATURED SOUNDTRACK',
+                title: newAlbums[0].name,
+                subtitle: newAlbums[0].artists?.primary?.map(a => a.name).join(', ') || `${meta.label} Album`,
+                image: newAlbums[0].image?.[newAlbums[0].image.length - 1]?.url,
+                onClick: () => navigate(`/album/${newAlbums[0].id}`),
+            });
+        }
+        return items;
+    }, [latestSongs, topCharts, newAlbums, meta.label, playSong, navigate]);
 
     return (
         <div className="lang-page">
-            {/* Language Header */}
-            <div className="lang-header" style={{ '--lang-color': meta.color }}>
+            {/* Editorial Language Header */}
+            <header className="lang-header" style={{ '--lang-color': meta.color }}>
                 <div className="lang-header-bg" />
-                <div className="lang-flag">{meta.flag}</div>
-                <div className="lang-header-info">
-                    <div className="lang-type">Language</div>
-                    <h1 className="lang-title">{meta.label}</h1>
-                    <p className="lang-desc">{meta.desc}</p>
+                <div className="lang-header-inner">
+                    <div className="lang-header-info">
+                        <div className="lang-type">BROWSE BY LANGUAGE</div>
+                        <h1 className="lang-title">{meta.label}</h1>
+                        <p className="lang-desc">{meta.desc}</p>
+                    </div>
+                    <div className="lang-header-actions">
+                        <button
+                            className="lang-play-btn"
+                            disabled={!topCharts.length}
+                            onClick={() => topCharts[0] && playSong(topCharts[0], topCharts, 0)}
+                        >
+                            <Play size={16} fill="currentColor" /> Play Hits
+                        </button>
+                        <button
+                            className="lang-shuffle-btn"
+                            disabled={!topCharts.length}
+                            onClick={() => {
+                                if (!topCharts.length) return;
+                                const rand = Math.floor(Math.random() * topCharts.length);
+                                toggleShuffle();
+                                playSong(topCharts[rand], topCharts, rand);
+                            }}
+                        >
+                            <Shuffle size={15} /> Shuffle
+                        </button>
+                    </div>
                 </div>
-            </div>
+            </header>
 
-            {/* Section Tabs: Categories | Heroes | Heroines | Music Directors */}
-            <div className="lang-tabs-bar">
+            {/* Horizontal Editorial Section Tabs */}
+            <div className="lang-tabs-bar" role="tablist" aria-label={`${meta.label} sections`}>
                 <button
-                    className={`lang-tab-btn ${activeTab === 'categories' ? 'active' : ''}`}
-                    onClick={() => handleTabChange('categories')}
+                    className={`lang-tab-btn ${activeTab === 'explore' && !activePerson ? 'active' : ''}`}
+                    onClick={() => handleTabSelect('explore')}
                 >
-                    📂 Categories
+                    Explore
                 </button>
+                {CATEGORIES.slice(0, 7).map(cat => (
+                    <button
+                        key={cat.id}
+                        className={`lang-tab-btn ${activeTab === cat.id ? 'active' : ''}`}
+                        onClick={() => handleTabSelect(cat.id)}
+                    >
+                        {cat.label}
+                    </button>
+                ))}
                 <button
                     className={`lang-tab-btn ${activeTab === 'heroes' ? 'active' : ''}`}
-                    onClick={() => handleTabChange('heroes')}
+                    onClick={() => handleTabSelect('heroes')}
                 >
-                    🕺 Heroes ({talent.heroes.length})
+                    Heroes
                 </button>
                 <button
                     className={`lang-tab-btn ${activeTab === 'heroines' ? 'active' : ''}`}
-                    onClick={() => handleTabChange('heroines')}
+                    onClick={() => handleTabSelect('heroines')}
                 >
-                    💃 Heroines ({talent.heroines.length})
+                    Heroines
                 </button>
                 <button
                     className={`lang-tab-btn ${activeTab === 'directors' ? 'active' : ''}`}
-                    onClick={() => handleTabChange('directors')}
+                    onClick={() => handleTabSelect('directors')}
                 >
-                    🎼 Music Directors ({talent.directors.length})
+                    Music Directors
                 </button>
             </div>
 
-            {/* Main Content Area */}
-            {!showingSongs ? (
-                <div className="language-categories-section">
-                    {activeTab === 'categories' && (
+            {/* ── APPLE MUSIC REGIONAL HUB (EXPLORE) ── */}
+            {activeTab === 'explore' && !activePerson && (
+                <div className="lang-hub">
+                    {hubLoading ? (
+                        <div className="loading-screen">
+                            <div className="loader" />
+                            <p>Loading {meta.label} Music Hub...</p>
+                        </div>
+                    ) : (
                         <>
-                            <h2 className="section-title">Explore Categories</h2>
-                            <div className="category-cards-grid">
-                                {CATEGORIES.map((cat, index) => {
-                                    const colors = ['#00d2ff', '#ff4b2b', '#f85032', '#8e2de2', '#4ca1af', '#f12711', '#f6d365', '#56ab2f', '#a8c0ff', '#ff9966'];
-                                    const color = colors[index % colors.length];
-                                    const defaultImage = 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=500&auto=format&fit=crop&q=60';
-                                    const langOverrides = langHeroImages[lang] || {};
-                                    const imageUrl = langOverrides[cat.id] || defaultHeroImages[cat.id] || defaultImage;
+                            {/* 1. Featured Editorial Spotlight Cards */}
+                            {spotlightItems.length > 0 && (
+                                <section className="hub-section">
+                                    <div className="hub-editorial-scroll">
+                                        {spotlightItems.map(item => (
+                                            <div key={item.id} className="hub-editorial-card" onClick={item.onClick}>
+                                                <div className="hub-editorial-copy">
+                                                    <span className="hub-editorial-eyebrow">{item.eyebrow}</span>
+                                                    <h3 className="hub-editorial-title">{item.title}</h3>
+                                                    <p className="hub-editorial-sub">{item.subtitle}</p>
+                                                </div>
+                                                <div className="hub-editorial-art">
+                                                    {item.image
+                                                        ? <img src={item.image} alt={item.title} loading="lazy" />
+                                                        : <div className="hub-art-fallback"><Disc3 size={34} /></div>}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
 
-                                    return (
-                                        <div
-                                            key={cat.id}
-                                            className="category-feature-card"
-                                            style={{ '--card-color': color }}
-                                            onClick={() => handleCategoryClick(cat.id)}
-                                        >
-                                            <img src={imageUrl} alt={cat.label} className="cat-hero-img" />
-                                            <div className="cat-feature-bg" />
-                                            <span className="cat-feature-icon">{cat.icon}</span>
-                                            <span className="cat-feature-label">{cat.label}</span>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </>
-                    )}
+                            {/* 2. Top Songs Numbered Chart List */}
+                            {topCharts.length > 0 && (
+                                <section className="hub-section">
+                                    <div className="hub-section-head">
+                                        <h2>Top Songs</h2>
+                                        <button className="hub-see-all" onClick={() => handleTabSelect('top')}>
+                                            See All <ChevronRight size={16} />
+                                        </button>
+                                    </div>
+                                    <div className="hub-charts-grid">
+                                        {topCharts.slice(0, 8).map((song, idx) => {
+                                            const active = currentSong?.id === song.id;
+                                            const isDl = downloadingIds.includes(song.id || song.name);
+                                            const thumb = getSongImage(song, 'medium');
+                                            return (
+                                                <div
+                                                    key={`chart-${song.id}-${idx}`}
+                                                    className={`hub-chart-row ${active ? 'active' : ''}`}
+                                                    onClick={() => playSong(song, topCharts, idx)}
+                                                >
+                                                    <span className="hub-chart-rank">{idx + 1}</span>
+                                                    <div className="hub-chart-thumb">
+                                                        {thumb ? <img src={thumb} alt={song.name} loading="lazy" /> : <Music2 size={18} />}
+                                                    </div>
+                                                    <div className="hub-chart-meta">
+                                                        <div className="hub-chart-title">{song.name}</div>
+                                                        <div className="hub-chart-artist">
+                                                            {song.artists?.primary?.map(a => a.name).join(', ') || meta.label}
+                                                        </div>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        className={`hub-chart-dl ${isDl ? 'downloading' : ''}`}
+                                                        onClick={(e) => { e.stopPropagation(); downloadSong(song); }}
+                                                        aria-label={`Download ${song.name}`}
+                                                        title="Download (320kbps)"
+                                                    >
+                                                        <Download size={15} />
+                                                    </button>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </section>
+                            )}
 
-                    {activeTab === 'heroes' && (
-                        <>
-                            <h2 className="section-title">🕺 {meta.label} Heroes</h2>
-                            {renderTalentGrid(talent.heroes, 'heroes')}
-                        </>
-                    )}
+                            {/* 3. New & Trending Albums / Soundtracks */}
+                            {newAlbums.length > 0 && (
+                                <section className="hub-section">
+                                    <div className="hub-section-head">
+                                        <h2>New Releases &amp; Soundtracks</h2>
+                                        <button className="hub-see-all" onClick={() => handleTabSelect('latest')}>
+                                            Latest <ChevronRight size={16} />
+                                        </button>
+                                    </div>
+                                    <div className="hub-albums-scroll">
+                                        {newAlbums.map(al => (
+                                            <div key={al.id} className="hub-album-card" onClick={() => navigate(`/album/${al.id}`)}>
+                                                <div className="hub-album-art">
+                                                    <img src={al.image[al.image.length - 1].url} alt={al.name} loading="lazy" />
+                                                </div>
+                                                <div className="hub-album-name">{al.name}</div>
+                                                <div className="hub-album-sub">
+                                                    {al.artists?.primary?.[0]?.name || al.year || meta.label}
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
 
-                    {activeTab === 'heroines' && (
-                        <>
-                            <h2 className="section-title">💃 {meta.label} Heroines</h2>
-                            {renderTalentGrid(talent.heroines, 'heroines')}
-                        </>
-                    )}
+                            {/* 4. Latest Songs Carousel */}
+                            {latestSongs.length > 0 && (
+                                <section className="hub-section">
+                                    <div className="hub-section-head">
+                                        <h2>Latest {meta.label} Songs</h2>
+                                        <button className="hub-see-all" onClick={() => handleTabSelect('latest')}>
+                                            See All <ChevronRight size={16} />
+                                        </button>
+                                    </div>
+                                    <div className="hub-songs-scroll">
+                                        {latestSongs.slice(0, 12).map((s, idx) => (
+                                            <SongCard key={`lat-${s.id}-${idx}`} song={s} queue={latestSongs} index={idx} />
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
 
-                    {activeTab === 'directors' && (
-                        <>
-                            <h2 className="section-title">🎼 {meta.label} Music Directors</h2>
-                            {renderTalentGrid(talent.directors, 'directors')}
+                            {/* 5. Curated Stations & Moods (Real Artwork Tiles) */}
+                            <section className="hub-section">
+                                <div className="hub-section-head">
+                                    <h2>Stations &amp; Moods</h2>
+                                </div>
+                                <div className="hub-moods-scroll">
+                                    {CURATED_MOODS.map(mood => {
+                                        const cover = moodCovers[mood.id];
+                                        return (
+                                            <div
+                                                key={mood.id}
+                                                className="hub-mood-card"
+                                                style={{ '--mood-accent': mood.accent }}
+                                                onClick={() => handleTabSelect(mood.id)}
+                                            >
+                                                <div className="hub-mood-art">
+                                                    {cover
+                                                        ? <img src={cover} alt={mood.title} loading="lazy" />
+                                                        : <div className="hub-mood-fallback"><Sparkles size={28} /></div>}
+                                                    <div className="hub-mood-badge">{meta.label}</div>
+                                                </div>
+                                                <div className="hub-mood-title">{mood.title}</div>
+                                                <div className="hub-mood-sub">{mood.subtitle}</div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </section>
+
+                            {/* 6. Featured Music Directors & Stars */}
+                            {(talent.directors.length > 0 || talent.heroes.length > 0) && (
+                                <section className="hub-section">
+                                    <div className="hub-section-head">
+                                        <h2>Stars &amp; Composers</h2>
+                                        <button className="hub-see-all" onClick={() => handleTabSelect('directors')}>
+                                            All Artists <ChevronRight size={16} />
+                                        </button>
+                                    </div>
+                                    <div className="hub-stars-scroll">
+                                        {talent.directors.slice(0, 6).map(name => (
+                                            <button
+                                                key={`dir-${name}`}
+                                                className="hub-star-card"
+                                                onClick={() => handlePersonClick(name, 'directors')}
+                                            >
+                                                <div className="hub-star-avatar">{name[0]}</div>
+                                                <div className="hub-star-name">{name}</div>
+                                                <div className="hub-star-role">Music Director</div>
+                                            </button>
+                                        ))}
+                                        {talent.heroes.slice(0, 6).map(name => (
+                                            <button
+                                                key={`hero-${name}`}
+                                                className="hub-star-card"
+                                                onClick={() => handlePersonClick(name, 'heroes')}
+                                            >
+                                                <div className="hub-star-avatar hub-star-avatar--hero">{name[0]}</div>
+                                                <div className="hub-star-name">{name}</div>
+                                                <div className="hub-star-role">{meta.label} Star</div>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
                         </>
                     )}
                 </div>
-            ) : (
-                /* Show Songs for Selected Category or Hero/Heroine/Music Director */
+            )}
+
+            {/* ── HEROES / HEROINES / MUSIC DIRECTORS DIRECTORY ── */}
+            {isTalentListView && (
+                <div className="language-categories-section">
+                    <h2 className="section-title">{meta.label} {roleMeta[activeTab]}</h2>
+                    <div className="talent-grid">
+                        {(talent[activeTab] || []).map((name, idx) => (
+                            <div
+                                key={name}
+                                className="talent-card"
+                                style={{ '--talent-hue': `${(idx * 37) % 360}deg` }}
+                                onClick={() => handlePersonClick(name, activeTab)}
+                            >
+                                <div className="talent-avatar">{name[0]}</div>
+                                <div className="talent-info">
+                                    <div className="talent-name">{name}</div>
+                                    <div className="talent-role"><User size={12} /> {meta.label} {roleMeta[activeTab]}</div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+
+            {/* ── CATEGORY OR ARTIST TRACKLIST VIEW ── */}
+            {isSongsView && (
                 <div className="lang-content">
                     <div className="cat-section-header">
                         <button
                             className="back-to-categories-btn"
-                            onClick={() => {
-                                setActiveCategory(null);
-                                setActivePerson(null);
-                                setSearchParams(activeTab === 'categories' ? {} : { tab: activeTab });
-                            }}
+                            onClick={() => handleTabSelect(activePerson ? activePerson.role : 'explore')}
                         >
-                            🔙 Back to {activePerson ? roleMeta[activePerson.role]?.label : 'Categories'}
+                            <ArrowLeft size={15} /> Back to {activePerson ? roleMeta[activePerson.role] : meta.label}
                         </button>
                         <div className="cat-section-title">
-                            <span className="cat-section-icon">
-                                {activePerson ? roleMeta[activePerson.role]?.icon : activeCat?.icon}
-                            </span>
-                            <h2>
-                                {meta.label} — {activePerson ? activePerson.name : activeCat?.label}
-                            </h2>
+                            <h2>{meta.label} — {activePerson ? activePerson.name : activeCat?.label}</h2>
                         </div>
                     </div>
 
-                    {loading && songs.length === 0 ? (
+                    {initialSongsLoading ? (
                         <div className="loading-screen">
                             <div className="loader" />
                             <p>Loading {activePerson ? activePerson.name : activeCat?.label} songs...</p>
                         </div>
                     ) : (
                         <>
-                            {songs.length === 0 && !loading ? (
+                            {songs.length === 0 ? (
                                 <div className="loading-screen">
-                                    <span style={{ fontSize: 40 }}>
-                                        {activePerson ? roleMeta[activePerson.role]?.icon : activeCat?.icon}
-                                    </span>
+                                    <Music2 size={36} />
                                     <p>No songs found</p>
                                 </div>
                             ) : (
@@ -354,10 +563,10 @@ export default function LanguagePage() {
                                 </div>
                             )}
 
-                            {hasMore && !loading && songs.length > 0 && (
+                            {hasMore && !loadingMore && songs.length > 0 && (
                                 <button className="load-more-btn" onClick={loadMore}>Load More</button>
                             )}
-                            {loading && songs.length > 0 && (
+                            {loadingMore && (
                                 <div className="loading-screen"><div className="loader" /></div>
                             )}
                         </>

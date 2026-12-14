@@ -446,9 +446,54 @@ html[data-theme="light"],
 [data-theme="light"] .lang-desc,
 [data-theme="light"] .category-title,
 [data-theme="light"] .category-type,
-[data-theme="light"] .category-desc {
+[data-theme="light"] .category-desc,
+[data-theme="light"] .hub-section-head h2,
+[data-theme="light"] .hub-editorial-title,
+[data-theme="light"] .hub-chart-title,
+[data-theme="light"] .hub-album-name,
+[data-theme="light"] .hub-mood-title,
+[data-theme="light"] .hub-star-name,
+[data-theme="light"] .cat-section-title h2 {
     color: #0f172a;
     text-shadow: none;
+}
+
+[data-theme="light"] .lang-shuffle-btn,
+[data-theme="light"] .back-to-categories-btn {
+    background: rgba(15, 23, 42, 0.06);
+    border-color: rgba(15, 23, 42, 0.14);
+    color: #0f172a;
+}
+
+[data-theme="light"] .hub-editorial-card,
+[data-theme="light"] .hub-chart-row,
+[data-theme="light"] .hub-star-card {
+    background: #ffffff;
+    border-color: rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme="light"] .hub-editorial-card:hover,
+[data-theme="light"] .hub-chart-row:hover,
+[data-theme="light"] .hub-chart-row.active,
+[data-theme="light"] .hub-star-card:hover {
+    background: #f1f5f9;
+}
+
+[data-theme="light"] .hub-editorial-eyebrow,
+[data-theme="light"] .hub-see-all,
+[data-theme="light"] .hub-chart-row.active .hub-chart-title,
+[data-theme="light"] .hub-chart-row.active .hub-chart-rank {
+    color: #15803d;
+}
+
+[data-theme="light"] .hub-editorial-sub,
+[data-theme="light"] .hub-chart-artist,
+[data-theme="light"] .hub-chart-rank,
+[data-theme="light"] .hub-album-sub,
+[data-theme="light"] .hub-mood-sub,
+[data-theme="light"] .hub-star-role {
+    color: #475569;
 }
 
 [data-theme="light"] .library-hero {
