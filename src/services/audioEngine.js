@@ -1,156 +1,147 @@
 /**
- * DolbyAudioEngine — Clean Web Audio API Spatial DSP Engine
+ * DolbyAudioEngine — Clean, Phase-Coherent Web Audio API Spatial DSP Engine
  *
  * Processing chain (when enabled):
- *  - 10-band parametric EQ
- *  - Series bass-harmonic shelf (zero parallel phase leakage)
- *  - Dynamic range compressor (Dolby/DTS loudness & punch)
- *  - Phase-coherent Mid/Side (M/S) front stereo widener (crisp, zero comb-filtering)
- *  - Surround Side HRTF speakers with Haas spatial depth (rolloffFactor = 0)
- *  - Warm studio-filtered convolution reverb on Rear HRTF speakers
- *  - Dynamic front HRTF crossfade when 3D head-tracking is moved off-center
- *  - Output safety limiter
+ *  - Input headroom trim (prevents inter-stage digital clipping on hot masters)
+ *  - 10-band parametric EQ (musical Q, zero resonant harshness)
+ *  - Clean sub-bass shelf (60 Hz) + tight kick-punch peaking filter (76 Hz)
+ *  - Gentle mastering glue compressor + balanced makeup loudness
+ *  - Phase-coherent Mid/Side (M/S) stereo widener (zero comb-filtering)
+ *  - Subtle warm studio ambience (high-passed > 260 Hz, low-passed < 3.2 kHz)
+ *  - Smooth front HRTF crossfade during 3D head-tracking orbit
+ *  - Transparent soft-knee safety limiter
  *
  * When disabled (OFF):
- *  - True stereo bypass directly to analyser -> master gain
+ *  - True unity stereo bypass directly to analyser -> master gain
  */
 
 export const PRESETS = {
     dolby: {
         label: '🎧 Dolby Atmos',
-        bands: [5, 6, 3, -1, 0, 1, 2.5, 3.5, 4.5, 4],
-        compressor: { threshold: -20, knee: 18, ratio: 3.5, attack: 0.016, release: 0.16 },
-        makeupGain: 2.75,
-        stereoWidth: 1.55,
-        bassBoost: 4.5,
-        punchBoost: 3.5,
-        haasDelay: 0.014,
-        reverbMix: 0.12,
-        spatialDepth: 1.4,
-        surroundMix: 0.32,
+        bands: [2.5, 3.0, 1.5, -1.0, 0.0, 1.0, 2.0, 2.5, 3.0, 2.5],
+        compressor: { threshold: -14, knee: 24, ratio: 2.2, attack: 0.022, release: 0.18 },
+        makeupGain: 1.32,
+        stereoWidth: 1.24,
+        midLevel: 0.98,
+        bassBoost: 2.0,
+        punchBoost: 1.5,
+        reverbMix: 0.04,
+        spatialDepth: 1.3,
     },
     dtsX: {
         label: '🔊 DTS:X',
-        bands: [4.5, 6.5, 3.5, -1.5, 0.5, 2, 3, 4, 5, 4.5],
-        compressor: { threshold: -22, knee: 14, ratio: 4.5, attack: 0.018, release: 0.14 },
-        makeupGain: 3.05,
-        stereoWidth: 1.65,
-        bassBoost: 4.0,
-        punchBoost: 4.5,
-        haasDelay: 0.016,
-        reverbMix: 0.14,
-        spatialDepth: 2.2,
-        surroundMix: 0.38,
+        bands: [2.0, 3.5, 1.5, -1.5, 0.5, 1.5, 2.5, 3.0, 3.2, 2.5],
+        compressor: { threshold: -14, knee: 20, ratio: 2.5, attack: 0.018, release: 0.16 },
+        makeupGain: 1.36,
+        stereoWidth: 1.32,
+        midLevel: 0.96,
+        bassBoost: 1.5,
+        punchBoost: 2.5,
+        reverbMix: 0.03,
+        spatialDepth: 1.6,
     },
     dtsVirtualX: {
         label: '🎇 DTS Virtual:X',
-        bands: [6.5, 7, 4, -1, 0, 1.5, 3, 4, 5, 5],
-        compressor: { threshold: -22, knee: 18, ratio: 4.5, attack: 0.016, release: 0.18 },
-        makeupGain: 3.0,
-        stereoWidth: 1.85,
-        bassBoost: 5.5,
-        punchBoost: 4.0,
-        haasDelay: 0.022,
-        reverbMix: 0.22,
-        spatialDepth: 3.5,
-        surroundMix: 0.48,
+        bands: [3.0, 3.5, 2.0, -1.0, 0.0, 1.0, 2.2, 2.8, 3.2, 3.0],
+        compressor: { threshold: -15, knee: 22, ratio: 2.4, attack: 0.020, release: 0.18 },
+        makeupGain: 1.34,
+        stereoWidth: 1.38,
+        midLevel: 0.95,
+        bassBoost: 2.5,
+        punchBoost: 2.0,
+        reverbMix: 0.06,
+        spatialDepth: 2.2,
     },
     flat: {
         label: '⚖️ Flat',
         bands: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
-        compressor: { threshold: -50, knee: 40, ratio: 1, attack: 0.01, release: 0.2 },
-        makeupGain: 1.4,
+        compressor: { threshold: -40, knee: 30, ratio: 1, attack: 0.02, release: 0.2 },
+        makeupGain: 1.18,
         stereoWidth: 1.0,
+        midLevel: 1.0,
         bassBoost: 0,
         punchBoost: 0,
-        haasDelay: 0.0,
         reverbMix: 0.0,
         spatialDepth: 1.0,
-        surroundMix: 0.0,
     },
     bassBoost: {
         label: '💥 Extra Bass',
-        bands: [8, 8.5, 5.5, 1, -0.5, 0.5, 1.5, 2.5, 3, 2.5],
-        compressor: { threshold: -24, knee: 18, ratio: 5, attack: 0.02, release: 0.16 },
-        makeupGain: 2.9,
-        stereoWidth: 1.35,
-        bassBoost: 7.0,
-        punchBoost: 5.5,
-        haasDelay: 0.008,
-        reverbMix: 0.06,
+        bands: [4.5, 5.0, 2.5, -0.5, 0.0, 0.5, 1.2, 1.8, 2.0, 1.5],
+        compressor: { threshold: -14, knee: 22, ratio: 2.8, attack: 0.024, release: 0.18 },
+        makeupGain: 1.28,
+        stereoWidth: 1.16,
+        midLevel: 1.0,
+        bassBoost: 3.5,
+        punchBoost: 3.0,
+        reverbMix: 0.02,
         spatialDepth: 1.1,
-        surroundMix: 0.2,
     },
     vocal: {
         label: '🎤 Vocal',
-        bands: [-1, 0, 1, 2.5, 4.5, 5.5, 4.5, 2.5, 2, 1.5],
-        compressor: { threshold: -20, knee: 18, ratio: 4, attack: 0.012, release: 0.18 },
-        makeupGain: 2.5,
-        stereoWidth: 1.25,
-        bassBoost: 1,
-        punchBoost: 0.5,
-        haasDelay: 0.008,
-        reverbMix: 0.1,
+        bands: [-1.0, -0.5, 0.5, 1.5, 3.0, 3.5, 2.8, 1.8, 1.5, 1.0],
+        compressor: { threshold: -16, knee: 22, ratio: 2.3, attack: 0.015, release: 0.18 },
+        makeupGain: 1.28,
+        stereoWidth: 1.12,
+        midLevel: 1.04,
+        bassBoost: 0.0,
+        punchBoost: 0.0,
+        reverbMix: 0.04,
         spatialDepth: 1.0,
-        surroundMix: 0.18,
     },
     treble: {
         label: '✨ Crystal Clarity',
-        bands: [2, 2.5, 1, -1, 0.5, 2, 3.5, 5, 6, 6.5],
-        compressor: { threshold: -22, knee: 20, ratio: 4, attack: 0.014, release: 0.18 },
-        makeupGain: 2.65,
-        stereoWidth: 1.5,
-        bassBoost: 1.5,
-        punchBoost: 1.5,
-        haasDelay: 0.012,
-        reverbMix: 0.12,
+        bands: [1.0, 1.5, 0.5, -1.0, 0.5, 1.5, 2.5, 3.5, 4.0, 4.0],
+        compressor: { threshold: -15, knee: 24, ratio: 2.2, attack: 0.018, release: 0.18 },
+        makeupGain: 1.28,
+        stereoWidth: 1.26,
+        midLevel: 0.98,
+        bassBoost: 0.5,
+        punchBoost: 1.0,
+        reverbMix: 0.03,
         spatialDepth: 1.2,
-        surroundMix: 0.24,
     },
     surround: {
         label: '🌐 7.1 Surround',
-        bands: [4, 4.5, 2, -0.5, 0.5, 1.5, 2.5, 3.5, 4, 3.5],
-        compressor: { threshold: -21, knee: 20, ratio: 4.5, attack: 0.015, release: 0.2 },
-        makeupGain: 2.85,
-        stereoWidth: 1.45,
-        bassBoost: 4.0,
-        punchBoost: 3.0,
-        haasDelay: 0.02,
-        reverbMix: 0.28,
-        spatialDepth: 4.0,
-        surroundMix: 0.45,
+        bands: [2.0, 2.5, 1.0, -0.5, 0.0, 1.0, 2.0, 2.5, 2.8, 2.2],
+        compressor: { threshold: -15, knee: 24, ratio: 2.4, attack: 0.020, release: 0.2 },
+        makeupGain: 1.30,
+        stereoWidth: 1.36,
+        midLevel: 0.94,
+        bassBoost: 1.8,
+        punchBoost: 1.5,
+        reverbMix: 0.08,
+        spatialDepth: 2.6,
     },
     lounge: {
         label: '🎷 Warm Lounge',
-        bands: [3.5, 4, 2.5, 1, 0, 0.5, 1.5, 2.5, 3, 2.5],
-        compressor: { threshold: -20, knee: 22, ratio: 4, attack: 0.014, release: 0.2 },
-        makeupGain: 2.55,
-        stereoWidth: 1.35,
-        bassBoost: 2.5,
-        punchBoost: 2.0,
-        haasDelay: 0.012,
-        reverbMix: 0.18,
-        spatialDepth: 1.5,
-        surroundMix: 0.25,
+        bands: [2.0, 2.5, 1.5, 0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 1.5],
+        compressor: { threshold: -16, knee: 24, ratio: 2.1, attack: 0.020, release: 0.2 },
+        makeupGain: 1.26,
+        stereoWidth: 1.18,
+        midLevel: 1.0,
+        bassBoost: 1.5,
+        punchBoost: 1.0,
+        reverbMix: 0.06,
+        spatialDepth: 1.4,
     },
 };
 
 // 10-band EQ frequencies (Hz)
 export const EQ_BANDS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
 
-// Warm, studio-damped synthetic impulse response (early reflections + low-passed stereo tail)
-function createStudioImpulseResponse(ctx, duration = 1.1, decay = 2.8) {
+// Smooth, natural studio room impulse response (no metallic discrete slap echoes)
+function createStudioImpulseResponse(ctx, duration = 0.55, decay = 4.2) {
     const sampleRate = ctx.sampleRate;
     const length = Math.floor(sampleRate * duration);
     const impulse = ctx.createBuffer(2, length, sampleRate);
     const left = impulse.getChannelData(0);
     const right = impulse.getChannelData(1);
 
-    // One-pole lowpass (~4.8 kHz rolloff) to keep reverb warm without harsh hiss
-    const lpAlpha = 0.38;
+    // Warm low-pass (~3.2 kHz) so ambience adds air & width without metallic hiss
+    const lpAlpha = 0.22;
     let prevL = 0;
     let prevR = 0;
-    const fadeInSamples = Math.floor(sampleRate * 0.006);
+    const fadeInSamples = Math.floor(sampleRate * 0.012);
 
     for (let i = 0; i < length; i++) {
         const t = i / length;
@@ -161,22 +152,8 @@ function createStudioImpulseResponse(ctx, duration = 1.1, decay = 2.8) {
         prevL += lpAlpha * (rawL - prevL);
         prevR += lpAlpha * (rawR - prevR);
 
-        left[i] = prevL * 0.55;
-        right[i] = prevR * 0.55;
-    }
-
-    // Subtle early room reflections
-    const taps = [
-        [Math.floor(sampleRate * 0.010), 0.28, 0.14],
-        [Math.floor(sampleRate * 0.018), 0.12, 0.24],
-        [Math.floor(sampleRate * 0.027), 0.18, 0.10],
-        [Math.floor(sampleRate * 0.039), 0.08, 0.15],
-    ];
-    for (const [idx, gL, gR] of taps) {
-        if (idx < length) {
-            left[idx] += gL;
-            right[idx] += gR;
-        }
+        left[i] = prevL * 0.4;
+        right[i] = prevR * 0.4;
     }
 
     return impulse;
@@ -186,6 +163,7 @@ class DolbyAudioEngine {
     constructor() {
         this.ctx = null;
         this.source = null;
+        this.inputTrim = null;
         this.filters = [];
         this.bassFilter = null;
         this.punchFilter = null;
@@ -207,23 +185,12 @@ class DolbyAudioEngine {
         this.frontDirectGain = null;
         this.frontHrtfGain = null;
 
-        // Side surround channels (Side-only + Haas delay)
-        this.surroundHpL = null;
-        this.surroundHpR = null;
-        this.haasDelayL = null;
-        this.haasDelayR = null;
-        this.surroundGainL = null;
-        this.surroundGainR = null;
-
-        // 3D HRTF Virtual Speakers (rolloffFactor = 0 so no unwanted volume loss)
+        // 3D HRTF Virtual Speakers (for head-tracking mode)
         this.pannerFL = null;
         this.pannerFR = null;
-        this.pannerSL = null;
-        this.pannerSR = null;
-        this.pannerRL = null;
-        this.pannerRR = null;
 
-        // Warm studio convolution reverb
+        // Clean studio ambience (HP > 260 Hz -> Convolver -> LP < 3.2 kHz)
+        this.reverbHighpass = null;
         this.reverbPreDelay = null;
         this.convolver = null;
         this.reverbDamp = null;
@@ -264,12 +231,16 @@ class DolbyAudioEngine {
         };
         this.source = this.ctx.createMediaElementSource(audioElement);
 
+        // Gentle headroom trim so additive EQ + bass shelves stay distortion-free
+        this.inputTrim = this.ctx.createGain();
+        this.inputTrim.gain.value = 0.85;
+
         // ── 1. 10-band parametric EQ ─────────────────────────────────────────
         this.filters = EQ_BANDS.map((freq, i) => {
             const filter = this.ctx.createBiquadFilter();
             filter.type = i === 0 ? 'lowshelf' : i === EQ_BANDS.length - 1 ? 'highshelf' : 'peaking';
             filter.frequency.value = freq;
-            filter.Q.value = 1.4;
+            filter.Q.value = 1.1;
             filter.gain.value = 0;
             return filter;
         });
@@ -277,30 +248,30 @@ class DolbyAudioEngine {
             this.filters[i].connect(this.filters[i + 1]);
         }
 
-        // ── 2. Series Sub-Bass Shelf & Kick Punch Peaking Filter ──────────────
+        // ── 2. Clean Sub-Bass Shelf & Tight Kick Punch ──────────────────────
         this.bassFilter = this.ctx.createBiquadFilter();
         this.bassFilter.type = 'lowshelf';
-        this.bassFilter.frequency.value = 92;
-        this.bassFilter.gain.value = 4.5;
+        this.bassFilter.frequency.value = 60;
+        this.bassFilter.gain.value = 2.0;
 
         this.punchFilter = this.ctx.createBiquadFilter();
         this.punchFilter.type = 'peaking';
-        this.punchFilter.frequency.value = 68;
-        this.punchFilter.Q.value = 1.2;
-        this.punchFilter.gain.value = 3.5;
+        this.punchFilter.frequency.value = 76;
+        this.punchFilter.Q.value = 1.0;
+        this.punchFilter.gain.value = 1.5;
 
-        // ── 3. Dynamic range compressor + Makeup Gain (high loudness & punch) ─
+        // ── 3. Transparent Glue Compressor + Controlled Makeup Gain ─────────
         this.compressor = this.ctx.createDynamicsCompressor();
-        this.compressor.threshold.value = -20;
-        this.compressor.knee.value = 18;
-        this.compressor.ratio.value = 3.5;
-        this.compressor.attack.value = 0.016;
-        this.compressor.release.value = 0.16;
+        this.compressor.threshold.value = -16;
+        this.compressor.knee.value = 24;
+        this.compressor.ratio.value = 2.2;
+        this.compressor.attack.value = 0.022;
+        this.compressor.release.value = 0.18;
 
         this.makeupGain = this.ctx.createGain();
-        this.makeupGain.gain.value = 2.75;
+        this.makeupGain.gain.value = 1.24;
 
-        // ── 4. Mid/Side (M/S) Stereo Matrix ──────────────────────────────────
+        // ── 4. Phase-Coherent Mid/Side (M/S) Stereo Matrix ──────────────────
         this.msSplitter = this.ctx.createChannelSplitter(2);
         this.midGain = this.ctx.createGain();
         this.midGain.gain.value = 0.5;
@@ -311,7 +282,7 @@ class DolbyAudioEngine {
         this.sideGainR.gain.value = -0.5;
 
         this.sideWidthGain = this.ctx.createGain();
-        this.sideWidthGain.gain.value = 1.4;
+        this.sideWidthGain.gain.value = 1.24;
 
         this.sideInvert = this.ctx.createGain();
         this.sideInvert.gain.value = -1.0;
@@ -327,35 +298,14 @@ class DolbyAudioEngine {
         this.frontHrtfGain = this.ctx.createGain();
         this.frontHrtfGain.gain.value = 0.0;
 
-        // ── 5. Surround Side Stage (Side-only > 220 Hz + Haas Depth) ─────────
-        this.surroundHpL = this.ctx.createBiquadFilter();
-        this.surroundHpL.type = 'highpass';
-        this.surroundHpL.frequency.value = 220;
-        this.surroundHpL.Q.value = 0.707;
-
-        this.surroundHpR = this.ctx.createBiquadFilter();
-        this.surroundHpR.type = 'highpass';
-        this.surroundHpR.frequency.value = 220;
-        this.surroundHpR.Q.value = 0.707;
-
-        this.haasDelayL = this.ctx.createDelay();
-        this.haasDelayR = this.ctx.createDelay();
-        this.haasDelayL.delayTime.value = 0.012;
-        this.haasDelayR.delayTime.value = 0.016; // slight L/R asymmetry for natural width
-
-        this.surroundGainL = this.ctx.createGain();
-        this.surroundGainL.gain.value = 0.22;
-        this.surroundGainR = this.ctx.createGain();
-        this.surroundGainR.gain.value = 0.22;
-
-        // ── 6. Virtual 7.1 HRTF Speakers (rolloffFactor = 0 preserves level) ─
+        // ── 5. Virtual 3D HRTF Speakers (active during 3D head-tracking) ───
         const createPanner = (x, y, z) => {
             const p = this.ctx.createPanner();
             p.panningModel = 'HRTF';
             p.distanceModel = 'inverse';
             p.refDistance = 1;
             p.maxDistance = 10000;
-            p.rolloffFactor = 0; // Keep full tonal balance regardless of spatialDepth
+            p.rolloffFactor = 0;
             p.coneInnerAngle = 360;
             p.coneOuterAngle = 360;
             p.coneOuterGain = 0;
@@ -369,41 +319,43 @@ class DolbyAudioEngine {
             return p;
         };
 
-        this.pannerFL = createPanner(-1, 0, -1);
-        this.pannerFR = createPanner(1, 0, -1);
-        this.pannerSL = createPanner(-2, 0, 0);
-        this.pannerSR = createPanner(2, 0, 0);
-        this.pannerRL = createPanner(-1.5, 0, 1.5);
-        this.pannerRR = createPanner(1.5, 0, 1.5);
+        this.pannerFL = createPanner(-1.2, 0, -1);
+        this.pannerFR = createPanner(1.2, 0, -1);
 
-        // ── 7. Warm Studio-Filtered Convolution Reverb ───────────────────────
+        // ── 6. Warm Studio-Damped Ambience (no mud, no harsh highs) ─────────
+        this.reverbHighpass = this.ctx.createBiquadFilter();
+        this.reverbHighpass.type = 'highpass';
+        this.reverbHighpass.frequency.value = 260;
+        this.reverbHighpass.Q.value = 0.707;
+
         this.reverbPreDelay = this.ctx.createDelay();
-        this.reverbPreDelay.delayTime.value = 0.014;
+        this.reverbPreDelay.delayTime.value = 0.016;
 
         this.convolver = this.ctx.createConvolver();
+        this.convolver.normalize = true;
         this.convolver.buffer = createStudioImpulseResponse(this.ctx);
 
         this.reverbDamp = this.ctx.createBiquadFilter();
         this.reverbDamp.type = 'lowpass';
-        this.reverbDamp.frequency.value = 5500;
+        this.reverbDamp.frequency.value = 3200;
         this.reverbDamp.Q.value = 0.707;
 
         this.reverbWet = this.ctx.createGain();
-        this.reverbWet.gain.value = 0.1;
+        this.reverbWet.gain.value = 0.04;
 
-        // ── 8. Output Limiter, Bypass Gate, Analyser & Master Gain ───────────
+        // ── 7. Smooth Mastering Safety Limiter & Bypass Gate ────────────────
         this.limiter = this.ctx.createDynamicsCompressor();
-        this.limiter.threshold.value = -0.8;
-        this.limiter.knee.value = 2;
-        this.limiter.ratio.value = 20;
-        this.limiter.attack.value = 0.0005;
-        this.limiter.release.value = 0.06;
+        this.limiter.threshold.value = -1.0;
+        this.limiter.knee.value = 6;
+        this.limiter.ratio.value = 12;
+        this.limiter.attack.value = 0.002;
+        this.limiter.release.value = 0.12;
 
         this.wetChainGain = this.ctx.createGain();
         this.wetChainGain.gain.value = enabled ? 1.0 : 0.0;
 
         this.bypassGain = this.ctx.createGain();
-        this.bypassGain.gain.value = enabled ? 0.0 : 1.15;
+        this.bypassGain.gain.value = enabled ? 0.0 : 1.0;
 
         this.analyser = this.ctx.createAnalyser();
         this.analyser.fftSize = 256;
@@ -413,18 +365,19 @@ class DolbyAudioEngine {
 
         // ── Wire Audio Graph ─────────────────────────────────────────────────
 
-        // Branch A: True Stereo Bypass
+        // Branch A: True Unity Stereo Bypass
         this.source.connect(this.bypassGain);
         this.bypassGain.connect(this.analyser);
 
-        // Branch B: Spatial DSP Chain
-        this.source.connect(this.filters[0]);
+        // Branch B: Mastering Spatial DSP Chain
+        this.source.connect(this.inputTrim);
+        this.inputTrim.connect(this.filters[0]);
         this.filters[this.filters.length - 1].connect(this.bassFilter);
         this.bassFilter.connect(this.punchFilter);
         this.punchFilter.connect(this.compressor);
         this.compressor.connect(this.makeupGain);
 
-        // M/S Stereo Split & Recombine
+        // M/S Stereo Split & Coherent Recombine (Zero Comb-Filtering)
         this.makeupGain.connect(this.msSplitter);
 
         this.msSplitter.connect(this.midGain, 0);
@@ -442,44 +395,26 @@ class DolbyAudioEngine {
         this.midGain.connect(this.rightSum);
         this.sideInvert.connect(this.rightSum);
 
-        // Front Stereo Core (crisp, uncolored stereo when centered)
+        // Front Direct Stereo Core (centered listening)
         this.leftSum.connect(this.frontMerger, 0, 0);
         this.rightSum.connect(this.frontMerger, 0, 1);
         this.frontMerger.connect(this.frontDirectGain);
         this.frontDirectGain.connect(this.limiter);
 
-        // Front HRTF Speakers (engaged smoothly during 3D head-tracking)
+        // Front HRTF Speakers (smoothly crossfaded during 3D head-tracking orbit)
         this.leftSum.connect(this.pannerFL);
         this.rightSum.connect(this.pannerFR);
         this.pannerFL.connect(this.frontHrtfGain);
         this.pannerFR.connect(this.frontHrtfGain);
         this.frontHrtfGain.connect(this.limiter);
 
-        // Surround Side L/R HRTF Speakers (Side-only > 220 Hz + Haas delay)
-        this.sideWidthGain.connect(this.surroundHpL);
-        this.surroundHpL.connect(this.haasDelayL);
-        this.haasDelayL.connect(this.surroundGainL);
-        this.surroundGainL.connect(this.pannerSL);
-        this.pannerSL.connect(this.limiter);
-
-        this.sideInvert.connect(this.surroundHpR);
-        this.surroundHpR.connect(this.haasDelayR);
-        this.haasDelayR.connect(this.surroundGainR);
-        this.surroundGainR.connect(this.pannerSR);
-        this.pannerSR.connect(this.limiter);
-
-        // Rear L/R Warm Studio Reverb
-        this.makeupGain.connect(this.reverbPreDelay);
+        // Clean Stereo Studio Ambience Send
+        this.frontMerger.connect(this.reverbHighpass);
+        this.reverbHighpass.connect(this.reverbPreDelay);
         this.reverbPreDelay.connect(this.convolver);
         this.convolver.connect(this.reverbDamp);
         this.reverbDamp.connect(this.reverbWet);
-
-        const reverbSplitter = this.ctx.createChannelSplitter(2);
-        this.reverbWet.connect(reverbSplitter);
-        reverbSplitter.connect(this.pannerRL, 0);
-        reverbSplitter.connect(this.pannerRR, 1);
-        this.pannerRL.connect(this.limiter);
-        this.pannerRR.connect(this.limiter);
+        this.reverbWet.connect(this.limiter);
 
         // Final Output Sum
         this.limiter.connect(this.wetChainGain);
@@ -519,7 +454,7 @@ class DolbyAudioEngine {
         if (!this.connected || !this.ctx) return;
         const t = this.ctx.currentTime;
         this.wetChainGain.gain.setTargetAtTime(this.enabled ? 1.0 : 0.0, t, 0.03);
-        this.bypassGain.gain.setTargetAtTime(this.enabled ? 0.0 : 1.15, t, 0.03);
+        this.bypassGain.gain.setTargetAtTime(this.enabled ? 0.0 : 1.0, t, 0.03);
     }
 
     applyPreset(presetKey) {
@@ -536,7 +471,7 @@ class DolbyAudioEngine {
             if (this.filters[i]) this.filters[i].gain.setTargetAtTime(gain, t, 0.05);
         });
 
-        // Compressor
+        // Glue Compressor
         const c = preset.compressor;
         this.compressor.threshold.setTargetAtTime(c.threshold, t, 0.08);
         this.compressor.knee.setTargetAtTime(c.knee, t, 0.08);
@@ -544,29 +479,24 @@ class DolbyAudioEngine {
         this.compressor.attack.setTargetAtTime(c.attack, t, 0.08);
         this.compressor.release.setTargetAtTime(c.release, t, 0.08);
 
-        // Series sub-bass shelf + 68Hz kick punch + makeup loudness boost
+        // Sub-bass shelf + kick punch + balanced makeup gain
         this.bassFilter.gain.setTargetAtTime(preset.bassBoost ?? 0, t, 0.05);
         if (this.punchFilter) {
             this.punchFilter.gain.setTargetAtTime(preset.punchBoost ?? 0, t, 0.05);
         }
         if (this.makeupGain) {
-            this.makeupGain.gain.setTargetAtTime(preset.makeupGain ?? 2.5, t, 0.05);
+            this.makeupGain.gain.setTargetAtTime(preset.makeupGain ?? 1.2, t, 0.05);
         }
 
-        // M/S Stereo Width & Surround Side Mix
+        // Phase-Coherent M/S Imaging
         const width = preset.stereoWidth ?? 1.0;
-        const surround = preset.surroundMix ?? 0.0;
+        const mid = (preset.midLevel ?? 1.0) * 0.5;
         const depth = preset.spatialDepth ?? 1.0;
 
+        this.midGain.gain.setTargetAtTime(mid, t, 0.05);
         this.sideWidthGain.gain.setTargetAtTime(width, t, 0.05);
-        this.surroundGainL.gain.setTargetAtTime(surround, t, 0.05);
-        this.surroundGainR.gain.setTargetAtTime(surround, t, 0.05);
 
-        const baseDelay = preset.haasDelay || 0;
-        this.haasDelayL.delayTime.setTargetAtTime(baseDelay, t, 0.08);
-        this.haasDelayR.delayTime.setTargetAtTime(baseDelay > 0 ? baseDelay + 0.004 : 0, t, 0.08);
-
-        // Position virtual HRTF speakers smoothly
+        // Update 3D front speakers for head-tracking mode
         const updatePanner = (p, x, y, z) => {
             if (!p) return;
             if (p.positionX) {
@@ -577,16 +507,11 @@ class DolbyAudioEngine {
                 p.setPosition(x, y, z);
             }
         };
+        updatePanner(this.pannerFL, -1.1 * width, 0, -1 * depth);
+        updatePanner(this.pannerFR, 1.1 * width, 0, -1 * depth);
 
-        updatePanner(this.pannerFL, -1 * width, 0, -1 * depth);
-        updatePanner(this.pannerFR, 1 * width, 0, -1 * depth);
-        updatePanner(this.pannerSL, -2 * width * depth, 0, 0);
-        updatePanner(this.pannerSR, 2 * width * depth, 0, 0);
-        updatePanner(this.pannerRL, -1.5 * width, 0, 1.5 * depth);
-        updatePanner(this.pannerRR, 1.5 * width, 0, 1.5 * depth);
-
-        // Warm studio reverb level
-        this.reverbWet.gain.setTargetAtTime(preset.reverbMix, t, 0.08);
+        // Subtle studio ambience
+        this.reverbWet.gain.setTargetAtTime(preset.reverbMix ?? 0.04, t, 0.08);
     }
 
     setBand(index, gainDb) {

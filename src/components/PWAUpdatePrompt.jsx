@@ -2,10 +2,14 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.5.1';
+export const APP_VERSION = '2.5.2';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.5.2': [
+        { icon: '🎧', title: 'Studio-Grade Dolby Atmos & DTS:X Audio', desc: 'Fixed clipping distortion & Haas comb-filtering with phase-coherent M/S imaging, clean sub-bass punch, and zero-pump headroom.' },
+        { icon: '📱', title: 'Mobile Equalizer Screen-Fit Fix', desc: 'Equalizer header, 10-band sliders & presets now fit cleanly inside phone screens without overflowing.' },
+    ],
     '2.5.1': [
         { icon: '🔍', title: 'Live Search Bar & All/Songs/Albums/Artists Tabs', desc: 'Type directly in the top Navbar search bar on desktop or mobile, filter by All/Songs/Albums/Artists counts, and revisit Recent Searches.' },
         { icon: '🎨', title: 'Restored Flagship Emerald UI', desc: 'Reverted back to SoundWave\'s crisp dark emerald Lucide UI with Split Hero & Studio DSP Equalizer.' },
