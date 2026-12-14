@@ -22,9 +22,10 @@ export default function Sidebar() {
     return (
         <aside className="sidebar">
             <div className="sidebar-top-panel">
-                <div className="sidebar-logo">
-                    <img src="/soundwave-logo.png" alt="SoundWave Logo" style={{ width: '32px', height: '32px', borderRadius: '8px' }} />
+                <div className="sidebar-logo" onClick={() => navigate('/')} style={{ cursor: 'pointer' }}>
+                    <img src="/soundwave-logo.png" alt="SoundWave Logo" style={{ width: '34px', height: '34px', borderRadius: '9px' }} />
                     <span className="logo-text">SoundWave</span>
+                    <span className="sidebar-hd-pill">HD</span>
                 </div>
                 <nav className="sidebar-nav">
                     <NavLink to="/" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
@@ -42,6 +43,14 @@ export default function Sidebar() {
                         <span className="nav-icon">📚</span> <span className="nav-label">Your Library</span>
                     </NavLink>
                 </nav>
+
+                <div className="sidebar-liked-tile" onClick={() => navigate('/library')}>
+                    <div className="sidebar-liked-badge">♥</div>
+                    <div className="sidebar-liked-meta">
+                        <div className="sidebar-liked-title">Liked Songs</div>
+                        <div className="sidebar-liked-sub">Your Saved Collection</div>
+                    </div>
+                </div>
 
                 <div className="sidebar-section-title">Languages</div>
                 <div className="language-list">

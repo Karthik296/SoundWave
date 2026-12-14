@@ -62,8 +62,17 @@ export default function Navbar() {
     return (
         <header className="navbar">
             <div className="navbar-left">
-                <button className="nav-arrow" onClick={() => navigate(-1)}>◀</button>
-                <button className="nav-arrow" onClick={() => navigate(1)}>▶</button>
+                <button className="nav-arrow" onClick={() => navigate(-1)} aria-label="Back">◀</button>
+                <button className="nav-arrow" onClick={() => navigate(1)} aria-label="Forward">▶</button>
+                <button
+                    className="navbar-search-pill"
+                    onClick={() => navigate('/search')}
+                    title="Search songs, movies, genres, artists"
+                >
+                    <span>🔍</span>
+                    <span className="navbar-search-text">What do you want to play?</span>
+                    <span className="navbar-search-kbd">⌘K</span>
+                </button>
             </div>
             <div className="navbar-right">
                 <button

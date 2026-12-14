@@ -74,6 +74,12 @@ export function PlayerProvider({ children }) {
     );
     const [toastMessage, setToastMessage] = useState('');
     const toastTimerRef = useRef(null);
+    const [shuffle, setShuffle] = useState(false);
+    const [repeatMode, setRepeatMode] = useState('off'); // 'off' | 'all' | 'one'
+    const [sleepMinutes, setSleepMinutes] = useState(null);
+    const sleepTimerRef = useRef(null);
+    const shuffleRef = useRef(false);
+    const repeatModeRef = useRef('off');
 
     const engineInitRef = useRef(false);
     const isPlayingRef = useRef(false);
@@ -99,6 +105,11 @@ export function PlayerProvider({ children }) {
     useEffect(() => {
         isPlayingRef.current = isPlaying;
     }, [isPlaying]);
+
+    useEffect(() => {
+        shuffleRef.current = shuffle;
+        repeatModeRef.current = repeatMode;
+    }, [shuffle, repeatMode]);
 
     const showToast = useCallback((msg) => {
         setToastMessage(msg);
@@ -401,14 +412,71 @@ export function PlayerProvider({ children }) {
         }
     }, [handleMediaPause, handleMediaPlay]);
 
+    const toggleShuffle = useCallback(() => {
+        setShuffle(prev => {
+            const next = !prev;
+            shuffleRef.current = next;
+            showToast(next ? '🔀 Shuffle ON' : '🔀 Shuffle OFF');
+            return next;
+        });
+    }, [showToast]);
+
+    const cycleRepeat = useCallback(() => {
+        setRepeatMode(prev => {
+            const next = prev === 'off' ? 'all' : prev === 'all' ? 'one' : 'off';
+            repeatModeRef.current = next;
+            const msg = next === 'one' ? '🔂 Repeat One' : next === 'all' ? '🔁 Repeat Queue' : '🔁 Repeat OFF';
+            showToast(msg);
+            return next;
+        });
+    }, [showToast]);
+
+    const setSleepTimer = useCallback((minutes) => {
+        if (sleepTimerRef.current) {
+            clearTimeout(sleepTimerRef.current);
+            sleepTimerRef.current = null;
+        }
+        if (!minutes) {
+            setSleepMinutes(null);
+            showToast('⏱️ Sleep timer turned off');
+            return;
+        }
+        setSleepMinutes(minutes);
+        showToast(`🌙 Sleep timer set for ${minutes} min`);
+        sleepTimerRef.current = setTimeout(() => {
+            const audio = audioRef.current;
+            if (audio && !audio.paused) audio.pause();
+            if (engineInitRef.current) dolbyEngine.setPlaybackActive(false);
+            setSleepMinutes(null);
+            showToast('🌙 Sleep timer paused music');
+        }, minutes * 60 * 1000);
+    }, [showToast]);
+
     const playNext = useCallback(() => {
         const currentQueue = queueRef.current;
+        if (shuffleRef.current && currentQueue.length > 1) {
+            const candidates = currentQueue
+                .map((_, idx) => idx)
+                .filter(idx => idx !== queueIndexRef.current);
+            const randIdx = candidates[Math.floor(Math.random() * candidates.length)];
+            setQueueIndex(randIdx);
+            playSongRef.current?.(currentQueue[randIdx], currentQueue, randIdx);
+            return;
+        }
+
         const next = queueIndexRef.current + 1;
         if (next < currentQueue.length) {
             setQueueIndex(next);
             playSongRef.current?.(currentQueue[next], currentQueue, next);
             return;
         }
+
+        if (repeatModeRef.current === 'all' && currentQueue.length > 0) {
+            setQueueIndex(0);
+            playSongRef.current?.(currentQueue[0], currentQueue, 0);
+            return;
+        }
+
         // End of queue reached: auto-load & play continuous songs in the user's listening language
         appendAutoplayTracks({ autoAdvance: true, notify: true });
     }, [appendAutoplayTracks]);
@@ -572,6 +640,11 @@ export function PlayerProvider({ children }) {
         const onDurationChange = () => setDuration(audio.duration);
 
         const onEnded = () => {
+            if (repeatModeRef.current === 'one') {
+                audio.currentTime = 0;
+                audio.play().catch(() => {});
+                return;
+            }
             setIsPlaying(false);
             if (playNextRef.current) playNextRef.current();
         };
@@ -647,6 +720,7 @@ export function PlayerProvider({ children }) {
             playSong, togglePlayPause, playNext, playPrev, seek, changeVolume,
             addToQueue, playNextQueue, removeFromQueue, clearQueue, toastMessage,
             currentPreset, eqBands, applyPreset, setEqBand, dolbyEnabled, toggleDolby,
+            shuffle, toggleShuffle, repeatMode, cycleRepeat, sleepMinutes, setSleepTimer,
             isIos, recentlyPlayed, listeningProfile,
         }}>
             {/* Mounted DOM audio element with CORS enabled up-front so Web Audio EQ never taints mid-song */}

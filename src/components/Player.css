@@ -4,13 +4,105 @@
     left: 0;
     right: 0;
     height: 90px;
-    background: #000000;
-    border-top: none;
+    background: rgba(9, 9, 13, 0.94);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     display: flex;
     align-items: center;
     padding: 0 24px;
     gap: 16px;
     z-index: 9999;
+}
+
+.player-main-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 16px;
+}
+
+.ctrl-btn--mode.active,
+.ctrl-btn--extra.active {
+    color: #1ed760 !important;
+    text-shadow: 0 0 10px rgba(29, 185, 84, 0.45);
+}
+
+.mini-preset-pill {
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06);
+    color: #d4d4d8;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+}
+
+.mini-preset-pill.active {
+    border-color: rgba(29, 185, 84, 0.45);
+    background: rgba(29, 185, 84, 0.15);
+    color: #1ed760;
+}
+
+.expanded-topbar-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    flex: 1;
+    padding: 0 8px;
+}
+
+.expanded-topbar-sub {
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.65);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    margin-top: 2px;
+}
+
+.expanded-quality-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.35);
+    color: #e4e4e7;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.expanded-quality-pill.active {
+    border-color: rgba(29, 185, 84, 0.5);
+    background: rgba(29, 185, 84, 0.2);
+    color: #1ed760;
+}
+
+.sleep-timer-btn,
+.share-song-btn {
+    background: none;
+    border: none;
+    color: #b3b3b3;
+    font-size: 1.05rem;
+    cursor: pointer;
+    padding: 4px 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.sleep-timer-btn.active {
+    color: #1ed760;
+    font-size: 0.85rem;
+    font-weight: 700;
 }
 
 .player--empty {
@@ -502,10 +594,12 @@
 .player-bg-overlay {
     position: absolute;
     inset: 0;
+    backdrop-filter: blur(42px) saturate(1.4);
+    -webkit-backdrop-filter: blur(42px) saturate(1.4);
     background: linear-gradient(to bottom,
-            rgba(0, 0, 0, 0.25) 0%,
-            rgba(0, 0, 0, 0.55) 50%,
-            rgba(0, 0, 0, 0.85) 100%);
+            rgba(10, 10, 14, 0.48) 0%,
+            rgba(10, 10, 14, 0.72) 52%,
+            rgba(7, 7, 10, 0.94) 100%);
     z-index: 0;
     pointer-events: none;
 }
@@ -939,7 +1033,8 @@
   }
 
   .player:not(.player--expanded) .ctrl-btn[title="Previous"],
-  .player:not(.player--expanded) .ctrl-btn[title="Next"] {
+  .player:not(.player--expanded) .ctrl-btn[title="Next"],
+  .player:not(.player--expanded) .ctrl-btn--extra {
     display: none;
   }
 
@@ -1015,19 +1110,6 @@
     border-radius: 20px;
     font-weight: 600;
     cursor: pointer;
-}
-
-
-.player-bg-overlay {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    /* Lighter gradient overlay for better background clarity */
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.7));
-    z-index: 0;
-    pointer-events: none;
 }
 
 .player--expanded .player-main-bar {
@@ -1481,15 +1563,20 @@
   }
 
   .expanded-volume {
-    width: 100px; /* Compress volume slider to fit features */
+    width: 88px;
   }
 
   .expanded-volume .vol-slider {
     width: 100%;
   }
 
-  /* Force background to be cleaner on mobile if image lacks contrast */
   .player-bg-overlay {
-    background: linear-gradient(to bottom, rgba(18,18,18,0.6) 0%, rgba(18,18,18,0.95) 40%, rgba(18,18,18,1) 100%);
+    background: linear-gradient(to bottom, rgba(12, 12, 16, 0.52) 0%, rgba(10, 10, 14, 0.9) 55%, rgba(6, 6, 9, 0.98) 100%);
+  }
+}
+
+@media (max-width: 480px) {
+  .expanded-volume {
+    display: none;
   }
 }

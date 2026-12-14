@@ -3,7 +3,16 @@ import { useNavigate } from 'react-router-dom';
 import { getSongsByCategory, getPersonalizedSuggestions, getSongImage, LANGUAGE_TALENT } from '../services/saavnApi';
 import SongCard from '../components/SongCard';
 import { usePlayer } from '../context/PlayerContext';
+import { useAuth } from '../context/AuthContext';
 import './Home.css';
+
+function getTimeGreeting() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 12) return 'Good Morning';
+    if (h >= 12 && h < 17) return 'Good Afternoon';
+    if (h >= 17 && h < 22) return 'Good Evening';
+    return 'Late Night Vibes';
+}
 
 const LANGUAGES = [
     { id: 'telugu', label: 'Telugu - Latest', chip: 'Telugu', icon: '🎵' },
@@ -25,7 +34,8 @@ export default function Home() {
     const [suggestions, setSuggestions] = useState([]);
     const [suggestionReason, setSuggestionReason] = useState('');
     const [loading, setLoading] = useState(true);
-    const { playSong, recentlyPlayed, listeningProfile } = usePlayer();
+    const { playSong, addToQueue, currentSong, isPlaying, recentlyPlayed, listeningProfile } = usePlayer();
+    const { user } = useAuth();
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -75,6 +85,17 @@ export default function Home() {
 
     if (loading) return <div className="loading-screen"><div className="loader" /><p>Loading latest songs...</p></div>;
 
+    const greeting = getTimeGreeting();
+    const userFirstName = (user?.displayName || '').trim().split(/\s+/)[0];
+    const quickPickSeen = new Set();
+    const quickPicks = [...recentlyPlayed, ...featuredList]
+        .filter(s => {
+            if (!s?.id || quickPickSeen.has(s.id)) return false;
+            quickPickSeen.add(s.id);
+            return true;
+        })
+        .slice(0, 6);
+
     return (
         <div className="home-page">
             {/* Hero Banner */}
@@ -85,19 +106,66 @@ export default function Home() {
                 >
                     <div className="hero-overlay" />
                     <div className="hero-content">
-                        <div className="hero-tag">🆕 {featuredLang?.label || 'Latest Release'}</div>
+                        <div className="hero-badges-row">
+                            <span className="hero-tag">🆕 {featuredLang?.label || 'Latest Release'}</span>
+                            <span className="hero-audio-badge">🎧 Dolby Atmos • DTS:X • 3D</span>
+                        </div>
                         <h1 className="hero-title">{featured.name}</h1>
                         <p className="hero-artist">
                             {featured.artists?.primary?.map(a => a.name).join(', ')}
                         </p>
-                        <button className="hero-play-btn" onClick={() => playSong(featured, featuredList, 0)}>
-                            ▶ Play Now
-                        </button>
+                        <div className="hero-actions-row">
+                            <button className="hero-play-btn" onClick={() => playSong(featured, featuredList, 0)}>
+                                ▶ Play Now
+                            </button>
+                            <button className="hero-secondary-btn" onClick={() => addToQueue(featured)}>
+                                ➕ Queue
+                            </button>
+                        </div>
                     </div>
                 </div>
             )}
 
             <div className="home-sections">
+                {/* Spotify Signature Time Greeting + Quick Picks Grid */}
+                {quickPicks.length > 0 && (
+                    <section className="quick-picks-section">
+                        <h2 className="greeting-heading">
+                            {greeting}{userFirstName ? `, ${userFirstName}` : ''}
+                        </h2>
+                        <div className="quick-picks-grid">
+                            {quickPicks.map((s, idx) => {
+                                const isActive = currentSong?.id === s.id;
+                                return (
+                                    <div
+                                        key={`qp-${s.id}`}
+                                        className={`quick-pick-card ${isActive ? 'active' : ''}`}
+                                        onClick={() => playSong(s, quickPicks, idx)}
+                                    >
+                                        <img src={getSongImage(s, 'medium')} alt={s.name} loading="lazy" />
+                                        <div className="quick-pick-info">
+                                            <div className="quick-pick-title">{s.name}</div>
+                                            <div className="quick-pick-sub">
+                                                {s.artists?.primary?.[0]?.name || s.language || 'SoundWave'}
+                                            </div>
+                                        </div>
+                                        <button
+                                            className="quick-pick-play"
+                                            aria-label={`Play ${s.name}`}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                playSong(s, quickPicks, idx);
+                                            }}
+                                        >
+                                            {isActive && isPlaying ? '⏸' : '▶'}
+                                        </button>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </section>
+                )}
+
                 {/* Language Filter Pills */}
                 <div className="lang-filter-bar" role="tablist" aria-label="Filter by language">
                     <button

@@ -2,10 +2,15 @@ import { useState, useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import './PWAUpdatePrompt.css';
 
-export const APP_VERSION = '2.3.2';
+export const APP_VERSION = '2.4.0';
 const SEEN_VERSION_KEY = 'soundwave_seen_version';
 
 const RELEASE_NOTES = {
+    '2.4.0': [
+        { icon: '✨', title: 'Luxury Spotify × JioSaavn Redesign', desc: 'Frosted obsidian glass UI, Time Greeting + Quick Picks tiles, floating Play FABs & Spotify Liked Songs hero.' },
+        { icon: '🔀', title: 'Shuffle, Repeat & Sleep Timer', desc: 'Full 5-button Spotify transport bar, Repeat One/Queue, Sleep Timer (15m/30m/60m), Share & live Dolby/DTS pill.' },
+        { icon: '💥', title: 'High-Output Dolby Atmos & DTS:X', desc: 'Boosted 68Hz beat punch, makeup loudness gain & endless autoplay in your listening language.' },
+    ],
     '2.3.2': [
         { icon: '💥', title: 'High-Output Dolby Atmos & DTS:X Engine', desc: 'Re-tuned 68Hz beat punch, makeup loudness boost, crisp vocal clarity & brickwall limiter for louder, distortion-free sound.' },
         { icon: '🔊', title: 'Zero-Glitch Audio & Endless Autoplay', desc: 'Instant AudioContext recovery across app switches + nonstop songs in your listening language.' },

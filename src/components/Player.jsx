@@ -3,8 +3,10 @@ import { useAuth } from '../context/AuthContext';
 import { db } from '../services/firebase';
 import { doc, updateDoc, arrayUnion, setDoc, getDoc } from 'firebase/firestore';
 import { getSongImage } from '../services/saavnApi';
+import { PRESETS } from '../services/audioEngine';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
 import Equalizer from './Equalizer';
 import SpatialAudioController from './SpatialAudioController';
 import './Player.css';
@@ -21,12 +23,16 @@ export default function Player() {
         currentSong, isPlaying, progress, duration, volume, queue, queueIndex,
         togglePlayPause, playNext, playPrev, seek, changeVolume, playSong,
         dolbyEnabled, removeFromQueue, clearQueue, toastMessage,
+        currentPreset, shuffle, toggleShuffle, repeatMode, cycleRepeat,
+        sleepMinutes, setSleepTimer,
     } = usePlayer();
     const { user } = useAuth();
+    const navigate = useNavigate();
     const [liked, setLiked] = useState(false);
     const [showEq, setShowEq] = useState(false);
     const [showQueue, setShowQueue] = useState(false);
     const [showSpatial, setShowSpatial] = useState(false);
+    const [isExpanded, setIsExpanded] = useState(false);
 
     useEffect(() => {
         if (!user || !currentSong) return;
@@ -38,8 +44,13 @@ export default function Player() {
             .catch(err => console.warn('Failed to load liked status:', err));
     }, [currentSong, user]);
 
+    const effectiveLiked = Boolean(user && currentSong && liked);
+
     const toggleLike = async () => {
-        if (!user || !currentSong) return;
+        if (!user || !currentSong) {
+            if (!user) navigate('/login');
+            return;
+        }
         try {
             const ref = doc(db, 'users', user.uid);
             const songData = {
@@ -48,13 +59,14 @@ export default function Player() {
                 image: getSongImage(currentSong, 'medium'),
                 artist: currentSong.artists?.primary?.[0]?.name || '',
             };
-            if (liked) {
+            if (effectiveLiked) {
                 const snap = await getDoc(ref);
                 const existing = snap.data()?.likedSongs || [];
                 const updated = existing.filter(s => s.id !== currentSong.id);
                 await setDoc(ref, { likedSongs: updated }, { merge: true });
                 setLiked(false);
             } else {
+                await setDoc(ref, { likedSongs: [] }, { merge: true }).catch(() => {});
                 await updateDoc(ref, { likedSongs: arrayUnion(songData) });
                 setLiked(true);
             }
@@ -63,17 +75,46 @@ export default function Player() {
         }
     };
 
-    const [isExpanded, setIsExpanded] = useState(false);
+    const cycleSleepTimer = () => {
+        const steps = [null, 15, 30, 60];
+        const idx = steps.indexOf(sleepMinutes);
+        const next = steps[(idx + 1) % steps.length];
+        setSleepTimer(next);
+    };
+
+    const handleShare = async () => {
+        if (!currentSong) return;
+        const shareText = `🎧 Listening to "${currentSong.name}" on SoundWave`;
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: currentSong.name, text: shareText, url: window.location.href });
+                return;
+            } catch {
+                // ignore cancel
+            }
+        }
+        try {
+            await navigator.clipboard?.writeText(shareText);
+        } catch {
+            // ignore clipboard error
+        }
+    };
 
     if (!currentSong) return (
         <div className="player player--empty">
-            <span>🎵 Select a song to start playing</span>
+            <span>🎵 Select a song to start playing in Dolby Atmos &amp; DTS:X</span>
         </div>
     );
 
     const image = getSongImage(currentSong, 'medium');
     const artistName = currentSong.artists?.primary?.map(a => a.name).join(', ') || 'Unknown Artist';
-    const pct = duration ? (progress / duration) * 100 : 0;
+    const primaryArtistId = currentSong.artists?.primary?.[0]?.id;
+    const albumId = currentSong.album?.id;
+    const pct = duration ? Math.min(100, (progress / duration) * 100) : 0;
+    const activePresetLabel = dolbyEnabled
+        ? (PRESETS[currentPreset]?.label || '🎧 Dolby Atmos')
+        : 'Audio Bypass';
+
     return (
         <>
             {showEq && createPortal(<Equalizer onClose={() => setShowEq(false)} />, document.body)}
@@ -87,7 +128,7 @@ export default function Player() {
             {showQueue && createPortal(
                 <div className="queue-panel">
                     <div className="queue-header">
-                        <h3>Queue ({queue.length})</h3>
+                        <h3>Up Next ({queue.length})</h3>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             {queue.length > 1 && (
                                 <button className="queue-clear-btn" onClick={clearQueue}>Clear</button>
@@ -135,24 +176,33 @@ export default function Player() {
                     backgroundRepeat: 'no-repeat'
                 } : {}}
             >
-                {/* ── EXPANDED (FULL-SCREEN) VIEW ── */}
+                {/* ── EXPANDED (FULL-SCREEN LUXURY VIEW) ── */}
                 {isExpanded && (
                     <>
                         <div className="player-bg-overlay" />
 
                         <div className="player-expanded-layout">
-                            {/* Top bar: minimize */}
                             <div className="expanded-topbar">
                                 <button
                                     className="minimize-btn"
                                     onClick={() => setIsExpanded(false)}
                                     title="Minimize"
                                 >▼</button>
-                                <span className="expanded-topbar-label">Now Playing</span>
-                                <div style={{ width: 44 }} /> {/* spacer to center label */}
+                                <div className="expanded-topbar-center">
+                                    <span className="expanded-topbar-label">Now Playing</span>
+                                    {currentSong.album?.name && (
+                                        <span className="expanded-topbar-sub">{currentSong.album.name}</span>
+                                    )}
+                                </div>
+                                <button
+                                    className={`expanded-quality-pill ${dolbyEnabled ? 'active' : ''}`}
+                                    onClick={() => setShowEq(true)}
+                                    title="Open Equalizer & Audio Engine"
+                                >
+                                    {activePresetLabel}
+                                </button>
                             </div>
 
-                            {/* Album Cover */}
                             <div className="expanded-cover-wrap">
                                 {image
                                     ? <img
@@ -164,20 +214,40 @@ export default function Player() {
                                 }
                             </div>
 
-                            {/* Song Info + Like */}
                             <div className="expanded-song-info">
                                 <div className="expanded-song-text">
-                                    <div className="expanded-song-name">{currentSong.name}</div>
-                                    <div className="expanded-song-artist">{artistName}</div>
+                                    <div
+                                        className="expanded-song-name"
+                                        onClick={() => {
+                                            if (albumId) {
+                                                setIsExpanded(false);
+                                                navigate(`/album/${albumId}`);
+                                            }
+                                        }}
+                                        style={{ cursor: albumId ? 'pointer' : 'default' }}
+                                    >
+                                        {currentSong.name}
+                                    </div>
+                                    <div
+                                        className="expanded-song-artist"
+                                        onClick={() => {
+                                            if (primaryArtistId) {
+                                                setIsExpanded(false);
+                                                navigate(`/artist/${primaryArtistId}`);
+                                            }
+                                        }}
+                                        style={{ cursor: primaryArtistId ? 'pointer' : 'default' }}
+                                    >
+                                        {artistName}
+                                    </div>
                                 </div>
                                 <button
-                                    className={`like-btn exp-like ${liked ? 'liked' : ''}`}
+                                    className={`like-btn exp-like ${effectiveLiked ? 'liked' : ''}`}
                                     onClick={toggleLike}
-                                    title={liked ? 'Unlike' : 'Like'}
-                                >{liked ? '♥' : '♡'}</button>
+                                    title={effectiveLiked ? 'Unlike' : 'Like'}
+                                >{effectiveLiked ? '♥' : '♡'}</button>
                             </div>
 
-                            {/* Progress Bar */}
                             <div className="expanded-progress">
                                 <span className="time-label">{formatTime(progress)}</span>
                                 <div
@@ -193,16 +263,24 @@ export default function Player() {
                                 <span className="time-label">{formatTime(duration)}</span>
                             </div>
 
-                            {/* Playback Controls */}
                             <div className="expanded-controls">
+                                <button
+                                    className={`ctrl-btn ctrl-btn--mode ${shuffle ? 'active' : ''}`}
+                                    onClick={toggleShuffle}
+                                    title="Shuffle"
+                                >🔀</button>
                                 <button className="ctrl-btn" onClick={playPrev} title="Previous">⏮</button>
                                 <button className="ctrl-btn play-btn" onClick={togglePlayPause}>
                                     {isPlaying ? '⏸' : '▶'}
                                 </button>
                                 <button className="ctrl-btn" onClick={playNext} title="Next">⏭</button>
+                                <button
+                                    className={`ctrl-btn ctrl-btn--mode ${repeatMode !== 'off' ? 'active' : ''}`}
+                                    onClick={cycleRepeat}
+                                    title="Repeat"
+                                >{repeatMode === 'one' ? '🔂' : '🔁'}</button>
                             </div>
 
-                            {/* Bottom Accessory Row */}
                             <div className="expanded-accessories">
                                 <button
                                     className={`queue-toggle-btn ${showQueue ? 'active' : ''}`}
@@ -214,17 +292,29 @@ export default function Player() {
                                     className={`dolby-btn ${dolbyEnabled ? 'active' : ''}`}
                                     onClick={() => setShowEq(true)}
                                     title="SoundWave HD Audio Enhancer"
-                                    style={{ background: 'none', border: 'none', color: dolbyEnabled ? '#1db954' : '#b3b3b3', fontSize: '1.2rem', cursor: 'pointer', padding: '0 8px' }}
-                                >
-                                    🎛️
-                                </button>
+                                    style={{ background: 'none', border: 'none', color: dolbyEnabled ? '#1db954' : '#b3b3b3', fontSize: '1.15rem', cursor: 'pointer', padding: '0 6px' }}
+                                >🎛️</button>
 
                                 <button
                                     className="spatial-toggle-btn"
                                     onClick={() => setShowSpatial(true)}
                                     title="3D Spatial Audio"
-                                    style={{ background: 'none', border: 'none', color: '#00bfff', fontSize: '1.2rem', cursor: 'pointer', padding: '0 8px', textShadow: '0 0 5px rgba(0,191,255,0.5)' }}
+                                    style={{ background: 'none', border: 'none', color: '#00bfff', fontSize: '1.05rem', fontWeight: 700, cursor: 'pointer', padding: '0 6px', textShadow: '0 0 6px rgba(0,191,255,0.5)' }}
                                 >🎧 3D</button>
+
+                                <button
+                                    className={`sleep-timer-btn ${sleepMinutes ? 'active' : ''}`}
+                                    onClick={cycleSleepTimer}
+                                    title="Sleep Timer"
+                                >
+                                    ⏱️{sleepMinutes ? `${sleepMinutes}m` : ''}
+                                </button>
+
+                                <button
+                                    className="share-song-btn"
+                                    onClick={handleShare}
+                                    title="Share Song"
+                                >📤</button>
 
                                 <div className="expanded-volume">
                                     <span className="vol-icon">{volume === 0 ? '🔇' : volume < 0.5 ? '🔉' : '🔊'}</span>
@@ -250,7 +340,6 @@ export default function Player() {
                         }}
                         style={{ cursor: 'pointer' }}
                     >
-                        {/* Song Info */}
                         <div className="player-info">
                             <div className="player-img">
                                 {image ? <img src={image} alt={currentSong.name} /> : <div className="player-img-placeholder">🎵</div>}
@@ -260,14 +349,30 @@ export default function Player() {
                                 <div className="player-artist">{artistName}</div>
                             </div>
                             <button
-                                className={`like-btn ${liked ? 'liked' : ''}`}
+                                className={`like-btn ${effectiveLiked ? 'liked' : ''}`}
                                 onClick={(e) => { e.stopPropagation(); toggleLike(); }}
-                                title={liked ? 'Unlike' : 'Like'}
-                            >{liked ? '♥' : '♡'}</button>
+                                title={effectiveLiked ? 'Unlike' : 'Like'}
+                            >{effectiveLiked ? '♥' : '♡'}</button>
                         </div>
 
-                        {/* Center Controls */}
                         <div className="player-center">
+                            <div className="player-controls">
+                                <button
+                                    className={`ctrl-btn ctrl-btn--extra ${shuffle ? 'active' : ''}`}
+                                    onClick={(e) => { e.stopPropagation(); toggleShuffle(); }}
+                                    title="Shuffle"
+                                >🔀</button>
+                                <button className="ctrl-btn" onClick={playPrev} title="Previous">⏮</button>
+                                <button className="ctrl-btn play-btn" onClick={(e) => { e.stopPropagation(); togglePlayPause(); }}>
+                                    {isPlaying ? '⏸' : '▶'}
+                                </button>
+                                <button className="ctrl-btn" onClick={playNext} title="Next">⏭</button>
+                                <button
+                                    className={`ctrl-btn ctrl-btn--extra ${repeatMode !== 'off' ? 'active' : ''}`}
+                                    onClick={(e) => { e.stopPropagation(); cycleRepeat(); }}
+                                    title="Repeat"
+                                >{repeatMode === 'one' ? '🔂' : '🔁'}</button>
+                            </div>
                             <div className="player-progress">
                                 <span className="time-label">{formatTime(progress)}</span>
                                 <div
@@ -283,17 +388,17 @@ export default function Player() {
                                 </div>
                                 <span className="time-label">{formatTime(duration)}</span>
                             </div>
-                            <div className="player-controls">
-                                <button className="ctrl-btn" onClick={playPrev} title="Previous">⏮</button>
-                                <button className="ctrl-btn play-btn" onClick={(e) => { e.stopPropagation(); togglePlayPause(); }}>
-                                    {isPlaying ? '⏸' : '▶'}
-                                </button>
-                                <button className="ctrl-btn" onClick={playNext} title="Next">⏭</button>
-                            </div>
                         </div>
 
-                        {/* Right: Volume + Dolby + Queue */}
                         <div className="player-right">
+                            <button
+                                className={`mini-preset-pill ${dolbyEnabled ? 'active' : ''}`}
+                                onClick={(e) => { e.stopPropagation(); setShowEq(true); }}
+                                title="Audio Engine & Equalizer"
+                            >
+                                {activePresetLabel}
+                            </button>
+
                             <button
                                 className={`queue-toggle-btn ${showQueue ? 'active' : ''}`}
                                 onClick={(e) => { e.stopPropagation(); setShowQueue(!showQueue); }}
@@ -301,19 +406,10 @@ export default function Player() {
                             >☰</button>
 
                             <button
-                                className={`dolby-btn ${dolbyEnabled ? 'active' : ''}`}
-                                onClick={(e) => { e.stopPropagation(); setShowEq(true); }}
-                                title="HD Audio EQ"
-                                style={{ background: 'none', border: 'none', color: dolbyEnabled ? '#1db954' : '#b3b3b3', fontSize: '1.2rem', cursor: 'pointer', padding: '0 8px' }}
-                            >
-                                🎛️
-                            </button>
-
-                            <button
                                 className="spatial-toggle-btn"
                                 onClick={(e) => { e.stopPropagation(); setShowSpatial(true); }}
                                 title="Interactive 3D Spatial Audio Controller"
-                                style={{ background: 'none', border: 'none', color: '#00bfff', fontSize: '1.2rem', cursor: 'pointer', padding: '0 8px', textShadow: '0 0 5px rgba(0,191,255,0.5)' }}
+                                style={{ background: 'none', border: 'none', color: '#00bfff', fontSize: '0.95rem', fontWeight: 700, cursor: 'pointer', padding: '0 6px', textShadow: '0 0 6px rgba(0,191,255,0.45)' }}
                             >🎧 3D</button>
 
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

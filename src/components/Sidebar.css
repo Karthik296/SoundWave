@@ -11,14 +11,15 @@
 
 .sidebar-top-panel,
 .sidebar-bottom-panel {
-  background: #121212;
-  border-radius: 8px;
+  background: #0d0d11;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
 }
 
 .sidebar-top-panel {
-  padding: 8px 12px;
+  padding: 8px 10px 12px;
 }
 
 .sidebar-bottom-panel {
@@ -26,6 +27,64 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  padding-top: 8px;
+}
+
+.sidebar-hd-pill {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(29, 185, 84, 0.16);
+  border: 1px solid rgba(29, 185, 84, 0.45);
+  color: #1ed760;
+}
+
+.sidebar-liked-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 12px 4px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.sidebar-liked-tile:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-liked-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #4f46e5 0%, #1db954 100%);
+  color: #ffffff;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35);
+}
+
+.sidebar-liked-meta {
+  min-width: 0;
+}
+
+.sidebar-liked-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.sidebar-liked-sub {
+  font-size: 11px;
+  color: #9ca3af;
 }
 
 .mobile-nav {
@@ -234,8 +293,10 @@
     height: calc(60px + env(safe-area-inset-bottom, 0px));
     padding: 0 0 env(safe-area-inset-bottom, 0px) 0;
     flex-direction: row;
-    background: #000000;
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(9, 9, 12, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     z-index: 9998;
     gap: 0;
   }

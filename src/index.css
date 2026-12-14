@@ -11,12 +11,14 @@
 :root {
   --green: #1db954;
   --green-light: #1ed760;
-  --bg: #000000;
-  --bg-elevated: #121212;
-  --bg-highlight: #282828;
+  --bg: #050507;
+  --bg-elevated: #0d0d11;
+  --bg-card: #15151b;
+  --bg-highlight: #22222b;
+  --border-subtle: rgba(255, 255, 255, 0.07);
   --text: #ffffff;
-  --text-sub: #b3b3b3;
-  --text-muted: #535353;
+  --text-sub: #b3b3bc;
+  --text-muted: #6e6e78;
 }
 
 html,
@@ -51,8 +53,9 @@ body {
   flex-direction: column;
   overflow: hidden;
   min-width: 0;
-  background: var(--bg-elevated);
-  border-radius: 8px;
+  background: radial-gradient(circle at 20% 0%, rgba(29, 185, 84, 0.09) 0%, transparent 45%), var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
 }
 
 .page-content {
